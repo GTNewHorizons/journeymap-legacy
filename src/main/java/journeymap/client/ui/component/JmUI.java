@@ -338,7 +338,7 @@ public abstract class JmUI extends GuiScreen
         }
     }
 
-    protected void updateTooltipLayout(java.util.List tooltip, FontRenderer fontRenderer)
+    protected void updateTooltipLayout(List tooltip, FontRenderer fontRenderer)
     {
         boolean bidi = fontRenderer.getBidiFlag();
         if (tooltip == cachedTooltipLayoutSource && bidi == cachedTooltipLayoutBidi)

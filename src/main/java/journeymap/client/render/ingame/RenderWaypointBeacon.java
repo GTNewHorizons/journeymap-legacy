@@ -43,7 +43,7 @@ public class RenderWaypointBeacon
     static IRenderHelper renderHelper = ForgeHelper.INSTANCE.getRenderHelper();
     static String distanceLabel = Constants.getString("jm.waypoint.distance_meters", "%1.0f");
     static WaypointProperties waypointProperties;
-    static WaypointDisplayNameFormatter displayNameFormatter = new WaypointDisplayNameFormatter();
+    private static final WaypointDisplayNameFormatter displayNameFormatter = new WaypointDisplayNameFormatter();
 
     private static final float MIN_VISIBLE_ALPHA = 0.01F;
 
@@ -294,8 +294,6 @@ public class RenderWaypointBeacon
 
                     renderHelper.glDisableDepth();
                     renderHelper.glDepthMask(false);
-
-                    scale = scale * (waypointProperties.textureSmall.get() ? 1 : 2);
 
                     GL11.glTranslated(shiftX, shiftY, shiftZ);
                     GL11.glRotatef(-renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
