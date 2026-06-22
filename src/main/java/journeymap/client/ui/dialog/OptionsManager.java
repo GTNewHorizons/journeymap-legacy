@@ -1,4 +1,4 @@
-﻿/*
+/*
  * JourneyMap Mod <journeymap.info> for Minecraft
  * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
  */
@@ -761,7 +761,8 @@ public class OptionsManager extends JmUI
         }
     }
 
-    Map<Config.Category, List<SlotMetadata>> getToolbars() {
+    Map<Config.Category, List<SlotMetadata>> getToolbars()
+    {
         if (toolbars == null)
         {
             this.toolbars = new HashMap<Config.Category, List<SlotMetadata>>();

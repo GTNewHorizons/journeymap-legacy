@@ -1,4 +1,4 @@
-﻿/*
+/*
  * JourneyMap Mod <journeymap.info> for Minecraft
  * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
  */
@@ -208,7 +208,8 @@ public class SlotMetadata<T> implements Comparable<SlotMetadata>
                 }
 
                 if (button instanceof IntSliderButton || button instanceof DoubleSliderButton
-                        || button instanceof BindingIntSliderButton || button instanceof BindingDoubleSliderButton) {
+                        || button instanceof BindingIntSliderButton || button instanceof BindingDoubleSliderButton)
+                {
                     lines.addAll(getWordWrappedLines(EnumChatFormatting.GRAY.toString() + EnumChatFormatting.ITALIC.toString(),
                             Constants.getString("jm.config.control_arrowkeys")));
                 }

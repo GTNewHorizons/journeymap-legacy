@@ -1,4 +1,4 @@
-﻿package journeymap.client.ui.option;
+package journeymap.client.ui.option;
 
 import journeymap.client.Constants;
 import journeymap.client.api.settings.ExternalSettingEntry;
@@ -67,7 +67,6 @@ public class ExternalSettingsCategorySlot extends CategorySlot
             }
         }
     }
-
 
     protected static SlotMetadata<?> createSlot(ExternalSettingEntry entry)
     {

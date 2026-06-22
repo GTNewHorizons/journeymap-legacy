@@ -1,4 +1,4 @@
-﻿package journeymap.client.api.settings;
+package journeymap.client.api.settings;
 
 import journeymap.common.Journeymap;
 import org.apache.logging.log4j.Logger;

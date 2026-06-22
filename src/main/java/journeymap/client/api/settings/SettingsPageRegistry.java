@@ -1,4 +1,4 @@
-﻿package journeymap.client.api.settings;
+package journeymap.client.api.settings;
 
 import java.util.ArrayList;
 import java.util.Collections;
