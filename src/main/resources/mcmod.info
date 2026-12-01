@@ -6,7 +6,7 @@
     "description": "JourneyMap ${jmedition} Edition: Real-time map in-game or in a web browser as you explore.",
     "version": "${version}",
     "mcversion": "${mcversion}",
-    "url": "http://journeymap.info",
+    "url": "https://journeymap.info",
     "updateUrl": "",
     "authorList": ["techbrew", "mysticdrew"],
     "logoFile": "assets/journeymap/web/img/ico/journeymap144.png",

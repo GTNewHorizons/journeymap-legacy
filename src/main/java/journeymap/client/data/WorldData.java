@@ -20,7 +20,6 @@ import journeymap.client.io.IconSetFileHandler;
 import journeymap.client.log.JMLogger;
 import journeymap.client.log.LogFormatter;
 import journeymap.common.Journeymap;
-import journeymap.common.version.VersionCheck;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.client.resources.IResourceManager;
@@ -372,7 +371,7 @@ public class WorldData extends CacheLoader<Class, WorldData>
 
         mod_name = JourneymapClient.MOD_NAME;
         jm_version = Journeymap.JM_VERSION.toString();
-        latest_journeymap_version = VersionCheck.getVersionAvailable();
+        latest_journeymap_version = jm_version;
         mc_version = Loader.MC_VERSION;
         browser_poll = Math.max(1000, JourneymapClient.getCoreProperties().browserPoll.get());
 

@@ -24,7 +24,6 @@ val mod_id = config.getProperty("mod_id")!!
 val fairPlay = config.getProperty("fairPlay")!!
 val unlimited = config.getProperty("unlimited")!!
 val noRadar = config.getProperty("noRadar")!!
-val curse_release_type = config.getProperty("curse_release_type")!!
 val dateFormat = config.getProperty("dateFormat")!!
 
 val jmVersionComponents = project.version.toString().split(".")
@@ -153,21 +152,5 @@ pluginManager.withPlugin("com.modrinth.minotaur") {
     }
     tasks.named("modrinth") {
         dependsOn(processDocs)
-    }
-}
-
-tasks.publishCurseforge {
-    dependsOn(processDocs)
-
-    val mainArtifact = this.uploadArtifacts[0]
-    mainArtifact.displayName = "${mod_id}-${minecraft_version}-${project.version}"
-    mainArtifact.releaseType = curse_release_type
-    mainArtifact.changelogType = "html"
-    mainArtifact.addEnvironment("Server", "Client")
-    mainArtifact.changelog = project.file("build/doc/changelog.html")
-    mainArtifact.withAdditionalFile(fairPlayJar.get().archiveFile.get().asFile)
-    mainArtifact.additionalArtifacts.forEach { additionalArtifact ->
-        additionalArtifact.changelogType = mainArtifact.changelogType
-        additionalArtifact.changelog = mainArtifact.changelog
     }
 }
