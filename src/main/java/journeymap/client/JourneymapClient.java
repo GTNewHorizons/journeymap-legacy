@@ -41,7 +41,6 @@ import journeymap.client.waypoint.WaypointStore;
 import journeymap.client.webmap.WebMap;
 import journeymap.common.CommonProxy;
 import journeymap.common.Journeymap;
-import journeymap.common.version.VersionCheck;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayerMP;
 import org.apache.logging.log4j.LogManager;
@@ -313,9 +312,6 @@ public class JourneymapClient implements CommonProxy
                 WebMap.getInstance().start();
             }
             initialized = true;
-
-            VersionCheck.getVersionAvailable();
-
         }
         catch (Throwable t)
         {
@@ -345,12 +341,6 @@ public class JourneymapClient implements CommonProxy
     {
         // TODO: Check for JMServer and enable/disable worldid checking, etc.
         return true;
-    }
-
-    @Override
-    public boolean isUpdateCheckEnabled()
-    {
-        return getCoreProperties().checkUpdates.get();
     }
 
     /**

@@ -47,13 +47,6 @@ public interface CommonProxy
     public boolean checkModLists(Map<String, String> modList, Side side);
 
     /**
-     * Whether the update check is enabled.
-     *
-     * @return
-     */
-    public boolean isUpdateCheckEnabled();
-
-    /**
      * Handles the response when a world ID packet is received.
      *
      * @param message
