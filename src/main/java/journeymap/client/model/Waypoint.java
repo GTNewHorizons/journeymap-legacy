@@ -70,6 +70,9 @@ public class Waypoint implements IWaypoint, Serializable
     protected boolean enable;
 
     @Since(1)
+    protected boolean temporary;
+
+    @Since(1)
     protected Type type;
 
     @Since(1)
@@ -396,6 +399,20 @@ public class Waypoint implements IWaypoint, Serializable
         }
     }
 
+    public boolean isTemporary()
+    {
+        return temporary;
+    }
+
+    public void setTemporary(boolean temporary)
+    {
+        if (temporary != this.temporary)
+        {
+            this.temporary = temporary;
+            this.dirty = true;
+        }
+    }
+
     public Type getType()
     {
         return type;
@@ -475,6 +492,10 @@ public class Waypoint implements IWaypoint, Serializable
             return false;
         }
         if (g != waypoint.g)
+        {
+            return false;
+        }
+        if (temporary != waypoint.temporary)
         {
             return false;
         }
