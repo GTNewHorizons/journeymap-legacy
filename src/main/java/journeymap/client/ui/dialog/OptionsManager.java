@@ -43,10 +43,10 @@ import java.util.*;
  */
 public class OptionsManager extends JmUI
 {
-    protected static EnumSet<Config.Category> openCategories = EnumSet.noneOf(Config.Category.class);
+    protected static Set<String> openCategoryKeys = new HashSet<String>();
 
     protected final int inGameMinimapId;
-    protected Config.Category[] initialCategories;
+    protected Set<String> initialCategoryKeys;
     protected CheckBox minimap1PreviewButton;
     protected CheckBox minimap2PreviewButton;
     protected Button minimap1KeysButton, minimap2KeysButton;
@@ -73,13 +73,24 @@ public class OptionsManager extends JmUI
 
     public OptionsManager(JmUI returnDisplay)
     {
-        this(returnDisplay, openCategories.toArray(new Config.Category[0]));
+        this(returnDisplay, openCategoryKeys);
     }
 
     public OptionsManager(JmUI returnDisplay, Config.Category... initialCategories)
     {
         super(String.format("JourneyMap %s %s", Journeymap.JM_VERSION, Constants.getString("jm.common.options")), returnDisplay);
-        this.initialCategories = initialCategories;
+        this.initialCategoryKeys = new HashSet<String>();
+        for (Config.Category category : initialCategories)
+        {
+            this.initialCategoryKeys.add(category.name());
+        }
+        this.inGameMinimapId = JourneymapClient.getActiveMinimapId();
+    }
+
+    protected OptionsManager(JmUI returnDisplay, Set<String> initialCategoryKeys)
+    {
+        super(String.format("JourneyMap %s %s", Journeymap.JM_VERSION, Constants.getString("jm.common.options")), returnDisplay);
+        this.initialCategoryKeys = new HashSet<String>(initialCategoryKeys);
         this.inGameMinimapId = JourneymapClient.getActiveMinimapId();
     }
 
@@ -161,18 +172,12 @@ public class OptionsManager extends JmUI
                 optionsListPane = new ScrollListPane<CategorySlot>(this, mc, this.width, this.height, this.headerHeight, this.height - 30, 20);
                 optionsListPane.setAlignTop(true);
                 optionsListPane.setSlots(OptionSlotFactory.getSlots(getToolbars()));
-                if (initialCategories != null)
+                for (CategorySlot categorySlot : optionsListPane.getRootSlots())
                 {
-                    for (Config.Category initialCategory : initialCategories)
+                    if (initialCategoryKeys.contains(categorySlot.getStateKey()))
                     {
-                        for (CategorySlot categorySlot : optionsListPane.getRootSlots())
-                        {
-                            if (categorySlot.getCategory() == initialCategory)
-                            {
-                                categorySlot.setSelected(true);
-                                categorySlots.add(categorySlot);
-                            }
-                        }
+                        categorySlot.setSelected(true);
+                        categorySlots.add(categorySlot);
                     }
                 }
 
@@ -183,6 +188,10 @@ public class OptionsManager extends JmUI
                     {
                         CategorySlot categorySlot = (CategorySlot) rootSlot;
                         Config.Category category = categorySlot.getCategory();
+                        if (category == null)
+                        {
+                            continue;
+                        }
 
                         // Reset button
                         ResetButton resetButton = new ResetButton(category);
@@ -513,6 +522,10 @@ public class OptionsManager extends JmUI
         {
             // Track the category of the button so resets can happen when OptionsManager is closed
             Config.Category category = categorySlot.getCategory();
+            if (category == null)
+            {
+                return;
+            }
             changedCategories.add(category);
 
             // If the button is MiniMap-related, force it to update
@@ -726,12 +739,12 @@ public class OptionsManager extends JmUI
             ((Fullscreen) returnDisplay).reset();
         }
 
-        OptionsManager.openCategories.clear();
+        OptionsManager.openCategoryKeys.clear();
         for (CategorySlot categorySlot : optionsListPane.getRootSlots())
         {
             if (categorySlot.isSelected())
             {
-                OptionsManager.openCategories.add(categorySlot.getCategory());
+                OptionsManager.openCategoryKeys.add(categorySlot.getStateKey());
             }
         }
 
