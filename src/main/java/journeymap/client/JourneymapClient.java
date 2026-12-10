@@ -75,7 +75,8 @@ public class JourneymapClient implements CommonProxy
     private boolean threadLogging = false;
 
     // Task controller for issuing tasks in executor
-    private TaskController multithreadTaskController;
+    private volatile TaskController multithreadTaskController;
+    private TaskController stoppingTasks;
     private ChunkRenderController chunkRenderController;
 
     // Controller for tasks that have to be done on the main thread
@@ -370,7 +371,8 @@ public class JourneymapClient implements CommonProxy
      */
     public Boolean isMapping()
     {
-        return initialized && multithreadTaskController != null && multithreadTaskController.isMapping();
+        TaskController controller = multithreadTaskController;
+        return initialized && controller != null && controller.isMapping();
     }
 
     /**
@@ -443,6 +445,7 @@ public class JourneymapClient implements CommonProxy
             {
                 return;
             }
+            if (isMapping() || !mappingTasksStopped()) return;
 
             File worldDir = FileHandler.getJMWorldDir(mc, currentWorldId);
             if (!worldDir.exists())
@@ -455,8 +458,8 @@ public class JourneymapClient implements CommonProxy
                 }
             }
 
+            if (!ColorManager.instance().prepareColors()) return;
             this.reset();
-            ColorManager.instance().ensureCurrent();
 
             multithreadTaskController = new TaskController();
             multithreadTaskController.enableTasks();
@@ -473,6 +476,23 @@ public class JourneymapClient implements CommonProxy
      */
     public void stopMapping()
     {
+        stopMapping(true);
+    }
+
+    public synchronized boolean pauseMappingForColors()
+    {
+        if (isMapping()) stopMapping(false);
+        return mappingTasksStopped();
+    }
+
+    private boolean mappingTasksStopped()
+    {
+        if (stoppingTasks != null && stoppingTasks.isTerminated()) stoppingTasks = null;
+        return stoppingTasks == null;
+    }
+
+    private void stopMapping(boolean waitForTasks)
+    {
         synchronized (this)
         {
             if ((isMapping()) && mc != null)
@@ -484,9 +504,12 @@ public class JourneymapClient implements CommonProxy
             if (multithreadTaskController != null)
             {
                 multithreadTaskController.disableTasks();
-                multithreadTaskController.clear();
+                stoppingTasks = multithreadTaskController;
                 multithreadTaskController = null;
             }
+            if (stoppingTasks == null) return;
+            if (waitForTasks) stoppingTasks.clear();
+            else stoppingTasks.requestStop();
         }
     }
 

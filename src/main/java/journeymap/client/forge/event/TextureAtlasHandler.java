@@ -5,10 +5,17 @@
 
 package journeymap.client.forge.event;
 
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.LoaderState;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import journeymap.client.JourneymapClient;
+import journeymap.client.cartography.ColorManager;
+import journeymap.client.forge.helper.ForgeHelper;
+import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraftforge.client.event.GuiOpenEvent;
 import journeymap.client.log.LogFormatter;
 import journeymap.client.task.main.EnsureCurrentColorsTask;
 import journeymap.client.task.main.IMainThreadTask;
@@ -22,7 +29,8 @@ import java.util.EnumSet;
  */
 public class TextureAtlasHandler implements EventHandlerManager.EventHandler
 {
-    IMainThreadTask task = new EnsureCurrentColorsTask();
+    private boolean startupMenuSeen;
+    private final IMainThreadTask task = new EnsureCurrentColorsTask();
 
     @Override
     public EnumSet<EventHandlerManager.BusType> getBus()
@@ -39,12 +47,24 @@ public class TextureAtlasHandler implements EventHandlerManager.EventHandler
             // 0==blocks, 1==items
             if(event.map.getTextureType()==0)
             {
+                ColorManager.instance().atlasStitched();
                 JourneymapClient.getInstance().queueMainThreadTask(task);
             }
         }
         catch (Exception e)
         {
             Journeymap.getLogger().warn("Error queuing TextureAtlasHandlerTask: {}", LogFormatter.toString(e));
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onFirstMainMenu(GuiOpenEvent event)
+    {
+        if (event.gui instanceof GuiMainMenu && ForgeHelper.INSTANCE.getClient().func_152345_ab()
+            && !startupMenuSeen && Loader.instance().isInState(LoaderState.AVAILABLE))
+        {
+            startupMenuSeen = true;
+            ColorManager.instance().ensureCurrent();
         }
     }
 }
