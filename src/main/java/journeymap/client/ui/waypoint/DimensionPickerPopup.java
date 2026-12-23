@@ -20,7 +20,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.world.WorldProvider;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,8 +34,6 @@ class DimensionPickerPopup
     private static final int GUTTER = 12;
     private static final int GAP = 10;
     private static final int SEARCH_HEIGHT = 14;
-    private static final int SCROLLBAR = 6;
-    private static final int ROW_MARGIN = 4;
     private static final int LIST_TOP_PAD = 4;
     private static final int LIST_BOTTOM_PAD = 4;
     private static final int COLOR_FRAME = 0xA0A0A0;
@@ -170,7 +167,7 @@ class DimensionPickerPopup
             contentWidth = Math.max(contentWidth, entry.getFitWidth(fr));
         }
 
-        width = Math.max(anchorWidth, PAD + contentWidth + ROW_MARGIN + SCROLLBAR + PAD);
+        width = Math.max(anchorWidth, PAD + contentWidth + ScrollPane.ROW_MARGIN + ScrollPane.SCROLLBAR_WIDTH + PAD);
         width = Math.min(width, Math.max(60, screenWidth - 4));
 
         int slotHeight = scrollPane.getSlotHeight();
@@ -266,7 +263,7 @@ class DimensionPickerPopup
         searchField.mouseClicked(mouseX, mouseY, mouseButton);
         searchField.setFocused(true);
 
-        if (mouseButton != 0 || mouseX >= listX + listWidth - SCROLLBAR)
+        if (mouseButton != 0 || mouseX >= listX + listWidth - ScrollPane.SCROLLBAR_WIDTH)
         {
             return;
         }
@@ -320,15 +317,10 @@ class DimensionPickerPopup
         }
 
         @Override
-        protected int getScrollBarX()
+        protected int getRowWidth()
         {
-            return paneWidth - SCROLLBAR;
-        }
-
-        @Override
-        public int getWidth()
-        {
-            return paneWidth;
+            // Always leave room for the scroll bar
+            return paneWidth - ROW_MARGIN - SCROLLBAR_WIDTH;
         }
     }
 
@@ -359,12 +351,6 @@ class DimensionPickerPopup
         }
 
         @Override
-        public void setScrollableWidth(int width)
-        {
-            setWidth(width - SCROLLBAR);
-        }
-
-        @Override
         public int getFitWidth(FontRenderer fr)
         {
             int fit = GUTTER + fr.getStringWidth(name);
@@ -379,21 +365,6 @@ class DimensionPickerPopup
         public void drawScrollable(Minecraft mc, int mouseX, int mouseY)
         {
             drawRow(mousePressed(mc, mouseX, mouseY));
-        }
-
-        @Override
-        public void drawPartialScrollable(Minecraft mc, int px, int py, int pWidth, int pHeight)
-        {
-            if (pHeight <= 0)
-            {
-                return;
-            }
-
-            int scale = ForgeHelper.INSTANCE.getScaledResolution().getScaleFactor();
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
-            GL11.glScissor(px * scale, mc.displayHeight - ((py + pHeight) * scale), pWidth * scale, pHeight * scale);
-            drawRow(false);
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
         }
 
         private void drawRow(boolean active)

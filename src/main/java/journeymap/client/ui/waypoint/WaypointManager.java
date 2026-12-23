@@ -421,25 +421,25 @@ public class WaypointManager extends JmUI
      */
     public void handleMouseInput()
     {
-        super.handleMouseInput();
         int i = Mouse.getEventDWheel();
+
+        if (!HAS_MODERN_LWJGL)
+        {
+            i = MathHelper.clamp_int(i, -1, 1);
+        }
+
+        if (i != 0 && isDimensionPickerOpen())
+        {
+            // The picker covers the waypoint list
+            dimensionPicker.scrollBy(- this.rowHeight * i);
+            return;
+        }
+
+        super.handleMouseInput();
 
         if (i != 0)
         {
-            // LWJGL 2's reported scroll amounts are not uniformly scaled across operating systems
-            if (!HAS_MODERN_LWJGL)
-            {
-                i = MathHelper.clamp_int(i, -1, 1);
-            }
-
-            if (isDimensionPickerOpen())
-            {
-                dimensionPicker.scrollBy(- this.rowHeight * i);
-            }
-            else
-            {
-                this.itemScrollPane.scrollBy(- this.rowHeight * i);
-            }
+            this.itemScrollPane.scrollBy(- this.rowHeight * i);
         }
     }
 
@@ -550,6 +550,8 @@ public class WaypointManager extends JmUI
 
         searchBox.setFocused(false);
         dimensionPicker.open(buttonDimensions.getWorldProviders(), buttonDimensions.getCurrentWorldProvider());
+
+        setWaypointListEnabled(false);
     }
 
     protected void closeDimensionPicker()
@@ -557,6 +559,16 @@ public class WaypointManager extends JmUI
         if (dimensionPicker != null)
         {
             dimensionPicker.close();
+            setWaypointListEnabled(true);
+        }
+    }
+
+    private void setWaypointListEnabled(boolean enabled)
+    {
+        if (itemScrollPane != null)
+        {
+            // itemScrollPane.setEnabled(enabled);
+            itemScrollPane.func_148143_b(enabled);
         }
     }
 
@@ -571,6 +583,10 @@ public class WaypointManager extends JmUI
         if (isDimensionPickerOpen())
         {
             dimensionPicker.keyTyped(c, i);
+            if (!isDimensionPickerOpen())
+            {
+                setWaypointListEnabled(true);
+            }
             return;
         }
 

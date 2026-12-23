@@ -247,7 +247,7 @@ public class WaypointEditor extends JmUI
 
         // Determine dimension button spacing requirement
         int dcw = fr.getStringWidth(dimensionsTitle);
-        dcw = 8 + Math.max(dcw, dimScrollPane.getFitWidth(fr));
+        dcw = 8 + ScrollPane.SCROLLBAR_WIDTH + Math.max(dcw, dimScrollPane.getFitWidth(fr));
 
         // Set column dimensions
         final int leftWidth = hgap * 2 + fieldX.getWidth() + fieldY.getWidth() + fieldZ.getWidth();
