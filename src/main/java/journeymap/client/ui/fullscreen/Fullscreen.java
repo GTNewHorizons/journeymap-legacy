@@ -42,7 +42,6 @@ import journeymap.client.ui.theme.ThemeButton;
 import journeymap.client.ui.theme.ThemeToggle;
 import journeymap.client.ui.theme.ThemeToolbar;
 import journeymap.common.Journeymap;
-import journeymap.common.version.VersionCheck;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.RenderHelper;
@@ -80,7 +79,7 @@ public class Fullscreen extends JmUI
     MapChat chat;
     ThemeButton buttonFollow, buttonZoomIn, buttonZoomOut, buttonDay, buttonNight, buttonCaves;
     ThemeToggle buttonTopo;
-    ThemeButton buttonAlert, buttonOptions, buttonActions, buttonClose;
+    ThemeButton buttonOptions, buttonActions, buttonClose;
     ThemeButton buttonTheme, buttonWaypointManager;
     ThemeButton buttonMobs, buttonAnimals, buttonPets, buttonVillagers, buttonPlayers, buttonGrid;
     ThemeToolbar mapTypeToolbar, optionsToolbar, menuToolbar, zoomToolbar;//, northEastToolbar;
@@ -465,22 +464,6 @@ public class Fullscreen extends JmUI
                 }
             });
 
-            // Version Check Alert
-            String versionAvailable = Constants.getString("jm.common.new_version_available", VersionCheck.getVersionAvailable());
-            buttonAlert = new ThemeToggle(theme, versionAvailable, versionAvailable, "alert");
-            buttonAlert.setDrawButton(VersionCheck.getVersionIsChecked() && !VersionCheck.getVersionIsCurrent());
-            buttonAlert.setToggled(true);
-            buttonAlert.addToggleListener(new OnOffButton.ToggleListener()
-            {
-                @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    FullscreenActions.launchDownloadWebsite();
-                    buttonAlert.setDrawButton(false);
-                    return true;
-                }
-            });
-
             // Close
             buttonClose = new ThemeButton(theme, "jm.common.close", "close");
             buttonClose.addToggleListener(new OnOffButton.ToggleListener()
@@ -541,7 +524,6 @@ public class Fullscreen extends JmUI
             zoomToolbar.addAllButtons(this);
 
             // Buttons not in toolbars
-            buttonList.add(buttonAlert);
             buttonList.add(buttonClose);
         }
     }
@@ -580,7 +562,6 @@ public class Fullscreen extends JmUI
 
         layoutToolbars(margin, topY, padding, hideOptionsToolbar);
         buttonClose.leftOf(width - zoomToolbar.getHMargin()).below(mapTypeToolbar.getVMargin());
-        buttonAlert.leftOf(width - zoomToolbar.getHMargin()).below(buttonClose, padding);
 
         if (!hideOptionsToolbar)
         {
@@ -594,7 +575,6 @@ public class Fullscreen extends JmUI
 
         if (hideOptionsToolbar)
         {
-            buttonAlert.setX(buttonOptions.getX());
             buttonClose.setX(buttonOptions.getX());
         }
 

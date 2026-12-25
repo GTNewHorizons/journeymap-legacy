@@ -115,18 +115,6 @@ public class JourneymapServer implements CommonProxy
         return true;
     }
 
-    /**
-     * Whether the update check is enabled.
-     *
-     * @return
-     */
-    @Override
-    public boolean isUpdateCheckEnabled()
-    {
-        // TODO: Make this configurable
-        return false;
-    }
-
     @Override
     public void handleWorldIdMessage(String message, EntityPlayerMP playerEntity)
     {

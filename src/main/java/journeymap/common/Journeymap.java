@@ -42,9 +42,8 @@ public class Journeymap
     private static final Logger LOGGER = LogManager.getLogger(MOD_ID);
     public static final Version JM_VERSION = Version.from(BuildInfo.MAJOR, BuildInfo.MINOR, BuildInfo.MICRO, BuildInfo.PATCH, new Version(5, 1, 4, "dev"));
     public static final String FORGE_VERSION = BuildInfo.FORGE_VERSION;
-    public static final String WEBSITE_URL = "https://teamjm.github.io/journeymap-docs/";
-    public static final String DOWNLOAD_URL = "https://www.curseforge.com/minecraft/mc-mods/journeymap/files/all?page=1&pageSize=20&version=1.7.10";
-    public static final String VERSION_URL = "https://api.cfwidget.com/minecraft/mc-mods/journeymap";
+    public static final String WEBSITE_URL = "https://github.com/GTNewHorizons/journeymap-legacy";
+    public static final String RELEASES_URL = WEBSITE_URL + "/releases";
 
     @Mod.Instance(Journeymap.MOD_ID)
     public static Journeymap instance;
