@@ -9,7 +9,6 @@ import journeymap.client.Constants;
 import journeymap.client.JourneymapClient;
 import journeymap.client.webmap.WebMap;
 import journeymap.common.Journeymap;
-import journeymap.common.version.VersionCheck;
 import net.minecraft.client.Minecraft;
 import net.minecraft.event.ClickEvent;
 import net.minecraft.event.HoverEvent;
@@ -119,9 +118,6 @@ public class ChatLog
             // Announce mod?
             enableAnnounceMod = JourneymapClient.getCoreProperties().announceMod.get();
             announceMod(false);
-
-            // Check for newer version online
-            VersionCheck.getVersionIsCurrent();
             initialized = true;
         }
 

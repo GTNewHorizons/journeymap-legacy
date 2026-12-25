@@ -50,9 +50,6 @@ public class CoreProperties extends PropertiesBase implements Comparable<CorePro
     @Config(category = Advanced, key = "jm.advanced.announcemod", defaultBoolean = true)
     public final AtomicBoolean announceMod = new AtomicBoolean(true);
 
-    @Config(category = Advanced, key = "jm.advanced.checkupdates", defaultBoolean = true)
-    public final AtomicBoolean checkUpdates = new AtomicBoolean(true);
-
     @Config(category = Advanced, key = "jm.advanced.recordcachestats", defaultBoolean = false)
     public final AtomicBoolean recordCacheStats = new AtomicBoolean(false);
 
@@ -235,7 +232,7 @@ public class CoreProperties extends PropertiesBase implements Comparable<CorePro
     public int hashCode()
     {
         return Objects.hashCode(announceMod, autoMapPoll, browserPoll, cacheAnimalsData, cacheMobsData, cachePlayerData,
-                cachePlayersData, cacheVillagersData, caveIgnoreGlass, checkUpdates, renderDelay, hideSneakingEntities,
+                cachePlayersData, cacheVillagersData, caveIgnoreGlass, renderDelay, hideSneakingEntities,
                 logLevel, mapAntialiasing, mapBathymetry, mapCaveLighting, mapCrops, mapPlants, mapPlantShadows,
                 mapSurfaceAboveCaves, mapTransparency, maxAnimalsData, maxMobsData, maxPlayersData, maxVillagersData,
                 name, radarLateralDistance, radarVerticalDistance, recordCacheStats, renderOverlayEventTypeName,
@@ -256,7 +253,6 @@ public class CoreProperties extends PropertiesBase implements Comparable<CorePro
                 .add("cachePlayersData", cachePlayersData)
                 .add("cacheVillagersData", cacheVillagersData)
                 .add("caveIgnoreGlass", caveIgnoreGlass)
-                .add("isUpdateCheckEnabled", checkUpdates)
                 .add("renderDelay", renderDelay)
                 .add("hideSneakingEntities", hideSneakingEntities)
                 .add("logLevel", logLevel)
