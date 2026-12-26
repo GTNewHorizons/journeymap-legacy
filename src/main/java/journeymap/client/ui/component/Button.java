@@ -104,14 +104,6 @@ public class Button extends GuiButton implements ScrollPane.Scrollable
         this.width = getFitWidth(fr);
     }
 
-    public void drawPartialScrollable(Minecraft minecraft, int x, int y, int width, int height)
-    {
-        minecraft.getTextureManager().bindTexture(buttonTextures);
-        int k = 0;// this.getHoverState(this.field_82253_i);
-        this.drawTexturedModalRect(x, y, 0, 46 + k * 20, width / 2, height);
-        this.drawTexturedModalRect(x + width / 2, y, 200 - width / 2, 46 + k * 20, width / 2, height);
-    }
-
     public void showDisabledOnHover(boolean show)
     {
         showDisabledHoverText = show;

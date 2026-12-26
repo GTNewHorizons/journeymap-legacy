@@ -5,12 +5,13 @@
 
 package journeymap.client.ui.component;
 
+import journeymap.client.forge.helper.ForgeHelper;
 import journeymap.client.render.draw.DrawUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiSlot;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.Tessellator;
-import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
@@ -20,6 +21,8 @@ import java.util.List;
 
 public class ScrollPane extends GuiSlot
 {
+    public static final int SCROLLBAR_WIDTH = 6;
+    public static final int ROW_MARGIN = 4;
     public int paneWidth = 0;
     public int paneHeight = 0;
     public Point.Double origin = new Point2D.Double();
@@ -30,8 +33,8 @@ public class ScrollPane extends GuiSlot
     private int _mouseX;
     private int _mouseY;
     private boolean showFrame = true;
-    private int firstVisibleIndex;
-    private int lastVisibleIndex;
+    private int firstVisibleIndex = -1;
+    private int lastVisibleIndex = -1;
 
     public ScrollPane(Minecraft mc, int width, int height, List<? extends Scrollable> items, int itemHeight, int itemGap)
     {
@@ -59,8 +62,11 @@ public class ScrollPane extends GuiSlot
 
     public void setDimensions(int width, int height, int marginTop, int marginBottom, int x, int y)
     {
-        // super.setDimensions(width, height, marginTop, height - marginBottom);
-        super.func_148122_a(width, height, marginTop, height - marginBottom);
+        final int paneTop = y + marginTop;
+        final int paneBottom = y + height - marginBottom;
+        // super.setDimensions(width, height, top, bottom);
+        super.func_148122_a(width, paneBottom, paneTop, paneBottom);
+        super.setSlotXBoundsFromLeft(x);
         paneWidth = width;
         paneHeight = height;
         origin.setLocation(x, y);
@@ -104,31 +110,29 @@ public class ScrollPane extends GuiSlot
      */
     public journeymap.client.ui.component.Button mouseClicked(int mouseX, int mouseY, int mouseButton)
     {
-        if (mouseButton == 0)
+        if (mouseButton == 0 && isMouseOver(mouseX, mouseY))
         {
-            ArrayList<Scrollable> itemsCopy = new ArrayList<Scrollable>(items);
-            for (Scrollable item : itemsCopy)
+            ArrayList<Scrollable> itemsCopy = new ArrayList<>(items);
+            final int last = Math.min(lastVisibleIndex, itemsCopy.size() - 1);
+            for (int i = Math.max(0, firstVisibleIndex); i <= last; i++)
             {
+                Scrollable item = itemsCopy.get(i);
                 if (item == null)
                 {
                     continue;
                 }
 
-                if (inFullView(item))
+                if (item instanceof journeymap.client.ui.component.Button)
                 {
-                    if (item instanceof journeymap.client.ui.component.Button)
+                    journeymap.client.ui.component.Button button = (journeymap.client.ui.component.Button) item;
+                    if (button.mousePressed(this.mc, mouseX, mouseY))
                     {
-                        journeymap.client.ui.component.Button button = (journeymap.client.ui.component.Button) item;
-                        if (button.mousePressed(this.mc, mouseX, mouseY))
-                        {
-                            this.actionPerformed(button);
-                            return button;
-                        }
+                        return button;
                     }
-                    else
-                    {
-                        item.clickScrollable(this.mc, mouseX, mouseY);
-                    }
+                }
+                else
+                {
+                    item.clickScrollable(this.mc, mouseX, mouseY);
                 }
             }
         }
@@ -138,25 +142,35 @@ public class ScrollPane extends GuiSlot
     @Override
     public void drawScreen(int mX, int mY, float f) // func_148128_a
     {
-        GL11.glPushMatrix();
-        GL11.glTranslated(getX(), getY(), 0);
-
-        _mouseX = mX;
-        _mouseY = mY;
-
-        if (selected != null && !Mouse.isButtonDown(0) && Mouse.getDWheel() == 0)
-        {
-            if (Mouse.next() && Mouse.getEventButtonState())
-            {
-                // TODO draw selected?
-            }
-        }
+        final boolean mouseOver = isMouseOver(mX, mY);
+        _mouseX = mouseOver ? mX : -1;
+        _mouseY = mouseOver ? mY : -1;
 
         firstVisibleIndex = -1;
         lastVisibleIndex = -1;
 
-        super.drawScreen(mX - getX(), mY - getY(), f);
-        GL11.glPopMatrix();
+        enableClipping();
+        try
+        {
+            super.drawScreen(mX, mY, f);
+        }
+        finally
+        {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        }
+
+        if (showFrame)
+        {
+            drawFrame();
+        }
+    }
+
+    private void enableClipping()
+    {
+        final ScaledResolution resolution = ForgeHelper.INSTANCE.getScaledResolution();
+        final int scale = resolution.getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(left * scale, mc.displayHeight - (bottom * scale), Math.max(0, right - left) * scale, Math.max(0, bottom - top) * scale);
     }
 
     // 1.7
@@ -175,65 +189,32 @@ public class ScrollPane extends GuiSlot
         }
         lastVisibleIndex = Math.max(lastVisibleIndex, index);
 
-        GL11.glPushMatrix();
-        GL11.glTranslated(-getX(), -getY(), 0);
-
-        final int margin = 4;
-        final int itemX = getX() + (margin / 2);
-        final int itemY = yPosition + getY();
-
         Scrollable item = items.get(index);
-        item.setPosition(itemX, itemY);
-        item.setScrollableWidth(this.paneWidth - margin); // func_180791_a
-
-        //System.out.println(String.format("Item %s = %s", index, itemY));
-
-        if (inFullView(item))
-        {
-            item.drawScrollable(mc, _mouseX, _mouseY);
-        }
-        else
-        {
-            final int paneBottomY = this.getY() + this.paneHeight;
-            final int itemBottomY = itemY + item.getHeight();
-
-            Integer drawY = null;
-            int yDiff = 0;
-            if (itemY < this.getY() && itemBottomY > this.getY())
-            {
-                drawY = this.getY();
-                yDiff = drawY - itemY;
-            }
-            else if (itemY < paneBottomY && itemBottomY > paneBottomY)
-            {
-                drawY = itemY;
-                yDiff = itemBottomY - paneBottomY;
-            }
-
-            if (drawY != null)
-            {
-                item.drawPartialScrollable(mc, itemX, drawY, item.getWidth(), item.getHeight() - yDiff);
-            }
-        }
-
-        GL11.glPopMatrix();
+        item.setPosition(getX() + (ROW_MARGIN / 2), yPosition);
+        item.setScrollableWidth(getRowWidth()); // func_180791_a
+        item.drawScrollable(mc, _mouseX, _mouseY);
     }
 
-    public boolean inFullView(Scrollable item)
+    private boolean isMouseOver(int mouseX, int mouseY)
     {
-        return (item.getY() >= this.getY()) && item.getY() + item.getHeight() <= this.getY() + this.paneHeight;
+        return mouseX >= left && mouseX < right && mouseY >= top && mouseY < bottom;
     }
 
     @Override
     protected int getScrollBarX()
     {
-        return this.paneWidth;
+        return right - SCROLLBAR_WIDTH;
+    }
+
+    protected int getRowWidth()
+    {
+        final boolean scrollBarVisible = func_148135_f() > 0;
+        return paneWidth - ROW_MARGIN - (scrollBarVisible ? SCROLLBAR_WIDTH : 0);
     }
 
     public int getWidth()
     {
-        boolean scrollVisible = 0 < this.getAmountScrolled(); // TODO right super?
-        return paneWidth + (scrollVisible ? 5 : 0);
+        return paneWidth;
     }
 
     public int getFitWidth(FontRenderer fr)
@@ -254,23 +235,19 @@ public class ScrollPane extends GuiSlot
     @Override
     protected void drawContainerBackground(Tessellator tess)
     {
-        int width = getWidth();
-        int alpha = 100;
+        DrawUtil.drawRectangle(left, top, paneWidth, bottom - top, Color.BLACK.getRGB(), 100);
+    }
 
-        // Tinted scrollbar area
-        DrawUtil.drawRectangle(0, top, width, paneHeight, Color.BLACK.getRGB(), alpha);
-        DrawUtil.drawRectangle(width - 6, top, 5, paneHeight, Color.BLACK.getRGB(), alpha);
+    private void drawFrame()
+    {
+        final int alpha = 255;
+        final int x = getX();
+        final int y = getY();
+        DrawUtil.drawRectangle(x - 1, y - 1, paneWidth + 2, 1, frameColor, alpha);
+        DrawUtil.drawRectangle(x - 1, y + paneHeight, paneWidth + 2, 1, frameColor, alpha);
 
-        // Frame
-        if (showFrame)
-        {
-            alpha = 255;
-            DrawUtil.drawRectangle(-1, -1, width + 2, 1, frameColor, alpha);
-            DrawUtil.drawRectangle(-1, paneHeight, width + 2, 1, frameColor, alpha);
-
-            DrawUtil.drawRectangle(-1, -1, 1, paneHeight + 1, frameColor, alpha);
-            DrawUtil.drawRectangle(width + 1, -1, 1, paneHeight + 2, frameColor, alpha);
-        }
+        DrawUtil.drawRectangle(x - 1, y - 1, 1, paneHeight + 2, frameColor, alpha);
+        DrawUtil.drawRectangle(x + paneWidth, y - 1, 1, paneHeight + 2, frameColor, alpha);
     }
 
     public int getFirstVisibleIndex()
@@ -300,8 +277,6 @@ public class ScrollPane extends GuiSlot
         public int getHeight();
 
         public void drawScrollable(Minecraft mc, int mouseX, int mouseY);
-
-        public void drawPartialScrollable(Minecraft mc, int x, int y, int width, int height);
 
         public void clickScrollable(Minecraft mc, int mouseX, int mouseY);
     }
