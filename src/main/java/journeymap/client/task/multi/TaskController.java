@@ -75,21 +75,33 @@ public class TaskController
 
     public void clear()
     {
-        managers.clear();
-        queue.clear();
-
-        if (taskExecutor != null && !taskExecutor.isShutdown())
+        requestStop();
+        if (taskExecutor != null)
         {
-            taskExecutor.shutdownNow();
             try
             {
                 taskExecutor.awaitTermination(5, TimeUnit.SECONDS);
             }
             catch (InterruptedException e)
             {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
             }
-            taskExecutor = null;
+        }
+    }
+
+    public boolean isTerminated()
+    {
+        return taskExecutor == null || taskExecutor.isTerminated();
+    }
+
+    public void requestStop()
+    {
+        managers.clear();
+        queue.clear();
+
+        if (taskExecutor != null && !taskExecutor.isShutdown())
+        {
+            taskExecutor.shutdownNow();
         }
     }
 
