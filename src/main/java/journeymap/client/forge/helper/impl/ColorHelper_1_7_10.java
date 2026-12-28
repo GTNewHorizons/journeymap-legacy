@@ -19,12 +19,17 @@ import net.minecraft.block.BlockDoublePlant;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.util.IIcon;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.Display;
+import org.lwjgl.opengl.ARBBufferObject;
+import org.lwjgl.opengl.ARBPixelBufferObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL21;
+import org.lwjgl.opengl.GLContext;
 
 import java.awt.image.BufferedImage;
 import java.nio.IntBuffer;
@@ -347,48 +352,67 @@ public class ColorHelper_1_7_10 implements IColorHelper
 
         try
         {
-            if (!Display.isCurrent())
+            if (!ForgeHelper.INSTANCE.getClient().func_152345_ab())
             {
-                return;
+                throw new IllegalStateException("Block atlas readback requires the client thread");
             }
             blocksTexture = null;
+            failed.clear();
             timer.start();
 
-            int blocksTexId = ForgeHelper.INSTANCE.getClient().getTextureMapBlocks().getGlTextureId();
-            ForgeHelper.INSTANCE.getRenderHelper().glBindTexture(blocksTexId);
-            final int packAlignment = GL11.glGetInteger(GL11.GL_PACK_ALIGNMENT);
-            final int unpackAlignment = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
-            GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
-            GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
+            TextureMap atlas = ForgeHelper.INSTANCE.getClient().getTextureMapBlocks();
+            int blocksTexId = atlas.getGlTextureId();
+            if (blocksTexId <= 0) throw new IllegalStateException("Block atlas has no texture handle");
+            TextureAtlasSprite missing = atlas.getAtlasSprite("missingno");
+            int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
 
             final int miplevel = 0;
             final int width;
             final int height;
-            final int[] pixels;
+            final IntBuffer pixels;
+            GL11.glPushClientAttrib(GL11.GL_CLIENT_PIXEL_STORE_BIT);
             try
             {
+                ForgeHelper.INSTANCE.getRenderHelper().glBindTexture(blocksTexId);
+                if (GLContext.getCapabilities().OpenGL21)
+                {
+                    GL15.glBindBuffer(GL21.GL_PIXEL_PACK_BUFFER, 0);
+                }
+                else if (GLContext.getCapabilities().GL_ARB_pixel_buffer_object)
+                {
+                    ARBBufferObject.glBindBufferARB(ARBPixelBufferObject.GL_PIXEL_PACK_BUFFER_ARB, 0);
+                }
+                GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+                GL11.glPixelStorei(GL11.GL_PACK_ROW_LENGTH, 0);
+                GL11.glPixelStorei(GL11.GL_PACK_SKIP_ROWS, 0);
+                GL11.glPixelStorei(GL11.GL_PACK_SKIP_PIXELS, 0);
+                GL11.glPixelStorei(GL11.GL_PACK_SWAP_BYTES, 0);
                 width = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, miplevel, GL11.GL_TEXTURE_WIDTH);
                 height = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, miplevel, GL11.GL_TEXTURE_HEIGHT);
-                final IntBuffer intbuffer = BufferUtils.createIntBuffer(width * height);
-                GL11.glGetTexImage(GL11.GL_TEXTURE_2D, miplevel, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, intbuffer);
-                pixels = new int[width * height];
-                intbuffer.get(pixels);
+                if (width <= 0 || height <= 0) throw new IllegalStateException("Block atlas has no level zero");
+                if (width < missing.getOriginX() + missing.getIconWidth()
+                    || height < missing.getOriginY() + missing.getIconHeight())
+                {
+                    throw new IllegalStateException("Block atlas does not contain the stitched missing sprite");
+                }
+                pixels = BufferUtils.createIntBuffer(Math.multiplyExact(width, height));
+                GL11.glGetTexImage(GL11.GL_TEXTURE_2D, miplevel, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
             }
             finally
             {
-                GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, packAlignment);
-                GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, unpackAlignment);
+                GL11.glPopClientAttrib();
+                ForgeHelper.INSTANCE.getRenderHelper().glBindTexture(previousTexture);
             }
 
-            blocksTexture = new ArgbImage(pixels, width, height);
+            blocksTexture = new ArgbImage(pixels.asReadOnlyBuffer(), width, height);
 
             double time = timer.stop();
             logger.info("Created block atlas copy {}x{} in {}ms", width, height, time);
         }
-        catch (Throwable t)
+        catch (RuntimeException | Error failure)
         {
-            logger.error("Could not load block atlas copy :{}", String.valueOf(t));
             timer.cancel();
+            throw failure;
         }
     }
 
@@ -434,13 +458,13 @@ public class ColorHelper_1_7_10 implements IColorHelper
      * Minimal ARGB image implementation for fast pixel access.
      * Avoids overhead of {@link BufferedImage#setRGB} since we store and use ARGB pixels only.
      */
-    private static final class ArgbImage
+    private static class ArgbImage
     {
-        public final int[] pixels;
+        private final IntBuffer pixels;
         public final int width;
         public final int height;
 
-        public ArgbImage(int[] pixels, int width, int height)
+        private ArgbImage(IntBuffer pixels, int width, int height)
         {
             this.pixels = pixels;
             this.width = width;
@@ -462,7 +486,7 @@ public class ColorHelper_1_7_10 implements IColorHelper
                 final int row = off + i * width;
                 for (int j = 0; j < w; j++)
                 {
-                    final int argb = pixels[row + j];
+                    final int argb = pixels.get(row + j);
                     final int alpha = (argb >> 24) & 0xFF;
                     if (alpha > 0)
                     {

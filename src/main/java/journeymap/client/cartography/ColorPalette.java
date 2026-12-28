@@ -124,8 +124,8 @@ public class ColorPalette
         String resourcePacks = Constants.getResourcePackNames();
         String modNames = Constants.getModNames();
 
-        File worldPaletteFile = ColorPalette.getWorldPaletteFile();
-        if (worldPaletteFile.canRead())
+        File worldPaletteFile = getAvailableWorldPaletteFile();
+        if (worldPaletteFile != null)
         {
             ColorPalette palette = ColorPalette.loadFromFile(worldPaletteFile);
             if (palette != null)
@@ -231,6 +231,14 @@ public class ColorPalette
         }
         Collections.sort(list);
         return list;
+    }
+
+    public static File getAvailableWorldPaletteFile()
+    {
+        File directory = FileHandler.getJMWorldDir(ForgeHelper.INSTANCE.getClient());
+        if (directory == null) return null;
+        File palette = new File(directory, JSON_FILENAME);
+        return palette.canRead() ? palette : null;
     }
 
     private static File getWorldPaletteFile()
