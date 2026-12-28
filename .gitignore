@@ -37,6 +37,8 @@ tmp/
 eclipse/
 out/
 .DS_Store
+*.bat
+*.sh
 journeymap.iml
 journeymap.ipr
 journeymap.iws
