@@ -1,28 +1,28 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.dialog;
+
+import java.awt.Color;
+
+import net.minecraft.client.gui.GuiButton;
 
 import journeymap.client.Constants;
 import journeymap.client.forge.event.KeyEventHandler;
 import journeymap.client.ui.component.Button;
 import journeymap.client.ui.component.JmUI;
-import net.minecraft.client.gui.GuiButton;
 
-import java.awt.*;
+public class FullscreenHotkeysHelp extends JmUI {
 
-public class FullscreenHotkeysHelp extends JmUI
-{
     private int lastWidth = 0;
     private int lastHeight = 0;
     private Button buttonClose;
 
     private KeyEventHandler keyEventHandler;
 
-    public FullscreenHotkeysHelp(JmUI returnDisplay)
-    {
+    public FullscreenHotkeysHelp(JmUI returnDisplay) {
         super(Constants.getString("jm.fullscreen.hotkeys_title"), returnDisplay);
         keyEventHandler = new KeyEventHandler();
     }
@@ -31,8 +31,7 @@ public class FullscreenHotkeysHelp extends JmUI
      * Adds the buttons (and other controls) to the screen in question.
      */
     @Override
-    public void initGui()
-    {
+    public void initGui() {
         this.buttonList.clear();
 
         buttonClose = new Button(Constants.getString("jm.common.close")); //$NON-NLS-1$
@@ -46,37 +45,32 @@ public class FullscreenHotkeysHelp extends JmUI
      * Center buttons in UI.
      */
     @Override
-    protected void layoutButtons()
-    {
+    protected void layoutButtons() {
         // Buttons
 
-        if (buttonList.isEmpty())
-        {
+        if (buttonList.isEmpty()) {
             initGui();
         }
 
-        if (lastWidth != width || lastHeight != height)
-        {
+        if (lastWidth != width || lastHeight != height) {
 
             lastWidth = width;
             lastHeight = height;
             final int by = (this.height / 4) + 60;
-            buttonClose.centerHorizontalOn(this.width / 2).setY(by);
+            buttonClose.centerHorizontalOn(this.width / 2)
+                .setY(by);
         }
     }
 
     @Override
-    protected void actionPerformed(GuiButton guibutton)
-    {
-        if (guibutton == buttonClose)
-        {
+    protected void actionPerformed(GuiButton guibutton) {
+        if (guibutton == buttonClose) {
             closeAndReturn();
         }
     }
 
     @Override
-    public void updateScreen()
-    {
+    public void updateScreen() {
         super.updateScreen();
     }
 
@@ -84,8 +78,7 @@ public class FullscreenHotkeysHelp extends JmUI
      * Draws the screen and all the components in it.
      */
     @Override
-    public void drawScreen(int par1, int par2, float par3)
-    {
+    public void drawScreen(int par1, int par2, float par3) {
         super.drawScreen(par1, par2, par3);
 
         // Title
@@ -94,20 +87,55 @@ public class FullscreenHotkeysHelp extends JmUI
         // Hotkey help
         y += 12;
         final int x = (this.width) / 2;
-        drawHelpStrings(Constants.getString("key.journeymap.map_toggle_alt"), Constants.getKeyName(Constants.KB_MAP), x, y += 12);
-        drawHelpStrings(Constants.getString("key.journeymap.zoom_in"), Constants.getKeyName(Constants.KB_MAP_ZOOMIN), x, y += 12);
-        drawHelpStrings(Constants.getString("key.journeymap.zoom_out"), Constants.getKeyName(Constants.KB_MAP_ZOOMOUT), x, y += 12);
-        drawHelpStrings(Constants.getString("key.journeymap.minimap_type"), Constants.getKeyName(Constants.KB_MAP_SWITCH_TYPE), x, y += 12);
-        drawHelpStrings(Constants.getString("jm.fullscreen.hotkeys_north"), Constants.getKeyName(mc.gameSettings.keyBindForward), x, y += 12);
-        drawHelpStrings(Constants.getString("jm.fullscreen.hotkeys_west"), Constants.getKeyName(mc.gameSettings.keyBindLeft), x, y += 12);
-        drawHelpStrings(Constants.getString("jm.fullscreen.hotkeys_south"), Constants.getKeyName(mc.gameSettings.keyBindBack), x, y += 12);
-        drawHelpStrings(Constants.getString("jm.fullscreen.hotkeys_east"), Constants.getKeyName(mc.gameSettings.keyBindRight), x, y += 12);
-        drawHelpStrings(Constants.getString("jm.fullscreen.hotkeys_waypoint"), Constants.getString("jm.fullscreen.hotkeys_doubleclick"), x, y += 12);
+        drawHelpStrings(
+            Constants.getString("key.journeymap.map_toggle_alt"),
+            Constants.getKeyName(Constants.KB_MAP),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("key.journeymap.zoom_in"),
+            Constants.getKeyName(Constants.KB_MAP_ZOOMIN),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("key.journeymap.zoom_out"),
+            Constants.getKeyName(Constants.KB_MAP_ZOOMOUT),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("key.journeymap.minimap_type"),
+            Constants.getKeyName(Constants.KB_MAP_SWITCH_TYPE),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("jm.fullscreen.hotkeys_north"),
+            Constants.getKeyName(mc.gameSettings.keyBindForward),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("jm.fullscreen.hotkeys_west"),
+            Constants.getKeyName(mc.gameSettings.keyBindLeft),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("jm.fullscreen.hotkeys_south"),
+            Constants.getKeyName(mc.gameSettings.keyBindBack),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("jm.fullscreen.hotkeys_east"),
+            Constants.getKeyName(mc.gameSettings.keyBindRight),
+            x,
+            y += 12);
+        drawHelpStrings(
+            Constants.getString("jm.fullscreen.hotkeys_waypoint"),
+            Constants.getString("jm.fullscreen.hotkeys_doubleclick"),
+            x,
+            y += 12);
         buttonClose.setY(y + 16);
     }
 
-    protected void drawHelpStrings(String title, String key, int x, int y)
-    {
+    protected void drawHelpStrings(String title, String key, int x, int y) {
         int hgap = 8;
         int tWidth = getFontRenderer().getStringWidth(title);
         drawString(getFontRenderer(), title, x - tWidth - hgap, y, 16777215);

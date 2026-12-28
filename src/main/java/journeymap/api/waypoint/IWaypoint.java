@@ -7,8 +7,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * A waypoint stored by JourneyMap, read-only. Get them from {@link WaypointApi#getAll()}.
  */
 @SideOnly(Side.CLIENT)
-public interface IWaypoint
-{
+public interface IWaypoint {
 
     String getName();
 

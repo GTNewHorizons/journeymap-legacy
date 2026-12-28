@@ -1,27 +1,26 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.forge.helper.impl;
 
-import journeymap.client.forge.helper.IRenderHelper;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
+
 import org.lwjgl.opengl.GL11;
 
-import java.awt.*;
+import journeymap.client.forge.helper.IRenderHelper;
 
 /**
  * Encapsulates setting up vertices for a Tesselator
  */
-public class RenderHelper_1_7_10 implements IRenderHelper
-{
+public class RenderHelper_1_7_10 implements IRenderHelper {
+
     Tessellator tessellator = Tessellator.instance;
 
     @Override
-    public void sizeDisplay(double width, double height)
-    {
+    public void sizeDisplay(double width, double height) {
         // 1.7.10
         GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
         GL11.glMatrixMode(GL11.GL_PROJECTION);
@@ -33,19 +32,18 @@ public class RenderHelper_1_7_10 implements IRenderHelper
 
         // 1.8
         /*
-        GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
-        GlStateManager.matrixMode(GL11.GL_PROJECTION);
-        GlStateManager.loadIdentity();
-        GlStateManager.ortho(0.0D, width, height, 0.0D, 100.0D, 3000.0D);
-        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
-        GlStateManager.loadIdentity();
-        GlStateManager.translate(0.0F, 0.0F, -2000.0F);
-        */
+         * GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
+         * GlStateManager.matrixMode(GL11.GL_PROJECTION);
+         * GlStateManager.loadIdentity();
+         * GlStateManager.ortho(0.0D, width, height, 0.0D, 100.0D, 3000.0D);
+         * GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+         * GlStateManager.loadIdentity();
+         * GlStateManager.translate(0.0F, 0.0F, -2000.0F);
+         */
     }
 
     @Override
-    public void startDrawingQuads(boolean useColor)
-    {
+    public void startDrawingQuads(boolean useColor) {
         // 1.7.10
         tessellator.startDrawingQuads();
 
@@ -54,22 +52,21 @@ public class RenderHelper_1_7_10 implements IRenderHelper
 
         // 1.8.8
         /*
-        if(useColor)
-        {
-            // (floats) x,y,z + (floats) uv + (ints) r,g,b,a
-            worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-        }
-        else
-        {
-            // (floats) x,y,z + (floats) u,v
-            worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        }
-        */
+         * if(useColor)
+         * {
+         * // (floats) x,y,z + (floats) uv + (ints) r,g,b,a
+         * worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+         * }
+         * else
+         * {
+         * // (floats) x,y,z + (floats) u,v
+         * worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
+         * }
+         */
     }
 
     @Override
-    public void addVertexWithUV(double x, double y, double z, double u, double v)
-    {
+    public void addVertexWithUV(double x, double y, double z, double u, double v) {
         // 1.7.10
         tessellator.addVertexWithUV(x, y, z, u, v);
 
@@ -77,12 +74,11 @@ public class RenderHelper_1_7_10 implements IRenderHelper
         // worldrenderer.addVertexWithUV(x, y, z, u, v);
 
         // 1.8.8
-        //worldrenderer.pos(x, y, z).tex(u, v).endVertex();
+        // worldrenderer.pos(x, y, z).tex(u, v).endVertex();
     }
 
     @Override
-    public void addVertexWithUV(double x, double y, double z, double u, double v, int[] rgba)
-    {
+    public void addVertexWithUV(double x, double y, double z, double u, double v, int[] rgba) {
         // 1.7
         tessellator.setColorRGBA(rgba[0], rgba[1], rgba[2], rgba[3]);
         tessellator.addVertexWithUV(x, y, z, u, v);
@@ -96,8 +92,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void addVertexWithUV(double x, double y, double z, double u, double v, int rgba)
-    {
+    public void addVertexWithUV(double x, double y, double z, double u, double v, int rgba) {
         // 1.7
         final int r = (rgba >> 24) & 0xFF;
         final int g = (rgba >> 16) & 0xFF;
@@ -115,14 +110,12 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void draw()
-    {
+    public void draw() {
         tessellator.draw();
     }
 
     @Override
-    public void glEnableBlend()
-    {
+    public void glEnableBlend() {
         // 1.7
         GL11.glEnable(GL11.GL_BLEND);
 
@@ -131,8 +124,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableBlend()
-    {
+    public void glDisableBlend() {
         // 1.7
         GL11.glDisable(GL11.GL_BLEND);
 
@@ -141,8 +133,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glEnableTexture2D()
-    {
+    public void glEnableTexture2D() {
         // 1.7
         GL11.glEnable(GL11.GL_TEXTURE_2D);
 
@@ -151,8 +142,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableTexture2D()
-    {
+    public void glDisableTexture2D() {
         // 1.7
         GL11.glDisable(GL11.GL_TEXTURE_2D);
 
@@ -161,8 +151,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glEnableAlpha()
-    {
+    public void glEnableAlpha() {
         // 1.7
         GL11.glEnable(GL11.GL_ALPHA_TEST);
 
@@ -171,8 +160,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableAlpha()
-    {
+    public void glDisableAlpha() {
         // 1.7
         GL11.glDisable(GL11.GL_ALPHA_TEST);
 
@@ -181,8 +169,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glBlendFunc(int sfactorRGB, int dfactorRGB, int sfactorAlpha, int dfactorAlpha)
-    {
+    public void glBlendFunc(int sfactorRGB, int dfactorRGB, int sfactorAlpha, int dfactorAlpha) {
         // 1.7
         OpenGlHelper.glBlendFunc(sfactorRGB, dfactorRGB, sfactorAlpha, dfactorAlpha);
 
@@ -191,8 +178,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glBlendFunc(int sfactorRGB, int dfactorRGB)
-    {
+    public void glBlendFunc(int sfactorRGB, int dfactorRGB) {
         // 1.7
         GL11.glBlendFunc(sfactorRGB, dfactorRGB);
 
@@ -201,54 +187,48 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glColor4f(float r, float g, float b, float a)
-    {
+    public void glColor4f(float r, float g, float b, float a) {
         // 1.7
-        GL11.glColor4f(r,g,b,a);
+        GL11.glColor4f(r, g, b, a);
 
         // 1.8
         // GlStateManager.color(r, g, b, a);
     }
 
     @Override
-    public void glClearColor(float r, float g, float b, float a)
-    {
+    public void glClearColor(float r, float g, float b, float a) {
         // 1.7
-        GL11.glClearColor(r,g,b,a);
+        GL11.glClearColor(r, g, b, a);
 
         // 1.8
         // GlStateManager.clearColor(r, g, b, a);
     }
 
     @Override
-    public void glColorMask(boolean r, boolean g, boolean b, boolean a)
-    {
+    public void glColorMask(boolean r, boolean g, boolean b, boolean a) {
         // 1.7
-        GL11.glColorMask(r,g,b,a);
+        GL11.glColorMask(r, g, b, a);
 
         // 1.8
         // GlStateManager.colorMask(r, g, b, a);
     }
 
     @Override
-    public void glTexParameteri(int target, int pname, int param)
-    {
+    public void glTexParameteri(int target, int pname, int param) {
         GL11.glTexParameteri(target, pname, param);
     }
 
     @Override
-    public void glScaled(double x, double y, double z)
-    {
+    public void glScaled(double x, double y, double z) {
         // 1.7
-        GL11.glScaled(x,y,z);
+        GL11.glScaled(x, y, z);
 
         // 1.8
         // GlStateManager.scale(x, y, z);
     }
 
     @Override
-    public void glDepthFunc(int func)
-    {
+    public void glDepthFunc(int func) {
         // 1.7
         GL11.glDepthFunc(func);
 
@@ -257,8 +237,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glShadeModel(int model)
-    {
+    public void glShadeModel(int model) {
         // 1.7
         GL11.glShadeModel(model);
 
@@ -267,8 +246,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glBindTexture(int glid)
-    {
+    public void glBindTexture(int glid) {
         // 1.7
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, glid);
 
@@ -277,8 +255,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableDepth()
-    {
+    public void glDisableDepth() {
         // 1.7
         GL11.glDisable(GL11.GL_DEPTH_TEST);
 
@@ -287,8 +264,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glEnableDepth()
-    {
+    public void glEnableDepth() {
         // 1.7
         GL11.glEnable(GL11.GL_DEPTH_TEST);
 
@@ -297,8 +273,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDepthMask(boolean enable)
-    {
+    public void glDepthMask(boolean enable) {
         // 1.7
         GL11.glDepthMask(enable);
 
@@ -307,8 +282,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glEnableLighting()
-    {
+    public void glEnableLighting() {
         // 1.7
         GL11.glEnable(GL11.GL_LIGHTING);
 
@@ -317,8 +291,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableLighting()
-    {
+    public void glDisableLighting() {
         // 1.7
         GL11.glDisable(GL11.GL_LIGHTING);
 
@@ -327,8 +300,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glEnableFog()
-    {
+    public void glEnableFog() {
         // 1.7
         GL11.glEnable(GL11.GL_FOG);
 
@@ -337,8 +309,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableFog()
-    {
+    public void glDisableFog() {
         // 1.7
         GL11.glDisable(GL11.GL_FOG);
 
@@ -347,8 +318,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glEnableCull()
-    {
+    public void glEnableCull() {
         // 1.7
         GL11.glEnable(GL11.GL_CULL_FACE);
 
@@ -357,8 +327,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDisableCull()
-    {
+    public void glDisableCull() {
         // 1.7
         GL11.glDisable(GL11.GL_CULL_FACE);
 
@@ -367,8 +336,7 @@ public class RenderHelper_1_7_10 implements IRenderHelper
     }
 
     @Override
-    public void glDeleteTextures(int textureId)
-    {
+    public void glDeleteTextures(int textureId) {
         // 1.7
         GL11.glDeleteTextures(textureId);
 

@@ -1,18 +1,11 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model.mod.vanilla;
 
-import journeymap.client.JourneymapClient;
-import journeymap.client.model.BlockMD;
-import journeymap.client.model.ChunkMD;
-import journeymap.client.model.mod.ModBlockDelegate;
-import journeymap.common.Journeymap;
-import net.minecraft.block.*;
-import net.minecraft.block.material.Material;
-import net.minecraft.init.Blocks;
+import static journeymap.client.model.BlockMD.Flag.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,13 +13,37 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static journeymap.client.model.BlockMD.Flag.*;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockBush;
+import net.minecraft.block.BlockCactus;
+import net.minecraft.block.BlockCrops;
+import net.minecraft.block.BlockDoublePlant;
+import net.minecraft.block.BlockFence;
+import net.minecraft.block.BlockFenceGate;
+import net.minecraft.block.BlockFlower;
+import net.minecraft.block.BlockGrass;
+import net.minecraft.block.BlockHugeMushroom;
+import net.minecraft.block.BlockLeavesBase;
+import net.minecraft.block.BlockLilyPad;
+import net.minecraft.block.BlockLog;
+import net.minecraft.block.BlockRailBase;
+import net.minecraft.block.BlockTallGrass;
+import net.minecraft.block.BlockTorch;
+import net.minecraft.block.BlockVine;
+import net.minecraft.block.material.Material;
+import net.minecraft.init.Blocks;
+
+import journeymap.client.JourneymapClient;
+import journeymap.client.model.BlockMD;
+import journeymap.client.model.ChunkMD;
+import journeymap.client.model.mod.ModBlockDelegate;
+import journeymap.common.Journeymap;
 
 /**
  * Common handler works with vanilla blocks and mod blocks that inherit from them in a normal way.
  */
-public final class VanillaBlockHandler implements ModBlockDelegate.IModBlockHandler
-{
+public final class VanillaBlockHandler implements ModBlockDelegate.IModBlockHandler {
+
     private final HashMap<Material, ArrayList<BlockMD.Flag>> materialFlags = new HashMap<Material, ArrayList<BlockMD.Flag>>();
     private final HashMap<Class<? extends Block>, ArrayList<BlockMD.Flag>> blockClassFlags = new LinkedHashMap<Class<? extends Block>, ArrayList<BlockMD.Flag>>();
     private final HashMap<Block, ArrayList<BlockMD.Flag>> blockFlags = new HashMap<Block, ArrayList<BlockMD.Flag>>();
@@ -40,19 +57,16 @@ public final class VanillaBlockHandler implements ModBlockDelegate.IModBlockHand
 
     private final HashMap<Class<? extends Block>, Class<? extends Block>> cachedParentClasses = new HashMap<Class<? extends Block>, Class<? extends Block>>();
 
-    public VanillaBlockHandler()
-    {
+    public VanillaBlockHandler() {
         preInitialize();
     }
 
-    private void preInitialize()
-    {
+    private void preInitialize() {
         // Init flags and alphas to be set according to a Block's material.
         // setFlags(Material.barrier, HasAir, OpenToSky, NoShadow); // 1.8
         setFlags(Material.air, HasAir, OpenToSky, NoShadow);
         setFlags(Material.glass, .4F, TransparentRoof);
-        if (JourneymapClient.getCoreProperties().caveIgnoreGlass.get())
-        {
+        if (JourneymapClient.getCoreProperties().caveIgnoreGlass.get()) {
             setFlags(Material.glass, OpenToSky);
         }
         setFlags(Material.water, .3F, NoShadow, Water);
@@ -98,52 +112,47 @@ public final class VanillaBlockHandler implements ModBlockDelegate.IModBlockHand
      * Set flags, alpha, etc. for a BlockMD
      */
     @Override
-    public boolean initialize(BlockMD blockMD)
-    {
+    public boolean initialize(BlockMD blockMD) {
         // Set vanilla color handler
         blockMD.setBlockColorHandler(VanillaColorHandler.INSTANCE);
 
-        if(blockMD.isWater())
-        {
-            Journeymap.getLogger().info("Water! {}", blockMD);
+        if (blockMD.isWater()) {
+            Journeymap.getLogger()
+                .info("Water! {}", blockMD);
         }
 
         // Set flags based on material
-        Material material = blockMD.getBlock().getMaterial();
+        Material material = blockMD.getBlock()
+            .getMaterial();
         ArrayList<BlockMD.Flag> materialFlagList = materialFlags.get(material);
-        if (materialFlagList != null)
-        {
+        if (materialFlagList != null) {
             blockMD.addFlags(materialFlagList);
         }
 
         // Set alpha based on material
         Float alpha = materialAlphas.get(material);
-        if (alpha != null)
-        {
+        if (alpha != null) {
             blockMD.setAlpha(alpha);
         }
 
         // Set flags based on exact block
         Block block = blockMD.getBlock();
         ArrayList<BlockMD.Flag> blockFlagList = blockFlags.get(block);
-        if (blockFlagList != null)
-        {
+        if (blockFlagList != null) {
             blockMD.addFlags(blockFlagList);
         }
 
         // Set alpha based on exact block
         alpha = blockAlphas.get(block);
-        if (alpha != null)
-        {
+        if (alpha != null) {
             blockMD.setAlpha(alpha);
         }
 
         // Add flags based on block class inheritance
-        if (blockMD.getFlags().isEmpty())
-        {
+        if (blockMD.getFlags()
+            .isEmpty()) {
             Class<? extends Block> parentClass = getParentClass(block.getClass());
-            if (parentClass != null)
-            {
+            if (parentClass != null) {
                 ArrayList<BlockMD.Flag> flags = blockClassFlags.get(parentClass);
                 if (flags != null) blockMD.addFlags(flags);
 
@@ -157,32 +166,27 @@ public final class VanillaBlockHandler implements ModBlockDelegate.IModBlockHand
 
         // Below are the oddball blocks that need extra help
 
-
-        if (block instanceof BlockHugeMushroom)
-        {
+        if (block instanceof BlockHugeMushroom) {
             // 1.7.10
             int overrideMeta = 14;
-            if (blockMD.getMeta() != overrideMeta)
-            {
+            if (blockMD.getMeta() != overrideMeta) {
                 blockMD.setOverrideMeta(overrideMeta);
             }
         }
 
-        // Double-tall grass should be treated like BlockTallGrass:  ignored
-        if (block == Blocks.double_plant && blockMD.getMeta() == 2)
-        {
+        // Double-tall grass should be treated like BlockTallGrass: ignored
+        if (block == Blocks.double_plant && blockMD.getMeta() == 2) {
             blockMD.addFlags(HasAir, NoTopo);
         }
 
         // Ferns unlike other BlockTallGrass will be treated like plants
-        if (block == Blocks.tallgrass && blockMD.getMeta() == 2)
-        {
+        if (block == Blocks.tallgrass && blockMD.getMeta() == 2) {
             blockMD.addFlags(Plant, CustomBiomeColor);
         }
 
         // Toggle plant shadows
-        if (blockMD.hasAnyFlag(BlockMD.FlagsPlantAndCrop) && !JourneymapClient.getCoreProperties().mapPlantShadows.get())
-        {
+        if (blockMD.hasAnyFlag(BlockMD.FlagsPlantAndCrop)
+            && !JourneymapClient.getCoreProperties().mapPlantShadows.get()) {
             blockMD.addFlags(NoShadow);
         }
 
@@ -190,71 +194,58 @@ public final class VanillaBlockHandler implements ModBlockDelegate.IModBlockHand
     }
 
     @Override
-    public BlockMD handleBlock(ChunkMD chunkMD, BlockMD blockMD, int localX, int y, int localZ)
-    {
+    public BlockMD handleBlock(ChunkMD chunkMD, BlockMD blockMD, int localX, int y, int localZ) {
         // Should never be called
         return blockMD;
     }
 
-    private void setFlags(Material material, BlockMD.Flag... flags)
-    {
+    private void setFlags(Material material, BlockMD.Flag... flags) {
         materialFlags.computeIfAbsent(material, k -> new ArrayList<>())
             .addAll(Arrays.asList(flags));
     }
 
-    private void setFlags(Material material, Float alpha, BlockMD.Flag... flags)
-    {
+    private void setFlags(Material material, Float alpha, BlockMD.Flag... flags) {
         materialAlphas.put(material, alpha);
         setFlags(material, flags);
     }
 
-    private void setFlags(Class<? extends Block> parentClass, BlockMD.Flag... flags)
-    {
+    private void setFlags(Class<? extends Block> parentClass, BlockMD.Flag... flags) {
         blockClassFlags.computeIfAbsent(parentClass, k -> new ArrayList<>())
             .addAll(Arrays.asList(flags));
     }
 
-    private void setFlags(Class<? extends Block> parentClass, Float alpha, BlockMD.Flag... flags)
-    {
+    private void setFlags(Class<? extends Block> parentClass, Float alpha, BlockMD.Flag... flags) {
         blockClassAlphas.put(parentClass, alpha);
         setFlags(parentClass, flags);
     }
 
-    private void setFlags(Block block, BlockMD.Flag... flags)
-    {
+    private void setFlags(Block block, BlockMD.Flag... flags) {
         blockFlags.computeIfAbsent(block, k -> new ArrayList<>())
             .addAll(Arrays.asList(flags));
     }
 
-    private void setFlags(Block block, Float alpha, BlockMD.Flag... flags)
-    {
+    private void setFlags(Block block, Float alpha, BlockMD.Flag... flags) {
         blockAlphas.put(block, alpha);
         setFlags(block, flags);
     }
 
-    private void setTextureSide(Class<? extends Block> parentClass, int side)
-    {
+    private void setTextureSide(Class<? extends Block> parentClass, int side) {
         blockClassTextureSides.put(parentClass, side);
     }
 
-    private void setTextureSide(Block block, int side)
-    {
+    private void setTextureSide(Block block, int side) {
         blockTextureSides.put(block, side);
     }
 
     // Class.isAssignableFrom is slow, so we cache resolved class connections
-    private Class<? extends Block> getParentClass(Class<? extends Block> blockClass)
-    {
-        if (cachedParentClasses.containsKey(blockClass))
-        {
+    private Class<? extends Block> getParentClass(Class<? extends Block> blockClass) {
+        if (cachedParentClasses.containsKey(blockClass)) {
             return cachedParentClasses.get(blockClass);
         }
 
-        for (Map.Entry<Class<? extends Block>, ArrayList<BlockMD.Flag>> entry : blockClassFlags.entrySet())
-        {
+        for (Map.Entry<Class<? extends Block>, ArrayList<BlockMD.Flag>> entry : blockClassFlags.entrySet()) {
             Class<? extends Block> parentClass = entry.getKey();
-            if (parentClass.isAssignableFrom(blockClass))
-            {
+            if (parentClass.isAssignableFrom(blockClass)) {
                 cachedParentClasses.put(blockClass, parentClass);
                 return parentClass;
             }

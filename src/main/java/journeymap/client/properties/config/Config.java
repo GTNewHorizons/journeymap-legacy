@@ -1,11 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties.config;
-
-import journeymap.client.ui.option.StringListProvider;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -14,13 +12,15 @@ import java.lang.annotation.Target;
 import java.util.Collections;
 import java.util.List;
 
+import journeymap.client.ui.option.StringListProvider;
+
 /**
  * Used to configure the OptionsManager and provide validation.
  */
-@Target({ElementType.FIELD})
+@Target({ ElementType.FIELD })
 @Retention(RetentionPolicy.RUNTIME)
-public @interface Config
-{
+public @interface Config {
+
     Category category();
 
     boolean master() default false;
@@ -41,8 +41,8 @@ public @interface Config
 
     int sortOrder() default 100;
 
-    public enum Category
-    {
+    public enum Category {
+
         Inherit(""),
         MiniMap1("jm.config.category.minimap"),
         MiniMap2("jm.config.category.minimap2"),
@@ -56,28 +56,24 @@ public @interface Config
 
         public final String key;
 
-        private Category(String key)
-        {
+        private Category(String key) {
             this.key = key;
         }
     }
 
-    public enum None
-    {
+    public enum None {
         NONE
     }
 
-    class NoStringProvider implements StringListProvider
-    {
+    class NoStringProvider implements StringListProvider {
+
         @Override
-        public List<String> getStrings()
-        {
+        public List<String> getStrings() {
             return Collections.emptyList();
         }
 
         @Override
-        public String getDefaultString()
-        {
+        public String getDefaultString() {
             return null;
         }
     }

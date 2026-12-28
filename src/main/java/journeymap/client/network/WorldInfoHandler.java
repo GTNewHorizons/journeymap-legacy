@@ -1,9 +1,13 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.network;
+
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
@@ -17,19 +21,16 @@ import cpw.mods.fml.relauncher.SideOnly;
 import journeymap.client.forge.helper.ForgeHelper;
 import journeymap.common.Journeymap;
 import journeymap.common.network.WorldIDPacket;
-import net.minecraft.client.Minecraft;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 // 1.8
-//import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-//import net.minecraftforge.fml.common.network.FMLNetworkEvent;
-//import net.minecraftforge.fml.common.network.NetworkRegistry;
-//import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
-//import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
-//import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-//import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
-//import net.minecraftforge.fml.relauncher.Side;
-//import net.minecraftforge.fml.relauncher.SideOnly;
+// import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+// import net.minecraftforge.fml.common.network.FMLNetworkEvent;
+// import net.minecraftforge.fml.common.network.NetworkRegistry;
+// import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+// import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+// import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+// import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
+// import net.minecraftforge.fml.relauncher.Side;
+// import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * Sample Forge Client class for handling World Info custom packets.
@@ -37,8 +38,8 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
  * @author techbrew
  */
 @Deprecated
-public class WorldInfoHandler
-{
+public class WorldInfoHandler {
+
     // Packet discriminator for World ID message
     public static final int PACKET_WORLDID = 0;
 
@@ -58,35 +59,30 @@ public class WorldInfoHandler
     /**
      * Default constructor.
      */
-    public WorldInfoHandler()
-    {
-        try
-        {
+    public WorldInfoHandler() {
+        try {
             channel = NetworkRegistry.INSTANCE.newSimpleChannel(WorldIDPacket.CHANNEL_NAME);
-            if (channel != null)
-            {
+            if (channel != null) {
                 channel.registerMessage(WorldIdListener.class, WorldIDPacket.class, PACKET_WORLDID, Side.CLIENT);
-                Journeymap.getLogger().info("Registered channel: {}", WorldIDPacket.CHANNEL_NAME);
+                Journeymap.getLogger()
+                    .info("Registered channel: {}", WorldIDPacket.CHANNEL_NAME);
                 MinecraftForge.EVENT_BUS.register(this);
             }
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error("Failed to register channel {}: {}", WorldIDPacket.CHANNEL_NAME, t);
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error("Failed to register channel {}: {}", WorldIDPacket.CHANNEL_NAME, t);
         }
     }
 
     /**
      * Request a World ID from the server by sending a blank WorldUidMessage.
      */
-    public static void requestWorldID()
-    {
-        if (channel != null)
-        {
+    public static void requestWorldID() {
+        if (channel != null) {
             long now = System.currentTimeMillis();
-            if (lastRequest + MIN_DELAY_MS < now && lastResponse + MIN_DELAY_MS < now)
-            {
-                Journeymap.getLogger().info("Requesting World ID");
+            if (lastRequest + MIN_DELAY_MS < now && lastResponse + MIN_DELAY_MS < now) {
+                Journeymap.getLogger()
+                    .info("Requesting World ID");
                 channel.sendToServer(new WorldIDPacket());
                 lastRequest = System.currentTimeMillis();
             }
@@ -94,8 +90,7 @@ public class WorldInfoHandler
     }
 
     @SubscribeEvent
-    public void onConnected(FMLNetworkEvent.ClientConnectedToServerEvent event)
-    {
+    public void onConnected(FMLNetworkEvent.ClientConnectedToServerEvent event) {
         // TODO: Check the timing on this?
     }
 
@@ -106,12 +101,10 @@ public class WorldInfoHandler
      */
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
-    public void on(EntityJoinWorldEvent event)
-    {
-        if (!mc.isSingleplayer() && mc.thePlayer != null && !mc.thePlayer.isDead)
-        {
-            if (ForgeHelper.INSTANCE.getEntityName(event.entity).equals(ForgeHelper.INSTANCE.getEntityName(mc.thePlayer)))
-            {
+    public void on(EntityJoinWorldEvent event) {
+        if (!mc.isSingleplayer() && mc.thePlayer != null && !mc.thePlayer.isDead) {
+            if (ForgeHelper.INSTANCE.getEntityName(event.entity)
+                .equals(ForgeHelper.INSTANCE.getEntityName(mc.thePlayer))) {
                 requestWorldID();
             }
         }
@@ -120,14 +113,14 @@ public class WorldInfoHandler
     /**
      * Simple message listener for WorldUidMesssages received from the server.
      */
-    public static class WorldIdListener implements IMessageHandler<WorldIDPacket, IMessage>
-    {
+    public static class WorldIdListener implements IMessageHandler<WorldIDPacket, IMessage> {
+
         @SideOnly(Side.CLIENT)
         @Override
-        public IMessage onMessage(WorldIDPacket message, MessageContext ctx)
-        {
+        public IMessage onMessage(WorldIDPacket message, MessageContext ctx) {
             lastResponse = System.currentTimeMillis();
-            Journeymap.getLogger().info("Got the World ID from server: {}", message.getWorldID());
+            Journeymap.getLogger()
+                .info("Got the World ID from server: {}", message.getWorldID());
             Journeymap.proxy.handleWorldIdMessage(message.getWorldID(), null);
             return null;
         }

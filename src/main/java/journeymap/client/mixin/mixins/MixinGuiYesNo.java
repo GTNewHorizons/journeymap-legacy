@@ -1,13 +1,11 @@
 package journeymap.client.mixin.mixins;
 
-import cpw.mods.fml.client.config.GuiCheckBox;
-import journeymap.client.Constants;
-import journeymap.client.mixin.interfaces.GuiSelectWorldExt;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiYesNo;
 import net.minecraft.client.gui.GuiYesNoCallback;
 import net.minecraft.util.EnumChatFormatting;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,9 +13,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import cpw.mods.fml.client.config.GuiCheckBox;
+import journeymap.client.Constants;
+import journeymap.client.mixin.interfaces.GuiSelectWorldExt;
+
 @Mixin(GuiYesNo.class)
-public abstract class MixinGuiYesNo extends GuiScreen
-{
+public abstract class MixinGuiYesNo extends GuiScreen {
+
     @Shadow
     protected GuiYesNoCallback parentScreen;
 
@@ -25,27 +27,22 @@ public abstract class MixinGuiYesNo extends GuiScreen
     private GuiCheckBox jm$checkbox;
 
     @Inject(method = "initGui", at = @At("RETURN"))
-    private void addJmCheckbox(CallbackInfo ci)
-    {
-        if (this.parentScreen instanceof GuiSelectWorldExt)
-        {
+    private void addJmCheckbox(CallbackInfo ci) {
+        if (this.parentScreen instanceof GuiSelectWorldExt) {
             this.jm$checkbox = new GuiCheckBox(
-                    -164816186,
-                    this.width / 2 - 80,
-                    110,
-                    " " + EnumChatFormatting.RED + Constants.getString("jm.common.deleteworld_text"),
-                    true
-            );
+                -164816186,
+                this.width / 2 - 80,
+                110,
+                " " + EnumChatFormatting.RED + Constants.getString("jm.common.deleteworld_text"),
+                true);
             ((GuiSelectWorldExt) this.parentScreen).jm$setShouldDeleteJmData(true);
             this.buttonList.add(this.jm$checkbox);
         }
     }
 
     @Inject(method = "actionPerformed", at = @At("HEAD"), cancellable = true)
-    private void onJmCheckboxClick(GuiButton button, CallbackInfo ci)
-    {
-        if (this.jm$checkbox != null && button == this.jm$checkbox)
-        {
+    private void onJmCheckboxClick(GuiButton button, CallbackInfo ci) {
+        if (this.jm$checkbox != null && button == this.jm$checkbox) {
             ((GuiSelectWorldExt) this.parentScreen).jm$setShouldDeleteJmData(this.jm$checkbox.isChecked());
             ci.cancel();
         }

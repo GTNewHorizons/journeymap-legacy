@@ -1,12 +1,22 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 
 import com.google.common.base.Objects;
+
 import journeymap.client.JourneymapClient;
 import journeymap.client.data.DataCache;
 import journeymap.client.data.WorldData;
@@ -23,19 +33,9 @@ import journeymap.client.render.draw.RadarDrawStepFactory;
 import journeymap.client.render.draw.WaypointDrawStepFactory;
 import journeymap.client.render.map.GridRenderer;
 import journeymap.client.task.multi.MapPlayerTask;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentTranslation;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
+public class MapState {
 
-public class MapState
-{
     public final int minZoom = 0;
     public final int maxZoom = 5;
 
@@ -70,17 +70,13 @@ public class MapState
     /**
      * Default constructor
      */
-    public MapState()
-    {
-    }
+    public MapState() {}
 
-    public void refresh(Minecraft mc, EntityPlayer player, InGameMapProperties mapProperties)
-    {
+    public void refresh(Minecraft mc, EntityPlayer player, InGameMapProperties mapProperties) {
         refreshTimer.start();
         lastMapProperties = mapProperties;
         boolean showCaves = mapProperties.showCaves.get();
-        if (lastMapType == null)
-        {
+        if (lastMapType == null) {
             lastMapType = getMapType(showCaves);
         }
         this.caveMappingAllowed = FeatureManager.isAllowed(Feature.MapCaves);
@@ -88,26 +84,23 @@ public class MapState
 
         this.underground = DataCache.getPlayer().underground;
         Integer vSlice = this.underground && showCaves ? player.chunkCoordY : null;
-        this.preferredMapType = MapType.from(mapProperties.getPreferredMapType().get(), vSlice, player.dimension);
+        this.preferredMapType = MapType.from(
+            mapProperties.getPreferredMapType()
+                .get(),
+            vSlice,
+            player.dimension);
 
         lastPlayerChunkX = player.chunkCoordX;
         lastPlayerChunkZ = player.chunkCoordZ;
         highQuality = JourneymapClient.getCoreProperties().tileHighDisplayQuality.get();
 
-        if (player.dimension != this.getCurrentMapType().dimension)
-        {
+        if (player.dimension != this.getCurrentMapType().dimension) {
             follow.set(true);
-        }
-        else
-        {
-            if (!worldDir.equals(this.worldDir))
-            {
+        } else {
+            if (!worldDir.equals(this.worldDir)) {
                 follow.set(true);
-            }
-            else
-            {
-                if (lastMapType == null || getMapType(showCaves).isUnderground() != lastMapType.isUnderground())
-                {
+            } else {
+                if (lastMapType == null || getMapType(showCaves).isUnderground() != lastMapType.isUnderground()) {
                     follow.set(true);
                 }
             }
@@ -123,73 +116,50 @@ public class MapState
         refreshTimer.stop();
     }
 
-    public void setMapType(MapType.Name mapTypeName)
-    {
+    public void setMapType(MapType.Name mapTypeName) {
         setMapType(MapType.from(mapTypeName, DataCache.getPlayer()));
     }
 
-    public void toggleMapType()
-    {
+    public void toggleMapType() {
         EntityDTO player = DataCache.getPlayer();
         MapType currentMapType = getCurrentMapType();
         final EntityLivingBase playerEntity = player.entityLivingRef.get();
-        if (playerEntity == null)
-        {
+        if (playerEntity == null) {
             return;
         }
-        if (currentMapType.isUnderground())
-        {
-            if (!ForgeHelper.INSTANCE.hasNoSky(playerEntity))
-            {
+        if (currentMapType.isUnderground()) {
+            if (!ForgeHelper.INSTANCE.hasNoSky(playerEntity)) {
                 lastMapProperties.showCaves.set(false);
                 setMapType(MapType.day(player));
-            }
-            else
-            {
+            } else {
                 setMapType(MapType.underground(player));
             }
-        }
-        else if (currentMapType.isDay())
-        {
+        } else if (currentMapType.isDay()) {
             setMapType(MapType.night(player));
-        }
-        else if (currentMapType.isNight())
-        {
-            if (!ForgeHelper.INSTANCE.hasNoSky(playerEntity))
-            {
+        } else if (currentMapType.isNight()) {
+            if (!ForgeHelper.INSTANCE.hasNoSky(playerEntity)) {
                 setMapType(MapType.topo(player));
-            }
-            else if (underground && caveMappingAllowed)
-            {
+            } else if (underground && caveMappingAllowed) {
                 lastMapProperties.showCaves.set(true);
                 setMapType(MapType.underground(player));
-            }
-            else
-            {
+            } else {
                 setMapType(MapType.day(player));
             }
-        }
-        else if (currentMapType.isTopo())
-        {
-            if (underground && caveMappingAllowed)
-            {
+        } else if (currentMapType.isTopo()) {
+            if (underground && caveMappingAllowed) {
                 lastMapProperties.showCaves.set(true);
                 setMapType(MapType.underground(player));
-            }
-            else
-            {
+            } else {
                 setMapType(MapType.day(player));
             }
         }
     }
 
-    public void setMapType(MapType mapType)
-    {
-        if (!mapType.equals(getCurrentMapType()))
-        {
-            if (!mapType.isUnderground())
-            {
-                lastMapProperties.getPreferredMapType().set(mapType.name);
+    public void setMapType(MapType mapType) {
+        if (!mapType.equals(getCurrentMapType())) {
+            if (!mapType.isUnderground()) {
+                lastMapProperties.getPreferredMapType()
+                    .set(mapType.name);
                 preferredMapType = mapType;
             }
         }
@@ -198,68 +168,56 @@ public class MapState
         requireRefresh();
     }
 
-    public MapType getCurrentMapType()
-    {
+    public MapType getCurrentMapType() {
         boolean showCaves = lastMapProperties.showCaves.get();
         return getMapType(showCaves);
     }
 
-    public MapType getMapType(boolean showCaves)
-    {
+    public MapType getMapType(boolean showCaves) {
         MapType mapType = null;
 
         EntityDTO player = DataCache.getPlayer();
-        if (ForgeHelper.INSTANCE.hasNoSky(player.entityLivingRef.get()))
-        {
+        if (ForgeHelper.INSTANCE.hasNoSky(player.entityLivingRef.get())) {
             mapType = MapType.underground(player);
-        }
-        else if (underground && caveMappingAllowed && showCaves)
-        {
+        } else if (underground && caveMappingAllowed && showCaves) {
             mapType = MapType.underground(DataCache.getPlayer());
-        }
-        else
-        {
-            if (preferredMapType == null)
-            {
-                this.preferredMapType = MapType.from(lastMapProperties.getPreferredMapType().get(), DataCache.getPlayer());
+        } else {
+            if (preferredMapType == null) {
+                this.preferredMapType = MapType.from(
+                    lastMapProperties.getPreferredMapType()
+                        .get(),
+                    DataCache.getPlayer());
             }
             mapType = preferredMapType;
         }
 
-        if (!Objects.equal(mapType, lastMapType))
-        {
+        if (!Objects.equal(mapType, lastMapType)) {
             setLastMapTypeChange(mapType);
         }
 
         return mapType;
     }
 
-    public long getLastMapTypeChange()
-    {
+    public long getLastMapTypeChange() {
         return lastMapTypeChange;
     }
 
-    private void setLastMapTypeChange(MapType mapType)
-    {
-        if (lastMapType != null && !(mapType.isUnderground() && lastMapType.isUnderground()))
-        {
+    private void setLastMapTypeChange(MapType mapType) {
+        if (lastMapType != null && !(mapType.isUnderground() && lastMapType.isUnderground())) {
             lastMapTypeChange = System.currentTimeMillis();
         }
         this.lastMapType = mapType;
     }
 
-    public boolean isUnderground()
-    {
+    public boolean isUnderground() {
         return underground;
     }
 
-    public File getWorldDir()
-    {
+    public File getWorldDir() {
         return worldDir;
     }
 
-    public String getPlayerBiome()
-    {
+    public String getPlayerBiome() {
         return playerBiome;
     }
 
@@ -271,18 +229,17 @@ public class MapState
         return worldTotalTime;
     }
 
-    public List<DrawStep> getDrawSteps()
-    {
+    public List<DrawStep> getDrawSteps() {
         return drawStepList;
     }
 
-    public List<DrawWayPointStep> getDrawWaypointSteps()
-    {
+    public List<DrawWayPointStep> getDrawWaypointSteps() {
         return drawWaypointStepList;
     }
 
-    public void generateDrawSteps(Minecraft mc, GridRenderer gridRenderer, WaypointDrawStepFactory waypointRenderer, RadarDrawStepFactory radarRenderer, InGameMapProperties mapProperties, float drawScale, boolean checkWaypointDistance)
-    {
+    public void generateDrawSteps(Minecraft mc, GridRenderer gridRenderer, WaypointDrawStepFactory waypointRenderer,
+        RadarDrawStepFactory radarRenderer, InGameMapProperties mapProperties, float drawScale,
+        boolean checkWaypointDistance) {
         generateDrawStepsTimer.start();
         lastMapProperties = mapProperties;
 
@@ -290,80 +247,81 @@ public class MapState
         drawWaypointStepList.clear();
         entityList.clear();
 
-        if (mapProperties.zoomLevel.get() == 0)
-        {
+        if (mapProperties.zoomLevel.get() == 0) {
             drawScale = drawScale * .5f;
         }
 
-        if (FeatureManager.isAllowed(Feature.RadarAnimals))
-        {
-            if (mapProperties.showAnimals.get() || mapProperties.showPets.get())
-            {
-                entityList.addAll(DataCache.instance().getAnimals(false).values());
+        if (FeatureManager.isAllowed(Feature.RadarAnimals)) {
+            if (mapProperties.showAnimals.get() || mapProperties.showPets.get()) {
+                entityList.addAll(
+                    DataCache.instance()
+                        .getAnimals(false)
+                        .values());
             }
         }
-        if (FeatureManager.isAllowed(Feature.RadarVillagers))
-        {
-            if (mapProperties.showVillagers.get())
-            {
-                entityList.addAll(DataCache.instance().getVillagers(false).values());
+        if (FeatureManager.isAllowed(Feature.RadarVillagers)) {
+            if (mapProperties.showVillagers.get()) {
+                entityList.addAll(
+                    DataCache.instance()
+                        .getVillagers(false)
+                        .values());
             }
         }
-        if (FeatureManager.isAllowed(Feature.RadarMobs))
-        {
-            if (mapProperties.showMobs.get())
-            {
-                entityList.addAll(DataCache.instance().getMobs(false).values());
+        if (FeatureManager.isAllowed(Feature.RadarMobs)) {
+            if (mapProperties.showMobs.get()) {
+                entityList.addAll(
+                    DataCache.instance()
+                        .getMobs(false)
+                        .values());
             }
         }
 
-        if (FeatureManager.isAllowed(Feature.RadarPlayers))
-        {
-            if (mapProperties.showPlayers.get())
-            {
-                entityList.addAll(DataCache.instance().getPlayers(false).values());
+        if (FeatureManager.isAllowed(Feature.RadarPlayers)) {
+            if (mapProperties.showPlayers.get()) {
+                entityList.addAll(
+                    DataCache.instance()
+                        .getPlayers(false)
+                        .values());
             }
         }
 
         // Sort to keep named entities last
-        if (!entityList.isEmpty())
-        {
+        if (!entityList.isEmpty()) {
             Collections.sort(entityList, EntityHelper.entityMapComparator);
             drawStepList.addAll(radarRenderer.prepareSteps(entityList, gridRenderer, drawScale, mapProperties));
         }
 
         // Draw waypoints
-        if (mapProperties.showWaypoints.get())
-        {
+        if (mapProperties.showWaypoints.get()) {
             boolean showLabel = mapProperties.showWaypointLabels.get();
-            drawWaypointStepList.addAll(waypointRenderer.prepareSteps(DataCache.instance().getWaypoints(false), gridRenderer, checkWaypointDistance, showLabel));
+            drawWaypointStepList.addAll(
+                waypointRenderer.prepareSteps(
+                    DataCache.instance()
+                        .getWaypoints(false),
+                    gridRenderer,
+                    checkWaypointDistance,
+                    showLabel));
         }
 
         generateDrawStepsTimer.stop();
     }
 
-    public boolean zoomIn()
-    {
-        if (lastMapProperties.zoomLevel.get() < maxZoom)
-        {
+    public boolean zoomIn() {
+        if (lastMapProperties.zoomLevel.get() < maxZoom) {
             return setZoom(lastMapProperties.zoomLevel.get() + 1);
         }
         return false;
     }
 
-    public boolean zoomOut()
-    {
-        if (lastMapProperties.zoomLevel.get() > minZoom)
-        {
+    public boolean zoomOut() {
+        if (lastMapProperties.zoomLevel.get() > minZoom) {
             return setZoom(lastMapProperties.zoomLevel.get() - 1);
         }
         return false;
     }
 
-    public boolean setZoom(int zoom)
-    {
-        if (zoom > maxZoom || zoom < minZoom || zoom == lastMapProperties.zoomLevel.get())
-        {
+    public boolean setZoom(int zoom) {
+        if (zoom > maxZoom || zoom < minZoom || zoom == lastMapProperties.zoomLevel.get()) {
             return false;
         }
         lastMapProperties.zoomLevel.set(zoom);
@@ -371,59 +329,49 @@ public class MapState
         return true;
     }
 
-    public int getZoom()
-    {
+    public int getZoom() {
         return lastMapProperties.zoomLevel.get();
     }
 
-    public void requireRefresh()
-    {
+    public void requireRefresh() {
         this.lastRefresh = 0;
     }
 
-    public void updateLastRefresh()
-    {
+    public void updateLastRefresh() {
         this.lastRefresh = System.currentTimeMillis();
     }
 
-    public boolean shouldRefresh(Minecraft mc, MapProperties mapProperties)
-    {
+    public boolean shouldRefresh(Minecraft mc, MapProperties mapProperties) {
         EntityDTO player = DataCache.getPlayer();
 
-        if (MapPlayerTask.getlastTaskCompleted() - lastRefresh > 500)
-        {
+        if (MapPlayerTask.getlastTaskCompleted() - lastRefresh > 500) {
             return true;
         }
 
-        if (this.getCurrentMapType().dimension != player.dimension)
-        {
+        if (this.getCurrentMapType().dimension != player.dimension) {
             return true;
         }
 
-        if (this.underground != player.underground)
-        {
+        if (this.underground != player.underground) {
             return true;
         }
 
-        if (this.getCurrentMapType().vSlice != null && (!player.underground || this.getCurrentMapType().vSlice != player.chunkCoordY))
-        {
+        if (this.getCurrentMapType().vSlice != null
+            && (!player.underground || this.getCurrentMapType().vSlice != player.chunkCoordY)) {
             return true;
         }
 
         int diffX = Math.abs(lastPlayerChunkX - player.chunkCoordX);
-        if (diffX > 2)
-        {
+        if (diffX > 2) {
             return true; // should happen on a teleport
         }
 
         int diffZ = Math.abs(lastPlayerChunkZ - player.chunkCoordZ);
-        if (diffZ > 2)
-        {
+        if (diffZ > 2) {
             return true; // should happen on a teleport
         }
 
-        if (lastMapProperties == null || !lastMapProperties.equals(mapProperties))
-        {
+        if (lastMapProperties == null || !lastMapProperties.equals(mapProperties)) {
             return true;
         }
 
@@ -433,18 +381,15 @@ public class MapState
         return false;
     }
 
-    public boolean isHighQuality()
-    {
+    public boolean isHighQuality() {
         return highQuality;
     }
 
-    public boolean isCaveMappingAllowed()
-    {
+    public boolean isCaveMappingAllowed() {
         return caveMappingAllowed;
     }
 
-    public int getDimension()
-    {
+    public int getDimension() {
         return getCurrentMapType().dimension;
     }
 }

@@ -1,34 +1,33 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.data;
 
-import com.google.common.cache.CacheLoader;
-import journeymap.client.JourneymapClient;
-import journeymap.client.log.LogFormatter;
-import journeymap.client.model.Waypoint;
-import journeymap.client.waypoint.WaypointStore;
-import journeymap.common.Journeymap;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+
+import com.google.common.cache.CacheLoader;
+
+import journeymap.client.JourneymapClient;
+import journeymap.client.model.Waypoint;
+import journeymap.client.waypoint.WaypointStore;
+import journeymap.common.Journeymap;
 
 /**
  * Provides waypoint data
  *
  * @author techbrew
  */
-public class WaypointsData extends CacheLoader<Class, Collection<Waypoint>>
-{
+public class WaypointsData extends CacheLoader<Class, Collection<Waypoint>> {
+
     /**
      * Reset state so classes can be checked again. Useful
      * after post-init of all mods.
      */
-    public static void enableRecheck()
-    {
+    public static void enableRecheck() {
         // not currently used
     }
 
@@ -37,8 +36,7 @@ public class WaypointsData extends CacheLoader<Class, Collection<Waypoint>>
      *
      * @return
      */
-    public static boolean isManagerEnabled()
-    {
+    public static boolean isManagerEnabled() {
         return JourneymapClient.getWaypointProperties().managerEnabled.get();
     }
 
@@ -47,13 +45,13 @@ public class WaypointsData extends CacheLoader<Class, Collection<Waypoint>>
      *
      * @return
      */
-    protected static List<journeymap.client.model.Waypoint> getWaypoints()
-    {
+    protected static List<journeymap.client.model.Waypoint> getWaypoints() {
         ArrayList<Waypoint> list = new ArrayList<journeymap.client.model.Waypoint>(0);
 
-        if (isManagerEnabled())
-        {
-            list.addAll(WaypointStore.instance().getAll());
+        if (isManagerEnabled()) {
+            list.addAll(
+                WaypointStore.instance()
+                    .getAll());
         }
 
         return list;
@@ -65,37 +63,27 @@ public class WaypointsData extends CacheLoader<Class, Collection<Waypoint>>
      * @param names
      * @return
      */
-    private static boolean waypointClassesFound(String... names) throws Exception
-    {
+    private static boolean waypointClassesFound(String... names) throws Exception {
         boolean loaded = true;
 
-        for (String name : names)
-        {
-            if (!loaded)
-            {
+        for (String name : names) {
+            if (!loaded) {
                 break;
             }
-            try
-            {
+            try {
                 loaded = false;
                 Class.forName(name);
                 loaded = true;
-                Journeymap.getLogger().debug("Class found: {}", name);
-            }
-            catch (NoClassDefFoundError e)
-            {
+                Journeymap.getLogger()
+                    .debug("Class found: {}", name);
+            } catch (NoClassDefFoundError e) {
                 throw new Exception("Class detected, but is obsolete: " + e.getMessage());
-            }
-            catch (ClassNotFoundException e)
-            {
-                Journeymap.getLogger().debug("Class not found: {}", name);
-            }
-            catch (VerifyError v)
-            {
+            } catch (ClassNotFoundException e) {
+                Journeymap.getLogger()
+                    .debug("Class not found: {}", name);
+            } catch (VerifyError v) {
                 throw new Exception("Class detected, but is obsolete: " + v.getMessage());
-            }
-            catch (Throwable t)
-            {
+            } catch (Throwable t) {
                 throw new Exception("Class detected, but produced errors.", t);
             }
         }
@@ -104,13 +92,11 @@ public class WaypointsData extends CacheLoader<Class, Collection<Waypoint>>
     }
 
     @Override
-    public Collection<Waypoint> load(Class aClass) throws Exception
-    {
+    public Collection<Waypoint> load(Class aClass) throws Exception {
         return getWaypoints();
     }
 
-    public long getTTL()
-    {
+    public long getTTL() {
         return 5000;
     }
 }

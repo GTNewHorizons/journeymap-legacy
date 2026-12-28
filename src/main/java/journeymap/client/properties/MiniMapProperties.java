@@ -1,9 +1,15 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties;
+
+import static journeymap.client.properties.config.Config.Category.Inherit;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import journeymap.client.forge.helper.ForgeHelper;
 import journeymap.client.model.MapType;
@@ -14,17 +20,11 @@ import journeymap.client.ui.minimap.ReticleOrientation;
 import journeymap.client.ui.minimap.Shape;
 import journeymap.client.ui.option.TimeFormat;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-
-import static journeymap.client.properties.config.Config.Category.Inherit;
-
 /**
  * Properties for the minimap in-game.
  */
-public class MiniMapProperties extends InGameMapProperties
-{
+public class MiniMapProperties extends InGameMapProperties {
+
     @Config(category = Inherit, master = true, key = "jm.minimap.enable_minimap")
     public final AtomicBoolean enabled = new AtomicBoolean(true);
 
@@ -35,7 +35,8 @@ public class MiniMapProperties extends InGameMapProperties
     public final AtomicReference<Position> position = new AtomicReference<Position>(Position.TopRight);
 
     @Config(category = Inherit, key = "jm.common.time_format", stringListProvider = TimeFormat.IdProvider.class)
-    public final AtomicReference<String> timeFormat = new AtomicReference<String>(new TimeFormat.IdProvider().getDefaultString());
+    public final AtomicReference<String> timeFormat = new AtomicReference<String>(
+        new TimeFormat.IdProvider().getDefaultString());
 
     @Config(category = Inherit, key = "jm.minimap.show_fps", defaultBoolean = false)
     public final AtomicBoolean showFps = new AtomicBoolean(false);
@@ -74,53 +75,46 @@ public class MiniMapProperties extends InGameMapProperties
     public final AtomicBoolean showReticle = new AtomicBoolean(true);
 
     @Config(category = Inherit, key = "jm.minimap.reticle_orientation", defaultEnum = "Compass")
-    public final AtomicReference<ReticleOrientation> reticleOrientation = new AtomicReference<ReticleOrientation>(ReticleOrientation.Compass);
+    public final AtomicReference<ReticleOrientation> reticleOrientation = new AtomicReference<ReticleOrientation>(
+        ReticleOrientation.Compass);
 
     public final AtomicReference<MapType.Name> preferredMapType = new AtomicReference<MapType.Name>(MapType.Name.day);
     protected transient final String name;
     protected boolean active = false;
 
-    public MiniMapProperties()
-    {
+    public MiniMapProperties() {
         this("minimap");
     }
 
-    protected MiniMapProperties(String name)
-    {
+    protected MiniMapProperties(String name) {
         this.name = name;
     }
 
     @Override
-    public AtomicReference<String> getEntityIconSetName()
-    {
+    public AtomicReference<String> getEntityIconSetName() {
         return entityIconSetName;
     }
 
     @Override
-    public AtomicReference<MapType.Name> getPreferredMapType()
-    {
+    public AtomicReference<MapType.Name> getPreferredMapType() {
         return preferredMapType;
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
-    public boolean isActive()
-    {
+    public boolean isActive() {
         return active;
     }
 
-    public void setActive(boolean active)
-    {
+    public void setActive(boolean active) {
         this.active = active;
         save();
     }
 
-    public int getId()
-    {
+    public int getId() {
         return 1;
     }
 
@@ -129,35 +123,30 @@ public class MiniMapProperties extends InGameMapProperties
      *
      * @return
      */
-    public int getSize()
-    {
-        return (int) Math.max(128, Math.floor((sizePercent.get() / 100.0) * ForgeHelper.INSTANCE.getClient().displayHeight));
+    public int getSize() {
+        return (int) Math
+            .max(128, Math.floor((sizePercent.get() / 100.0) * ForgeHelper.INSTANCE.getClient().displayHeight));
     }
 
     @Override
-    public void newFileInit()
-    {
+    public void newFileInit() {
         this.setActive(true);
-        if (ForgeHelper.INSTANCE.getFontRenderer().getUnicodeFlag())
-        {
+        if (ForgeHelper.INSTANCE.getFontRenderer()
+            .getUnicodeFlag()) {
             super.fontScale.set(2);
             compassFontScale.set(2);
         }
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        if (!super.equals(o))
-        {
+        if (!super.equals(o)) {
             return false;
         }
 
@@ -166,8 +155,7 @@ public class MiniMapProperties extends InGameMapProperties
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = super.hashCode();
         result = 31 * result + (enabled != null ? enabled.hashCode() : 0);
         result = 31 * result + (shape != null ? shape.hashCode() : 0);
@@ -194,31 +182,28 @@ public class MiniMapProperties extends InGameMapProperties
     }
 
     @Override
-    public String toString()
-    {
-        return super.toStringHelper(this)
-                .add("active", active)
-                .add("compassFontScale", compassFontScale)
-                .add("enabled", enabled)
-                .add("frameAlpha", frameAlpha)
-                .add("name", name)
-                .add("orientation", orientation)
-                .add("rotationSmoothing", rotationSmoothing)
-                .add("position", position)
-                .add("preferredMapType", preferredMapType)
-                .add("reticleOrientation", reticleOrientation)
-                .add("shape", shape)
-                .add("showBiome", showBiome)
-                .add("showTime", showTime)
-                .add("timeFormat", timeFormat)
-                .add("showCompass", showCompass)
-                .add("showFps", showFps)
-                .add("showLocation", showLocation)
-                .add("showReticle", showReticle)
-                .add("sizePercent", sizePercent)
-                .add("terrainAlpha", terrainAlpha)
-                .toString();
+    public String toString() {
+        return super.toStringHelper(this).add("active", active)
+            .add("compassFontScale", compassFontScale)
+            .add("enabled", enabled)
+            .add("frameAlpha", frameAlpha)
+            .add("name", name)
+            .add("orientation", orientation)
+            .add("rotationSmoothing", rotationSmoothing)
+            .add("position", position)
+            .add("preferredMapType", preferredMapType)
+            .add("reticleOrientation", reticleOrientation)
+            .add("shape", shape)
+            .add("showBiome", showBiome)
+            .add("showTime", showTime)
+            .add("timeFormat", timeFormat)
+            .add("showCompass", showCompass)
+            .add("showFps", showFps)
+            .add("showLocation", showLocation)
+            .add("showReticle", showReticle)
+            .add("sizePercent", sizePercent)
+            .add("terrainAlpha", terrainAlpha)
+            .toString();
     }
-
 
 }

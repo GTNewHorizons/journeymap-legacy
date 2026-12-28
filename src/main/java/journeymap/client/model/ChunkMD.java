@@ -1,15 +1,14 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model;
 
-import com.google.common.cache.CacheLoader;
-import journeymap.client.data.DataCache;
-import journeymap.client.forge.helper.ForgeHelper;
-import journeymap.client.io.nbt.ChunkLoader;
-import journeymap.common.Journeymap;
+import java.io.Serializable;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.ChunkCoordIntPair;
@@ -17,17 +16,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.EmptyChunk;
 
-import java.io.Serializable;
-import java.lang.ref.WeakReference;
-import java.util.HashMap;
+import com.google.common.cache.CacheLoader;
+
+import journeymap.client.data.DataCache;
+import journeymap.client.forge.helper.ForgeHelper;
+import journeymap.client.io.nbt.ChunkLoader;
+import journeymap.common.Journeymap;
 
 /**
  * ChunkMD is a MetaData wrapper for a Chunk.
  *
  * @author techbrew
  */
-public class ChunkMD
-{
+public class ChunkMD {
+
     public static final String PROP_IS_SLIME_CHUNK = "isSlimeChunk";
     public static final String PROP_LOADED = "loaded";
     public static final String PROP_LAST_RENDERED = "lastRendered";
@@ -37,73 +39,64 @@ public class ChunkMD
     private final HashMap<String, Serializable> properties = new HashMap<String, Serializable>();
     private Chunk retainedChunk;
 
-    public ChunkMD(Chunk chunk)
-    {
+    public ChunkMD(Chunk chunk) {
         this(chunk, false);
     }
 
-    public ChunkMD(Chunk chunk, boolean forceRetain)
-    {
-        if (chunk == null)
-        {
+    public ChunkMD(Chunk chunk, boolean forceRetain) {
+        if (chunk == null) {
             throw new IllegalArgumentException("Chunk can't be null");
         }
-        this.coord = new ChunkCoordIntPair(chunk.xPosition, chunk.zPosition); // avoid GC issue holding onto chunk's coord ref
+        this.coord = new ChunkCoordIntPair(chunk.xPosition, chunk.zPosition); // avoid GC issue holding onto chunk's
+                                                                              // coord ref
 
         // Set load time
         setProperty(PROP_LOADED, System.currentTimeMillis());
 
         // https://github.com/OpenMods/OpenBlocks/blob/master/src/main/java/openblocks/common/item/ItemSlimalyzer.java#L44
-        properties.put(PROP_IS_SLIME_CHUNK, chunk.getRandomWithSeed(987234911L).nextInt(10) == 0);
+        properties.put(
+            PROP_IS_SLIME_CHUNK,
+            chunk.getRandomWithSeed(987234911L)
+                .nextInt(10) == 0);
 
         this.chunkReference = new WeakReference<Chunk>(chunk);
-        if (forceRetain)
-        {
+        if (forceRetain) {
             retainedChunk = chunk;
         }
     }
 
-    public Block getBlock(int x, int y, int z)
-    {
+    public Block getBlock(int x, int y, int z) {
         return getChunk().getBlock(x, y, z);
     }
 
-    public BlockMD getBlockMD(int x, int y, int z)
-    {
+    public BlockMD getBlockMD(int x, int y, int z) {
         return BlockMD.get(getChunk().getBlock(x, y, z), getBlockMeta(x, y, z));
     }
 
     /**
      * Added to do a safety check on the world height value
      */
-    public int getSavedLightValue(int x, int y, int z)
-    {
+    public int getSavedLightValue(int x, int y, int z) {
         return ForgeHelper.INSTANCE.getSavedLightValue(getChunk(), x, y, z);
     }
 
     /**
      * Get the top block ignoring transparent roof blocks, air. etc.
      */
-    public final BlockMD getTopBlockMD(final int x, int y, final int z)
-    {
+    public final BlockMD getTopBlockMD(final int x, int y, final int z) {
         BlockMD topBlockMd = null;
 
-        do
-        {
+        do {
             topBlockMd = BlockMD.getBlockMD(this, x, y, z);
 
             // Null check
-            if (topBlockMd == null)
-            {
+            if (topBlockMd == null) {
                 break;
             }
 
-            if (topBlockMd.isTransparentRoof() || topBlockMd.isAir() || topBlockMd.getAlpha() == 0)
-            {
+            if (topBlockMd.isTransparentRoof() || topBlockMd.isAir() || topBlockMd.getAlpha() == 0) {
                 y--;
-            }
-            else
-            {
+            } else {
                 break;
             }
         } while (y >= 0);
@@ -114,238 +107,188 @@ public class ChunkMD
     /**
      * Get the block meta from the chunk-local coords.
      */
-    public int getBlockMeta(final int x, int y, final int z)
-    {
+    public int getBlockMeta(final int x, int y, final int z) {
         return ForgeHelper.INSTANCE.getBlockMeta(getChunk(), x, y, z);
     }
 
     /**
      * Finds the top sky-obscuring block in the column.
      */
-    public int ceiling(final int x, final int z)
-    {
+    public int ceiling(final int x, final int z) {
         final int chunkHeight = getPrecipitationHeight(x, z);
         int y = chunkHeight;
 
-        try
-        {
+        try {
             Chunk chunk = getChunk();
             BlockMD blockMD;
-            while (y >= 0)
-            {
+            while (y >= 0) {
                 blockMD = getBlockMD(x, y, z);
 
-                if (blockMD.isAir() || blockMD.hasFlag(BlockMD.Flag.OpenToSky))
-                {
+                if (blockMD.isAir() || blockMD.hasFlag(BlockMD.Flag.OpenToSky)) {
                     y--;
-                }
-                else if (ForgeHelper.INSTANCE.canBlockSeeTheSky(chunk, x, y, z))
-                {
+                } else if (ForgeHelper.INSTANCE.canBlockSeeTheSky(chunk, x, y, z)) {
                     y--;
-                }
-                else
-                {
+                } else {
                     break;
                 }
             }
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().warn("{} at {},{},{}", e, toWorldX(x), y, toWorldX(x));
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .warn("{} at {},{},{}", e, toWorldX(x), y, toWorldX(x));
         }
 
         return Math.max(0, y);
     }
 
-    public boolean hasChunk()
-    {
+    public boolean hasChunk() {
         return chunkReference.get() != null && !(chunkReference.get() instanceof EmptyChunk);
     }
 
-    public int getHeight(int x, int z)
-    {
+    public int getHeight(int x, int z) {
         return ForgeHelper.INSTANCE.getHeight(getChunk(), x, z);
     }
 
-    public int getPrecipitationHeight(int x, int z)
-    {
+    public int getPrecipitationHeight(int x, int z) {
         return ForgeHelper.INSTANCE.getPrecipitationHeight(getChunk(), x, z);
     }
 
-    public int getLightOpacity(BlockMD blockMD, int localX, int y, int localZ)
-    {
+    public int getLightOpacity(BlockMD blockMD, int localX, int y, int localZ) {
         return ForgeHelper.INSTANCE.getLightOpacity(blockMD, toWorldX(localX), y, toWorldZ(localZ));
     }
 
-    public Serializable getProperty(String name)
-    {
+    public Serializable getProperty(String name) {
         return properties.get(name);
     }
 
-    public Serializable getProperty(String name, Serializable defaultValue)
-    {
+    public Serializable getProperty(String name, Serializable defaultValue) {
         Serializable currentValue = getProperty(name);
-        if (currentValue == null)
-        {
+        if (currentValue == null) {
             setProperty(name, defaultValue);
             currentValue = defaultValue;
         }
         return currentValue;
     }
 
-    public Serializable setProperty(String name, Serializable value)
-    {
+    public Serializable setProperty(String name, Serializable value) {
         return properties.put(name, value);
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return getCoord().hashCode();
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
-        if (this == obj)
-        {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
-        if (obj == null)
-        {
+        if (obj == null) {
             return false;
         }
-        if (getClass() != obj.getClass())
-        {
+        if (getClass() != obj.getClass()) {
             return false;
         }
         ChunkMD other = (ChunkMD) obj;
         return getCoord().equals(other.getCoord());
     }
 
-    public Chunk getChunk()
-    {
+    public Chunk getChunk() {
         Chunk chunk = chunkReference.get();
-        if (chunk == null)
-        {
+        if (chunk == null) {
             throw new ChunkMissingException(getCoord());
         }
         return chunk;
     }
 
-    public World getWorld()
-    {
+    public World getWorld() {
         return ForgeHelper.INSTANCE.getWorld(getChunk());
     }
 
-    public int getWorldActualHeight()
-    {
-        if (getHasNoSky())
-        {
+    public int getWorldActualHeight() {
+        if (getHasNoSky()) {
             return getWorld().getActualHeight();
-        }
-        else
-        {
+        } else {
             // add one to get above the top block for some worlds that paste in to 256
             return getWorld().getActualHeight() + 1;
         }
     }
 
-    public Boolean getHasNoSky()
-    {
+    public Boolean getHasNoSky() {
         return ForgeHelper.INSTANCE.hasNoSky(getWorld());
     }
 
-    public boolean canBlockSeeTheSky(int x, int y, int z)
-    {
+    public boolean canBlockSeeTheSky(int x, int y, int z) {
         return ForgeHelper.INSTANCE.canBlockSeeTheSky(getChunk(), x, y, z);
     }
 
-    public long asLong()
-    {
+    public long asLong() {
         return ChunkCoordIntPair.chunkXZ2Int(coord.chunkXPos, coord.chunkZPos);
     }
 
-    public ChunkCoordIntPair getCoord()
-    {
+    public ChunkCoordIntPair getCoord() {
         return coord;
     }
 
-    public boolean isSlimeChunk()
-    {
+    public boolean isSlimeChunk() {
         return (Boolean) getProperty(PROP_IS_SLIME_CHUNK, Boolean.FALSE);
     }
 
-    public long getLoaded()
-    {
+    public long getLoaded() {
         return (Long) getProperty(PROP_LOADED, 0L);
     }
 
-    public long getLastRendered()
-    {
+    public long getLastRendered() {
         return (Long) getProperty(PROP_LAST_RENDERED, 0L);
     }
 
-    public long setRendered()
-    {
+    public long setRendered() {
         long now = System.currentTimeMillis();
         setProperty(PROP_LAST_RENDERED, now);
         return now;
     }
 
-    public int toWorldX(int localX)
-    {
+    public int toWorldX(int localX) {
         return (coord.chunkXPos << 4) + localX;
     }
 
-    public int toWorldZ(int localZ)
-    {
+    public int toWorldZ(int localZ) {
         return (coord.chunkZPos << 4) + localZ;
     }
 
     @Override
-    public String toString()
-    {
-        return "ChunkMD{" +
-                "coord=" + coord +
-                ", properties=" + properties +
-                '}';
+    public String toString() {
+        return "ChunkMD{" + "coord=" + coord + ", properties=" + properties + '}';
     }
 
-    public int getDimension()
-    {
+    public int getDimension() {
         return ForgeHelper.INSTANCE.getDimension(getWorld());
     }
 
-    public void stopChunkRetention()
-    {
+    public void stopChunkRetention() {
         this.retainedChunk = null;
     }
 
     @Override
-    protected void finalize() throws Throwable
-    {
-        if (retainedChunk != null)
-        {
+    protected void finalize() throws Throwable {
+        if (retainedChunk != null) {
             super.finalize();
         }
     }
 
-    public static class ChunkMissingException extends RuntimeException
-    {
-        ChunkMissingException(ChunkCoordIntPair coord)
-        {
+    public static class ChunkMissingException extends RuntimeException {
+
+        ChunkMissingException(ChunkCoordIntPair coord) {
             super("Chunk missing: " + coord);
         }
     }
 
-    public static class SimpleCacheLoader extends CacheLoader<ChunkCoordIntPair, ChunkMD>
-    {
+    public static class SimpleCacheLoader extends CacheLoader<ChunkCoordIntPair, ChunkMD> {
+
         Minecraft mc = ForgeHelper.INSTANCE.getClient();
 
         @Override
-        public ChunkMD load(ChunkCoordIntPair coord) throws Exception
-        {
+        public ChunkMD load(ChunkCoordIntPair coord) throws Exception {
             return ChunkLoader.getChunkMdFromMemory(mc.theWorld, coord.chunkXPos, coord.chunkZPos);
         }
     }

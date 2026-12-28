@@ -1,34 +1,36 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.data;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import com.google.common.cache.CacheLoader;
 import com.google.common.collect.ImmutableMap;
+
 import journeymap.client.JourneymapClient;
 import journeymap.client.model.Waypoint;
-
-import java.util.*;
 
 /**
  * Provides game-related properties in a Map.
  *
  * @author techbrew
  */
-public class AllData extends CacheLoader<Long, Map>
-{
+public class AllData extends CacheLoader<Long, Map> {
+
     /**
      * Constructor.
      */
-    public AllData()
-    {
-    }
+    public AllData() {}
 
     @Override
-    public Map load(Long since) throws Exception
-    {
+    public Map load(Long since) throws Exception {
         DataCache cache = DataCache.instance();
         LinkedHashMap<Key, Object> props = new LinkedHashMap<Key, Object>();
 
@@ -36,60 +38,44 @@ public class AllData extends CacheLoader<Long, Map>
         props.put(Key.player, cache.getPlayer(false));
         props.put(Key.images, new ImagesData(since));
 
-        if (JourneymapClient.getWebMapProperties().showWaypoints.get())
-        {
+        if (JourneymapClient.getWebMapProperties().showWaypoints.get()) {
             int currentDimension = cache.getPlayer(false).dimension;
             Collection<Waypoint> waypoints = cache.getWaypoints(false);
             Map<String, Waypoint> wpMap = new HashMap<String, Waypoint>();
-            for (Waypoint waypoint : waypoints)
-            {
-                if (waypoint.getDimensions().contains(currentDimension))
-                {
+            for (Waypoint waypoint : waypoints) {
+                if (waypoint.getDimensions()
+                    .contains(currentDimension)) {
                     wpMap.put(waypoint.getId(), waypoint);
                 }
             }
             props.put(Key.waypoints, wpMap);
-        }
-        else
-        {
+        } else {
             props.put(Key.waypoints, Collections.emptyMap());
         }
 
-        if (!WorldData.isHardcoreAndMultiplayer())
-        {
-            if (JourneymapClient.getWebMapProperties().showAnimals.get() || JourneymapClient.getWebMapProperties().showPets.get())
-            {
+        if (!WorldData.isHardcoreAndMultiplayer()) {
+            if (JourneymapClient.getWebMapProperties().showAnimals.get()
+                || JourneymapClient.getWebMapProperties().showPets.get()) {
                 props.put(Key.animals, cache.getAnimals(false));
-            }
-            else
-            {
+            } else {
                 props.put(Key.animals, Collections.emptyMap());
             }
 
-            if (JourneymapClient.getWebMapProperties().showMobs.get())
-            {
+            if (JourneymapClient.getWebMapProperties().showMobs.get()) {
                 props.put(Key.mobs, cache.getMobs(false));
-            }
-            else
-            {
+            } else {
                 props.put(Key.mobs, Collections.emptyMap());
             }
 
-            if (JourneymapClient.getWebMapProperties().showPlayers.get())
-            {
+            if (JourneymapClient.getWebMapProperties().showPlayers.get()) {
                 props.put(Key.players, cache.getPlayers(false));
-            }
-            else
-            {
+            } else {
                 props.put(Key.players, Collections.emptyMap());
             }
 
-            if (JourneymapClient.getWebMapProperties().showVillagers.get())
-            {
+            if (JourneymapClient.getWebMapProperties().showVillagers.get()) {
                 props.put(Key.villagers, cache.getVillagers(false));
-            }
-            else
-            {
+            } else {
                 props.put(Key.villagers, Collections.emptyMap());
             }
         }
@@ -100,13 +86,11 @@ public class AllData extends CacheLoader<Long, Map>
     /**
      * Return length of time in millis data should be kept.
      */
-    public long getTTL()
-    {
+    public long getTTL() {
         return JourneymapClient.getCoreProperties().renderDelay.get() * 2000;
     }
 
-    public static enum Key
-    {
+    public static enum Key {
         animals,
         images,
         mobs,

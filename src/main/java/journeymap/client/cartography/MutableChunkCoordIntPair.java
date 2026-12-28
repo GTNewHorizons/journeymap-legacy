@@ -9,11 +9,12 @@ public class MutableChunkCoordIntPair extends ChunkCoordIntPair {
 
     }
 
-    public MutableChunkCoordIntPair setChunkXPos(int chunkXPos){
+    public MutableChunkCoordIntPair setChunkXPos(int chunkXPos) {
         this.chunkXPos = chunkXPos;
         return this;
     }
-    public MutableChunkCoordIntPair setChunkZPos(int chunkZPos){
+
+    public MutableChunkCoordIntPair setChunkZPos(int chunkZPos) {
         this.chunkZPos = chunkZPos;
         return this;
     }

@@ -1,13 +1,14 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model;
 
-import com.google.common.base.Strings;
-import com.google.common.cache.CacheLoader;
-import journeymap.client.forge.helper.ForgeHelper;
+import java.io.Serializable;
+import java.lang.ref.WeakReference;
+import java.util.UUID;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -18,15 +19,16 @@ import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.StringUtils;
 
-import java.io.Serializable;
-import java.lang.ref.WeakReference;
-import java.util.UUID;
+import com.google.common.base.Strings;
+import com.google.common.cache.CacheLoader;
+
+import journeymap.client.forge.helper.ForgeHelper;
 
 /**
  * JSON-safe attributes derived from an EntityLivingBase.
  */
-public class EntityDTO implements Serializable
-{
+public class EntityDTO implements Serializable {
+
     public final String entityId;
     public transient WeakReference<EntityLivingBase> entityLivingRef;
     public String filename;
@@ -49,15 +51,13 @@ public class EntityDTO implements Serializable
     public boolean sneaking;
     public boolean passiveAnimal;
 
-
-    private EntityDTO(EntityLivingBase entity)
-    {
+    private EntityDTO(EntityLivingBase entity) {
         this.entityLivingRef = new WeakReference<EntityLivingBase>(entity);
-        this.entityId = entity.getUniqueID().toString();
+        this.entityId = entity.getUniqueID()
+            .toString();
     }
 
-    public void update(EntityLivingBase entity, boolean hostile)
-    {
+    public void update(EntityLivingBase entity, boolean hostile) {
         EntityPlayer currentPlayer = ForgeHelper.INSTANCE.getClient().thePlayer;
         this.dimension = entity.dimension;
         this.posX = entity.posX;
@@ -67,62 +67,45 @@ public class EntityDTO implements Serializable
         this.chunkCoordY = entity.chunkCoordY;
         this.chunkCoordZ = entity.chunkCoordZ;
         this.heading = Math.round(entity.rotationYawHead % 360);
-        if (currentPlayer != null)
-        {
+        if (currentPlayer != null) {
             this.invisible = entity.isInvisibleToPlayer(currentPlayer);
-        }
-        else
-        {
+        } else {
             this.invisible = false;
         }
         this.sneaking = entity.isSneaking();
 
         // Player check
-        if (entity instanceof EntityPlayer)
-        {
+        if (entity instanceof EntityPlayer) {
             String name = StringUtils.stripControlCodes(ForgeHelper.INSTANCE.getEntityName(entity));
             this.filename = "/skin/" + name;
             this.username = name;
-        }
-        else
-        {
+        } else {
             this.filename = EntityHelper.getFileName(entity);
             this.username = null;
         }
 
         // Owner
         String owner = null;
-        if (entity instanceof EntityTameable)
-        {
+        if (entity instanceof EntityTameable) {
             Entity ownerEntity = ((EntityTameable) entity).getOwner();
-            if (ownerEntity != null)
-            {
+            if (ownerEntity != null) {
                 owner = ForgeHelper.INSTANCE.getEntityName(ownerEntity);
             }
-        }
-        else if (entity instanceof IEntityOwnable)
-        {
+        } else if (entity instanceof IEntityOwnable) {
             Entity ownerEntity = ((IEntityOwnable) entity).getOwner();
-            if (ownerEntity != null)
-            {
+            if (ownerEntity != null) {
                 owner = ForgeHelper.INSTANCE.getEntityName(ownerEntity);
             }
-        }
-        else if (entity instanceof EntityHorse)
-        {
+        } else if (entity instanceof EntityHorse) {
             String ownerUuidString = ((EntityHorse) entity).func_152119_ch();
 
-            if (!Strings.isNullOrEmpty(ownerUuidString))
-            {
-                try
-                {
-                    if (currentPlayer.getUniqueID().equals(UUID.fromString(ownerUuidString)))
-                    {
+            if (!Strings.isNullOrEmpty(ownerUuidString)) {
+                try {
+                    if (currentPlayer.getUniqueID()
+                        .equals(UUID.fromString(ownerUuidString))) {
                         owner = ForgeHelper.INSTANCE.getEntityName(currentPlayer);
                     }
-                }
-                catch (Throwable t)
-                {
+                } catch (Throwable t) {
                     t.printStackTrace();
                 }
             }
@@ -134,30 +117,26 @@ public class EntityDTO implements Serializable
 
         // TODO: Recompare to branch to ensure it matches bugfixes
         boolean passive = false;
-        if (entity instanceof EntityLiving)
-        {
+        if (entity instanceof EntityLiving) {
             EntityLiving entityLiving = (EntityLiving) entity;
 
             // CustomName
-            if (ForgeHelper.INSTANCE.hasCustomName(entity) && entityLiving.getAlwaysRenderNameTag())
-            {
+            if (ForgeHelper.INSTANCE.hasCustomName(entity) && entityLiving.getAlwaysRenderNameTag()) {
                 customName = StringUtils.stripControlCodes(((EntityLiving) entity).getCustomNameTag());
             }
 
             // Hostile check
-            if (!hostile && currentPlayer != null)
-            {
+            if (!hostile && currentPlayer != null) {
                 EntityLivingBase attackTarget = ((EntityLiving) entity).getAttackTarget();
-                if (attackTarget != null && attackTarget.getUniqueID().equals(currentPlayer.getUniqueID()))
-                {
+                if (attackTarget != null && attackTarget.getUniqueID()
+                    .equals(currentPlayer.getUniqueID())) {
                     hostile = true;
                 }
             }
 
             // Passive check
 
-            if (EntityHelper.isPassive((EntityLiving) entity))
-            {
+            if (EntityHelper.isPassive((EntityLiving) entity)) {
                 passive = true;
             }
         }
@@ -166,21 +145,17 @@ public class EntityDTO implements Serializable
         this.passiveAnimal = passive;
 
         // Profession
-        if (entity instanceof EntityVillager)
-        {
+        if (entity instanceof EntityVillager) {
             this.profession = ((EntityVillager) entity).getProfession();
-        }
-        else
-        {
+        } else {
             this.profession = null;
         }
     }
 
-    public static class SimpleCacheLoader extends CacheLoader<EntityLivingBase, EntityDTO>
-    {
+    public static class SimpleCacheLoader extends CacheLoader<EntityLivingBase, EntityDTO> {
+
         @Override
-        public EntityDTO load(EntityLivingBase entity) throws Exception
-        {
+        public EntityDTO load(EntityLivingBase entity) throws Exception {
             return new EntityDTO(entity);
         }
     }

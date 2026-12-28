@@ -1,10 +1,25 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.fullscreen;
 
+import java.awt.geom.Point2D;
+import java.util.Arrays;
+import java.util.List;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
+
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 import journeymap.client.Constants;
 import journeymap.client.JourneymapClient;
@@ -33,7 +48,6 @@ import journeymap.client.ui.component.Button;
 import journeymap.client.ui.component.ButtonList;
 import journeymap.client.ui.component.JmUI;
 import journeymap.client.ui.component.OnOffButton;
-import journeymap.client.ui.dialog.FullscreenActions;
 import journeymap.client.ui.fullscreen.layer.LayerDelegate;
 import journeymap.client.ui.minimap.Shape;
 import journeymap.client.ui.option.LocationFormat;
@@ -42,29 +56,14 @@ import journeymap.client.ui.theme.ThemeButton;
 import journeymap.client.ui.theme.ThemeToggle;
 import journeymap.client.ui.theme.ThemeToolbar;
 import journeymap.common.Journeymap;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.MathHelper;
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-
-import java.awt.geom.Point2D;
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * Displays the map as a full-screen overlay in-game.
  *
  * @author techbrew
  */
-public class Fullscreen extends JmUI
-{
+public class Fullscreen extends JmUI {
+
     final static MapState state = new MapState();
     final static GridRenderer gridRenderer = new GridRenderer();
     final WaypointDrawStepFactory waypointRenderer = new WaypointDrawStepFactory();
@@ -82,7 +81,7 @@ public class Fullscreen extends JmUI
     ThemeButton buttonOptions, buttonActions, buttonClose;
     ThemeButton buttonTheme, buttonWaypointManager;
     ThemeButton buttonMobs, buttonAnimals, buttonPets, buttonVillagers, buttonPlayers, buttonGrid;
-    ThemeToolbar mapTypeToolbar, optionsToolbar, menuToolbar, zoomToolbar;//, northEastToolbar;
+    ThemeToolbar mapTypeToolbar, optionsToolbar, menuToolbar, zoomToolbar;// , northEastToolbar;
     Integer bgColor = 0x222222;
     Integer statusForegroundColor;
     Integer statusBackgroundColor;
@@ -96,8 +95,7 @@ public class Fullscreen extends JmUI
     /**
      * Default constructor
      */
-    public Fullscreen()
-    {
+    public Fullscreen() {
         super(null);
         mc = ForgeHelper.INSTANCE.getClient();
         fullMapProperties = JourneymapClient.getFullMapProperties();
@@ -107,44 +105,39 @@ public class Fullscreen extends JmUI
         gridRenderer.setZoom(fullMapProperties.zoomLevel.get());
     }
 
-    public static synchronized MapState state()
-    {
+    public static synchronized MapState state() {
         return state;
     }
 
-    public void reset()
-    {
+    public void reset() {
         state.requireRefresh();
         gridRenderer.clear();
         buttonList.clear();
     }
 
     @Override
-    public void initGui()
-    {
+    public void initGui() {
         fullMapProperties = JourneymapClient.getFullMapProperties();
         Keyboard.enableRepeatEvents(true);
 
         // When switching dimensions, reset grid
-        if (state.getCurrentMapType().dimension != mc.thePlayer.dimension)
-        {
+        if (state.getCurrentMapType().dimension != mc.thePlayer.dimension) {
             gridRenderer.clear();
         }
 
         initButtons();
 
         // Check for first-time use
-        if (!JourneymapClient.getCoreProperties().splashViewed.get().equals(Journeymap.JM_VERSION.toString()))
-        {
-            UIManager.getInstance().openSplash(this);
+        if (!JourneymapClient.getCoreProperties().splashViewed.get()
+            .equals(Journeymap.JM_VERSION.toString())) {
+            UIManager.getInstance()
+                .openSplash(this);
         }
     }
 
     @Override
-    public void drawScreen(int width, int height, float f)
-    {
-        try
-        {
+    public void drawScreen(int width, int height, float f) {
+        try {
             drawBackground(0); // drawBackground
             drawMap();
 
@@ -154,24 +147,17 @@ public class Fullscreen extends JmUI
 
             List<String> tooltip = null;
 
-            if (firstLayoutPass)
-            {
+            if (firstLayoutPass) {
                 layoutButtons();
                 firstLayoutPass = false;
-            }
-            else
-            {
-                for (int k = 0; k < this.buttonList.size(); ++k)
-                {
+            } else {
+                for (int k = 0; k < this.buttonList.size(); ++k) {
                     GuiButton guibutton = (GuiButton) this.buttonList.get(k);
                     guibutton.drawButton(this.mc, width, height);
-                    if (tooltip == null)
-                    {
-                        if (guibutton instanceof Button)
-                        {
+                    if (tooltip == null) {
+                        if (guibutton instanceof Button) {
                             Button button = (Button) guibutton;
-                            if (button.mouseOver(mx, my))
-                            {
+                            if (button.mouseOver(mx, my)) {
                                 tooltip = button.getTooltip();
                             }
                         }
@@ -179,61 +165,49 @@ public class Fullscreen extends JmUI
                 }
             }
 
-            if (chat != null)
-            {
+            if (chat != null) {
                 chat.drawScreen(width, height, f);
             }
 
-            if (tooltip != null && !tooltip.isEmpty())
-            {
+            if (tooltip != null && !tooltip.isEmpty()) {
                 drawHoveringText(tooltip, mx, my, getFontRenderer());
                 RenderHelper.disableStandardItemLighting();
             }
 
-        }
-        catch (Throwable e)
-        {
+        } catch (Throwable e) {
             logger.error("Unexpected exception in jm.fullscreen.drawScreen(): {}", LogFormatter.toString(e));
-            UIManager.getInstance().closeAll();
-        }
-        finally
-        {
+            UIManager.getInstance()
+                .closeAll();
+        } finally {
             drawScreenTimer.stop();
         }
     }
 
     @Override
-    protected void actionPerformed(GuiButton guibutton)
-    { // actionPerformed
+    protected void actionPerformed(GuiButton guibutton) { // actionPerformed
 
-        if (guibutton instanceof ThemeToolbar)
-        {
+        if (guibutton instanceof ThemeToolbar) {
             return;
         }
 
-        if (guibutton instanceof OnOffButton)
-        {
+        if (guibutton instanceof OnOffButton) {
             ((OnOffButton) guibutton).toggle();
         }
 
-        if (optionsToolbar.contains(guibutton))
-        {
+        if (optionsToolbar.contains(guibutton)) {
             refreshState();
         }
     }
 
     @Override
-    public void setWorldAndResolution(Minecraft minecraft, int width, int height)
-    {
+    public void setWorldAndResolution(Minecraft minecraft, int width, int height) {
         super.setWorldAndResolution(minecraft, width, height);
         state.requireRefresh();
 
-        if (chat == null)
-        {
+        if (chat == null) {
             chat = new MapChat("", true);
         }
-        if (chat != null)
-        {
+        if (chat != null) {
             chat.setWorldAndResolution(minecraft, width, height);
         }
 
@@ -245,10 +219,8 @@ public class Fullscreen extends JmUI
     /**
      * Set up UI buttons.
      */
-    void initButtons()
-    {
-        if (buttonList.isEmpty())
-        {
+    void initButtons() {
+        if (buttonList.isEmpty()) {
             firstLayoutPass = true;
             hideOptionsToolbar = false;
             Theme theme = ThemeFileHandler.getCurrentTheme();
@@ -265,26 +237,22 @@ public class Fullscreen extends JmUI
             // Day Toggle
             buttonDay = new ThemeToggle(theme, "jm.fullscreen.map_day", "day", null, null);
             buttonDay.setToggled(mapType.isDay(), false);
-            buttonDay.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonDay.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    if (toggled)
-                    {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    if (toggled) {
                         state.setMapType(MapType.Name.day);
                         buttonNight.setToggled(false);
                         buttonTopo.setToggled(false);
-                        if (state.isUnderground())
-                        {
+                        if (state.isUnderground()) {
                             buttonCaves.setToggled(false);
                         }
                         state.requireRefresh();
-                    }
-                    else if (state.getCurrentMapType().isDay())
-                    {
-                        return false;
-                    }
+                    } else if (state.getCurrentMapType()
+                        .isDay()) {
+                            return false;
+                        }
                     return true;
                 }
             });
@@ -292,38 +260,38 @@ public class Fullscreen extends JmUI
             // Night Toggle
             buttonNight = new ThemeToggle(theme, "jm.fullscreen.map_night", "night");
             buttonNight.setToggled(mapType.isNight(), false);
-            buttonNight.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonNight.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    if (toggled)
-                    {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    if (toggled) {
                         state.setMapType(MapType.night(state.getCurrentMapType().dimension));
                         buttonDay.setToggled(false);
                         buttonTopo.setToggled(false);
-                        if (state.isUnderground())
-                        {
+                        if (state.isUnderground()) {
                             buttonCaves.setToggled(false);
                         }
                         state.requireRefresh();
-                    }
-                    else if (state.getCurrentMapType().isNight())
-                    {
-                        return false;
-                    }
+                    } else if (state.getCurrentMapType()
+                        .isNight()) {
+                            return false;
+                        }
                     return true;
                 }
             });
 
             // Caves Toggle
-            buttonCaves = new ThemeToggle(theme, "jm.fullscreen.map_caves", "caves", fullMapProperties, fullMapProperties.showCaves);
+            buttonCaves = new ThemeToggle(
+                theme,
+                "jm.fullscreen.map_caves",
+                "caves",
+                fullMapProperties,
+                fullMapProperties.showCaves);
             buttonCaves.setDrawButton(state.isCaveMappingAllowed());
-            buttonCaves.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonCaves.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
                     MapType newMapType = state.getMapType(toggled);
                     buttonDay.setToggled(newMapType.isDay(), false);
                     buttonNight.setToggled(newMapType.isNight(), false);
@@ -337,37 +305,32 @@ public class Fullscreen extends JmUI
             buttonTopo = new ThemeToggle(theme, "jm.fullscreen.map_topo", "topo");
             buttonTopo.setToggled(mapType.isTopo(), false);
             buttonTopo.setDrawButton(!ForgeHelper.INSTANCE.hasNoSky(mc.theWorld));
-            buttonTopo.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonTopo.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    if (toggled)
-                    {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    if (toggled) {
                         state.setMapType(MapType.topo(state.getCurrentMapType().dimension));
                         buttonDay.setToggled(false);
                         buttonNight.setToggled(false);
-                        if (state.isUnderground())
-                        {
+                        if (state.isUnderground()) {
                             buttonCaves.setToggled(false);
                         }
                         state.requireRefresh();
-                    }
-                    else if (state.getCurrentMapType().isTopo())
-                    {
-                        return false;
-                    }
+                    } else if (state.getCurrentMapType()
+                        .isTopo()) {
+                            return false;
+                        }
                     return true;
                 }
             });
 
             // Follow
             buttonFollow = new ThemeButton(theme, "jm.fullscreen.follow", "follow");
-            buttonFollow.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonFollow.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
                     toggleFollow();
                     return true;
                 }
@@ -376,11 +339,10 @@ public class Fullscreen extends JmUI
             // Zoom In
             buttonZoomIn = new ThemeButton(theme, "jm.fullscreen.zoom_in", "zoomin");
             buttonZoomIn.setEnabled(fullMapProperties.zoomLevel.get() < state.maxZoom);
-            buttonZoomIn.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonZoomIn.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
                     zoomIn();
                     return true;
                 }
@@ -389,11 +351,10 @@ public class Fullscreen extends JmUI
             // Zoom Out
             buttonZoomOut = new ThemeButton(theme, "jm.fullscreen.zoom_out", "zoomout");
             buttonZoomOut.setEnabled(fullMapProperties.zoomLevel.get() > state.minZoom);
-            buttonZoomOut.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonZoomOut.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
                     zoomOut();
                     return true;
                 }
@@ -402,50 +363,47 @@ public class Fullscreen extends JmUI
             // Waypoints
             buttonWaypointManager = new ThemeButton(theme, "jm.waypoint.waypoints", "waypoints");
             buttonWaypointManager.setDrawButton(WaypointsData.isManagerEnabled());
-            buttonWaypointManager.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonWaypointManager.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    UIManager.getInstance().openWaypointManager(null, Fullscreen.this);
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    UIManager.getInstance()
+                        .openWaypointManager(null, Fullscreen.this);
                     return true;
                 }
             });
 
             // Waypoints
             buttonTheme = new ThemeButton(theme, "jm.common.ui_theme", "theme");
-            buttonTheme.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonTheme.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
+                public boolean onToggle(OnOffButton button, boolean toggled) {
                     ThemeFileHandler.loadNextTheme();
-                    UIManager.getInstance().getMiniMap().reset();
+                    UIManager.getInstance()
+                        .getMiniMap()
+                        .reset();
                     buttonList.clear();
                     return false;
                 }
             });
 
-            String[] tooltips = new String[]{
-                    EnumChatFormatting.ITALIC + Constants.getString("jm.common.ui_theme_name", theme.name),
-                    EnumChatFormatting.ITALIC + Constants.getString("jm.common.ui_theme_author", theme.author)
-            };
+            String[] tooltips = new String[] {
+                EnumChatFormatting.ITALIC + Constants.getString("jm.common.ui_theme_name", theme.name),
+                EnumChatFormatting.ITALIC + Constants.getString("jm.common.ui_theme_author", theme.author) };
             buttonTheme.setAdditionalTooltips(Arrays.asList(tooltips));
 
             // Options
             buttonOptions = new ThemeButton(theme, "jm.common.options", "options");
-            buttonOptions.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonOptions.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    try
-                    {
-                        UIManager.getInstance().openOptionsManager();
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    try {
+                        UIManager.getInstance()
+                            .openOptionsManager();
                         return true;
-                    }
-                    catch (Exception e)
-                    {
+                    } catch (Exception e) {
                         e.printStackTrace();
                         return false;
                     }
@@ -454,54 +412,85 @@ public class Fullscreen extends JmUI
 
             // Actions
             buttonActions = new ThemeButton(theme, "jm.common.actions", "actions");
-            buttonActions.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonActions.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    UIManager.getInstance().openMapActions();
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    UIManager.getInstance()
+                        .openMapActions();
                     return true;
                 }
             });
 
             // Close
             buttonClose = new ThemeButton(theme, "jm.common.close", "close");
-            buttonClose.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonClose.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    UIManager.getInstance().closeAll();
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    UIManager.getInstance()
+                        .closeAll();
                     return true;
                 }
             });
 
-            buttonMobs = new ThemeToggle(theme, "jm.common.show_mobs", "monsters", fullMapProperties, fullMapProperties.showMobs);
+            buttonMobs = new ThemeToggle(
+                theme,
+                "jm.common.show_mobs",
+                "monsters",
+                fullMapProperties,
+                fullMapProperties.showMobs);
             buttonMobs.setDrawButton(FeatureManager.isAllowed(Feature.RadarMobs));
 
-            buttonAnimals = new ThemeToggle(theme, "jm.common.show_animals", "animals", fullMapProperties, fullMapProperties.showAnimals);
+            buttonAnimals = new ThemeToggle(
+                theme,
+                "jm.common.show_animals",
+                "animals",
+                fullMapProperties,
+                fullMapProperties.showAnimals);
             buttonAnimals.setDrawButton(FeatureManager.isAllowed(Feature.RadarAnimals));
 
-            buttonPets = new ThemeToggle(theme, "jm.common.show_pets", "pets", fullMapProperties, fullMapProperties.showPets);
+            buttonPets = new ThemeToggle(
+                theme,
+                "jm.common.show_pets",
+                "pets",
+                fullMapProperties,
+                fullMapProperties.showPets);
             buttonPets.setDrawButton(FeatureManager.isAllowed(Feature.RadarAnimals));
 
-            buttonVillagers = new ThemeToggle(theme, "jm.common.show_villagers", "villagers", fullMapProperties, fullMapProperties.showVillagers);
+            buttonVillagers = new ThemeToggle(
+                theme,
+                "jm.common.show_villagers",
+                "villagers",
+                fullMapProperties,
+                fullMapProperties.showVillagers);
             buttonVillagers.setDrawButton(FeatureManager.isAllowed(Feature.RadarVillagers));
 
-            buttonPlayers = new ThemeToggle(theme, "jm.common.show_players", "players", fullMapProperties, fullMapProperties.showPlayers);
+            buttonPlayers = new ThemeToggle(
+                theme,
+                "jm.common.show_players",
+                "players",
+                fullMapProperties,
+                fullMapProperties.showPlayers);
             buttonPlayers.setDrawButton(!mc.isSingleplayer() && FeatureManager.isAllowed(Feature.RadarPlayers));
 
-            buttonGrid = new ThemeToggle(theme, "jm.common.show_grid", "grid", fullMapProperties, fullMapProperties.showGrid);
-            buttonGrid.setTooltip(EnumChatFormatting.GRAY.toString() + Constants.getString("jm.common.show_grid_shift.tooltip"));
-            buttonGrid.addToggleListener(new OnOffButton.ToggleListener()
-            {
+            buttonGrid = new ThemeToggle(
+                theme,
+                "jm.common.show_grid",
+                "grid",
+                fullMapProperties,
+                fullMapProperties.showGrid);
+            buttonGrid.setTooltip(
+                EnumChatFormatting.GRAY.toString() + Constants.getString("jm.common.show_grid_shift.tooltip"));
+            buttonGrid.addToggleListener(new OnOffButton.ToggleListener() {
+
                 @Override
-                public boolean onToggle(OnOffButton button, boolean toggled)
-                {
-                    boolean shiftDown = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
-                    if (shiftDown)
-                    {
-                        UIManager.getInstance().openGridEditor(Fullscreen.this);
+                public boolean onToggle(OnOffButton button, boolean toggled) {
+                    boolean shiftDown = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
+                        || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+                    if (shiftDown) {
+                        UIManager.getInstance()
+                            .openGridEditor(Fullscreen.this);
                         buttonGrid.setPropertyValue(true);
                         return false;
                     }
@@ -513,7 +502,14 @@ public class Fullscreen extends JmUI
             mapTypeToolbar = new ThemeToolbar(theme, buttonCaves, buttonTopo, buttonNight, buttonDay);
             mapTypeToolbar.addAllButtons(this);
 
-            optionsToolbar = new ThemeToolbar(theme, buttonMobs, buttonAnimals, buttonPets, buttonVillagers, buttonPlayers, buttonGrid);
+            optionsToolbar = new ThemeToolbar(
+                theme,
+                buttonMobs,
+                buttonAnimals,
+                buttonPets,
+                buttonVillagers,
+                buttonPlayers,
+                buttonGrid);
             optionsToolbar.addAllButtons(this);
 
             menuToolbar = new ThemeToolbar(theme, buttonWaypointManager, buttonTheme, buttonOptions, buttonActions);
@@ -532,16 +528,13 @@ public class Fullscreen extends JmUI
      * Center buttons in UI.
      */
     @Override
-    protected void layoutButtons()
-    {
+    protected void layoutButtons() {
         // Check to see whether theme button texture ids still valid
-        if (!buttonDay.hasValidTextures())
-        {
+        if (!buttonDay.hasValidTextures()) {
             buttonList.clear();
         }
 
-        if (buttonList.isEmpty())
-        {
+        if (buttonList.isEmpty()) {
             initButtons();
         }
 
@@ -561,29 +554,25 @@ public class Fullscreen extends JmUI
         int margin = mapTypeToolbar.getHMargin();
 
         layoutToolbars(margin, topY, padding, hideOptionsToolbar);
-        buttonClose.leftOf(width - zoomToolbar.getHMargin()).below(mapTypeToolbar.getVMargin());
+        buttonClose.leftOf(width - zoomToolbar.getHMargin())
+            .below(mapTypeToolbar.getVMargin());
 
-        if (!hideOptionsToolbar)
-        {
-            if (menuToolbar.getRightX() + margin >= buttonClose.getX())
-            {
-                //optionsToolbar.setDrawToolbar(false);
+        if (!hideOptionsToolbar) {
+            if (menuToolbar.getRightX() + margin >= buttonClose.getX()) {
+                // optionsToolbar.setDrawToolbar(false);
                 hideOptionsToolbar = true;
                 layoutToolbars(margin, topY, padding, hideOptionsToolbar);
             }
         }
 
-        if (hideOptionsToolbar)
-        {
+        if (hideOptionsToolbar) {
             buttonClose.setX(buttonOptions.getX());
         }
 
     }
 
-    protected void layoutToolbars(int margin, int topY, int padding, boolean hideOptionsToolbar)
-    {
-        if (hideOptionsToolbar)
-        {
+    protected void layoutToolbars(int margin, int topY, int padding, boolean hideOptionsToolbar) {
+        if (hideOptionsToolbar) {
 
             int toolbarsWidth = mapTypeToolbar.getWidth() + optionsToolbar.getWidth() + margin + padding;
             int startX = (width - toolbarsWidth) / 2;
@@ -593,9 +582,7 @@ public class Fullscreen extends JmUI
 
             menuToolbar.layoutCenteredVertical(width - menuToolbar.getWidth(), height / 2, true, padding);
 
-        }
-        else
-        {
+        } else {
             optionsToolbar.layoutCenteredHorizontal((width / 2), topY, true, padding);
             mapTypeToolbar.layoutHorizontal(optionsToolbar.getX() - margin, topY, false, padding);
             menuToolbar.layoutHorizontal(optionsToolbar.getRightX() + margin, topY, true, padding);
@@ -603,38 +590,27 @@ public class Fullscreen extends JmUI
     }
 
     @Override
-    public void handleMouseInput()
-    { // handleMouseInput
+    public void handleMouseInput() { // handleMouseInput
 
-        if (chat != null && !chat.isHidden())
-        {
+        if (chat != null && !chat.isHidden()) {
             chat.handleMouseInput();
-            //return;
+            // return;
         }
 
         // Scale mouse position to Gui Scale coords
         mx = (Mouse.getEventX() * width) / mc.displayWidth;
         my = height - (Mouse.getEventY() * height) / mc.displayHeight - 1;
 
-        if (Mouse.getEventButtonState())
-        {
+        if (Mouse.getEventButtonState()) {
             mouseClicked(mx, my, Mouse.getEventButton());
-        }
-        else
-        {
+        } else {
             int wheel = Mouse.getEventDWheel();
-            if (wheel > 0)
-            {
+            if (wheel > 0) {
                 zoomIn();
-            }
-            else
-            {
-                if (wheel < 0)
-                {
+            } else {
+                if (wheel < 0) {
                     zoomOut();
-                }
-                else
-                {
+                } else {
                     mouseMovedOrUp(mx, my, Mouse.getEventButton());
                 }
             }
@@ -642,62 +618,66 @@ public class Fullscreen extends JmUI
     }
 
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton)
-    {
-        if (chat != null && !chat.isHidden())
-        {
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        if (chat != null && !chat.isHidden()) {
             chat.mouseClicked(mouseX, mouseY, mouseButton);
         }
 
         super.mouseClicked(mouseX, mouseY, mouseButton);
 
         // Bail if over a button
-        if (isMouseOverButton(mouseX, mouseY))
-        {
+        if (isMouseOverButton(mouseX, mouseY)) {
             return;
         }
 
         // Invoke layer delegate
-        BlockCoordIntPair blockCoord = gridRenderer.getBlockUnderMouse(Mouse.getEventX(), Mouse.getEventY(), mc.displayWidth, mc.displayHeight);
-        layerDelegate.onMouseClicked(mc, Mouse.getEventX(), Mouse.getEventY(), gridRenderer.getWidth(), gridRenderer.getHeight(), blockCoord, mouseButton);
+        BlockCoordIntPair blockCoord = gridRenderer
+            .getBlockUnderMouse(Mouse.getEventX(), Mouse.getEventY(), mc.displayWidth, mc.displayHeight);
+        layerDelegate.onMouseClicked(
+            mc,
+            Mouse.getEventX(),
+            Mouse.getEventY(),
+            gridRenderer.getWidth(),
+            gridRenderer.getHeight(),
+            blockCoord,
+            mouseButton);
     }
 
     @Override
-    protected void mouseMovedOrUp(int mouseX, int mouseY, int which)
-    {
+    protected void mouseMovedOrUp(int mouseX, int mouseY, int which) {
         super.mouseMovedOrUp(mouseX, mouseY, which);
 
-        if (isMouseOverButton(mouseX, mouseY))
-        {
+        if (isMouseOverButton(mouseX, mouseY)) {
             return;
         }
 
         int blockSize = (int) Math.pow(2, fullMapProperties.zoomLevel.get());
 
-        if (Mouse.isButtonDown(0) && !isScrolling)
-        {
+        if (Mouse.isButtonDown(0) && !isScrolling) {
             isScrolling = true;
             msx = mx;
             msy = my;
-        }
-        else
-        {
-            if (!Mouse.isButtonDown(0) && isScrolling)
-            {
+        } else {
+            if (!Mouse.isButtonDown(0) && isScrolling) {
                 isScrolling = false;
                 int mouseDragX = (mx - msx) * Math.max(1, scaleFactor) / blockSize;
                 int mouseDragY = (my - msy) * Math.max(1, scaleFactor) / blockSize;
                 msx = mx;
                 msy = my;
 
-                try
-                {
+                try {
                     gridRenderer.move(-mouseDragX, -mouseDragY);
-                    gridRenderer.updateTiles(state.getCurrentMapType(), state.getZoom(), state.isHighQuality(), mc.displayWidth, mc.displayHeight, false, 0, 0);
+                    gridRenderer.updateTiles(
+                        state.getCurrentMapType(),
+                        state.getZoom(),
+                        state.isHighQuality(),
+                        mc.displayWidth,
+                        mc.displayHeight,
+                        false,
+                        0,
+                        0);
                     gridRenderer.setZoom(fullMapProperties.zoomLevel.get());
-                }
-                catch (Exception e)
-                {
+                } catch (Exception e) {
                     logger.error("Error moving grid: {}", String.valueOf(e));
                 }
 
@@ -706,160 +686,140 @@ public class Fullscreen extends JmUI
             }
         }
 
-        if (!isScrolling && which == -1)
-        {
-            BlockCoordIntPair blockCoord = gridRenderer.getBlockUnderMouse(Mouse.getEventX(), Mouse.getEventY(), mc.displayWidth, mc.displayHeight);
-            layerDelegate.onMouseMove(mc, Mouse.getEventX(), Mouse.getEventY(), gridRenderer.getWidth(), gridRenderer.getHeight(), blockCoord);
+        if (!isScrolling && which == -1) {
+            BlockCoordIntPair blockCoord = gridRenderer
+                .getBlockUnderMouse(Mouse.getEventX(), Mouse.getEventY(), mc.displayWidth, mc.displayHeight);
+            layerDelegate.onMouseMove(
+                mc,
+                Mouse.getEventX(),
+                Mouse.getEventY(),
+                gridRenderer.getWidth(),
+                gridRenderer.getHeight(),
+                blockCoord);
         }
     }
 
-    void zoomIn()
-    {
-        if (fullMapProperties.zoomLevel.get() < state.maxZoom)
-        {
+    void zoomIn() {
+        if (fullMapProperties.zoomLevel.get() < state.maxZoom) {
             setZoom(fullMapProperties.zoomLevel.get() + 1);
         }
     }
 
-    void zoomOut()
-    {
-        if (fullMapProperties.zoomLevel.get() > state.minZoom)
-        {
+    void zoomOut() {
+        if (fullMapProperties.zoomLevel.get() > state.minZoom) {
             setZoom(fullMapProperties.zoomLevel.get() - 1);
         }
     }
 
-    private void setZoom(int zoom)
-    {
-        if (state.setZoom(zoom))
-        {
+    private void setZoom(int zoom) {
+        if (state.setZoom(zoom)) {
             buttonZoomOut.setEnabled(fullMapProperties.zoomLevel.get() > state.minZoom);
             buttonZoomIn.setEnabled(fullMapProperties.zoomLevel.get() < state.maxZoom);
             refreshState();
         }
     }
 
-    void toggleFollow()
-    {
+    void toggleFollow() {
         setFollow(!state.follow.get());
     }
 
-    void setFollow(Boolean follow)
-    {
+    void setFollow(Boolean follow) {
         state.follow.set(follow);
-        if (state.follow.get())
-        {
+        if (state.follow.get()) {
             refreshState();
         }
     }
 
     @Override
-    public void keyTyped(char c, int i)
-    {
-        if (chat != null && !chat.isHidden())
-        {
+    public void keyTyped(char c, int i) {
+        if (chat != null && !chat.isHidden()) {
             chat.keyTyped(c, i);
             return;
         }
 
-        if (i == Keyboard.KEY_O)
-        {
-            UIManager.getInstance().openOptionsManager();
+        if (i == Keyboard.KEY_O) {
+            UIManager.getInstance()
+                .openOptionsManager();
             return;
         }
 
-        if (i == Keyboard.KEY_ESCAPE || Constants.isPressed(Constants.KB_MAP))
-        {
-            UIManager.getInstance().closeAll();
+        if (i == Keyboard.KEY_ESCAPE || Constants.isPressed(Constants.KB_MAP)) {
+            UIManager.getInstance()
+                .closeAll();
             return;
         }
         boolean controlDown = Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
 
-        if (Constants.isPressed(Constants.KB_MAP_ZOOMIN))
-        {
-            if (controlDown)
-            {
+        if (Constants.isPressed(Constants.KB_MAP_ZOOMIN)) {
+            if (controlDown) {
                 Tile.switchTileRenderType();
-            }
-            else
-            {
+            } else {
                 zoomIn();
             }
             return;
         }
 
-        if (Constants.isPressed(Constants.KB_MAP_ZOOMOUT))
-        {
-            if (controlDown)
-            {
+        if (Constants.isPressed(Constants.KB_MAP_ZOOMOUT)) {
+            if (controlDown) {
                 Tile.switchTileDisplayQuality();
-            }
-            else
-            {
+            } else {
                 zoomOut();
             }
             return;
         }
 
-        if (Constants.isPressed(Constants.KB_MAP_SWITCH_TYPE))
-        {
+        if (Constants.isPressed(Constants.KB_MAP_SWITCH_TYPE)) {
             state.toggleMapType();
             KeyBinding.unPressAllKeys();
             return;
         }
 
-        if (Constants.isPressed(Constants.KB_WAYPOINT))
-        {
+        if (Constants.isPressed(Constants.KB_WAYPOINT)) {
             Waypoint waypoint = Waypoint.of(mc.thePlayer);
-            UIManager.getInstance().openWaypointEditor(waypoint, true, null);
+            UIManager.getInstance()
+                .openWaypointEditor(waypoint, true, null);
             return;
         }
 
         // North
-        if (Constants.isPressed(mc.gameSettings.keyBindForward))
-        {
+        if (Constants.isPressed(mc.gameSettings.keyBindForward)) {
             moveCanvas(0, -16);
             return;
         }
 
         // West
-        if (Constants.isPressed(mc.gameSettings.keyBindLeft))
-        {
+        if (Constants.isPressed(mc.gameSettings.keyBindLeft)) {
             moveCanvas(-16, 0);
             return;
         }
 
         // South
-        if (Constants.isPressed(mc.gameSettings.keyBindBack))
-        {
+        if (Constants.isPressed(mc.gameSettings.keyBindBack)) {
             moveCanvas(0, 16);
             return;
         }
 
         // East
-        if (Constants.isPressed(mc.gameSettings.keyBindRight))
-        {
+        if (Constants.isPressed(mc.gameSettings.keyBindRight)) {
             moveCanvas(16, 0);
             return;
         }
 
         // Open inventory
-        if (Constants.isPressed(mc.gameSettings.keyBindInventory))
-        {
-            UIManager.getInstance().openInventory();
+        if (Constants.isPressed(mc.gameSettings.keyBindInventory)) {
+            UIManager.getInstance()
+                .openInventory();
             return;
         }
 
         // Open chat
-        if (Constants.isPressed(mc.gameSettings.keyBindChat))
-        {
+        if (Constants.isPressed(mc.gameSettings.keyBindChat)) {
             openChat("");
             return;
         }
 
         // Open chat with command prefix (Minecraft.java does this in runTick() )
-        if (Constants.isPressed(mc.gameSettings.keyBindCommand))
-        {
+        if (Constants.isPressed(mc.gameSettings.keyBindCommand)) {
             openChat("/");
             return;
         }
@@ -867,37 +827,31 @@ public class Fullscreen extends JmUI
     }
 
     @Override
-    public void updateScreen()
-    {
+    public void updateScreen() {
         super.updateScreen();
-        if (chat != null)
-        {
+        if (chat != null) {
             chat.updateScreen();
         }
-        //layoutButtons();
+        // layoutButtons();
     }
 
     @Override
-    public void drawBackground(int layer)
-    {
+    public void drawBackground(int layer) {
         DrawUtil.drawRectangle(0, 0, width, height, bgColor, 255);
     }
 
-    void drawMap()
-    {
+    void drawMap() {
         final boolean refreshReady = isRefreshReady();
         final StatTimer timer = refreshReady ? drawMapTimerWithRefresh : drawMapTimer;
         timer.start();
 
-        try
-        {
+        try {
             sizeDisplay(false);
 
             int xOffset = 0;
             int yOffset = 0;
 
-            if (isScrolling)
-            {
+            if (isScrolling) {
                 int blockSize = (int) Math.pow(2, fullMapProperties.zoomLevel.get());
 
                 int mouseDragX = (mx - msx) * Math.max(1, scaleFactor) / blockSize;
@@ -906,15 +860,10 @@ public class Fullscreen extends JmUI
                 xOffset = (mouseDragX * blockSize);
                 yOffset = (mouseDragY * blockSize);
 
-            }
-            else
-            {
-                if (refreshReady)
-                {
+            } else {
+                if (refreshReady) {
                     refreshState();
-                }
-                else
-                {
+                } else {
                     gridRenderer.setContext(state.getWorldDir(), state.getCurrentMapType());
                 }
             }
@@ -925,33 +874,58 @@ public class Fullscreen extends JmUI
             gridRenderer.updateRotation(0);
             float drawScale = fullMapProperties.textureSmall.get() ? 1f : 2f;
 
-            if (state.follow.get())
-            {
-                gridRenderer.center(state.getCurrentMapType(), mc.thePlayer.posX, mc.thePlayer.posZ, fullMapProperties.zoomLevel.get());
+            if (state.follow.get()) {
+                gridRenderer.center(
+                    state.getCurrentMapType(),
+                    mc.thePlayer.posX,
+                    mc.thePlayer.posZ,
+                    fullMapProperties.zoomLevel.get());
             }
-            gridRenderer.updateTiles(state.getCurrentMapType(), state.getZoom(), state.isHighQuality(), mc.displayWidth, mc.displayHeight, false, 0, 0);
+            gridRenderer.updateTiles(
+                state.getCurrentMapType(),
+                state.getZoom(),
+                state.isHighQuality(),
+                mc.displayWidth,
+                mc.displayHeight,
+                false,
+                0,
+                0);
             gridRenderer.draw(1f, xOffset, yOffset, fullMapProperties.showGrid.get());
             gridRenderer.draw(state.getDrawSteps(), xOffset, yOffset, drawScale, getMapFontScale(), 0);
             gridRenderer.draw(state.getDrawWaypointSteps(), xOffset, yOffset, drawScale, getMapFontScale(), 0);
 
-            if (fullMapProperties.showSelf.get())
-            {
+            if (fullMapProperties.showSelf.get()) {
                 Point2D playerPixel = gridRenderer.getPixel(mc.thePlayer.posX, mc.thePlayer.posZ);
-                if (playerPixel != null)
-                {
-                    DrawUtil.drawEntity(playerPixel.getX() + xOffset, playerPixel.getY() + yOffset, mc.thePlayer.rotationYawHead, false, TextureCache.instance().getPlayerLocatorSmall(), drawScale, 0);
+                if (playerPixel != null) {
+                    DrawUtil.drawEntity(
+                        playerPixel.getX() + xOffset,
+                        playerPixel.getY() + yOffset,
+                        mc.thePlayer.rotationYawHead,
+                        false,
+                        TextureCache.instance()
+                            .getPlayerLocatorSmall(),
+                        drawScale,
+                        0);
                 }
             }
 
             gridRenderer.draw(layerDelegate.getDrawSteps(), xOffset, yOffset, drawScale, getMapFontScale(), 0);
 
-            DrawUtil.drawLabel(state.playerLastPos, mc.displayWidth / 2, mc.displayHeight, DrawUtil.HAlign.Center, DrawUtil.VAlign.Above,
-                    statusBackgroundColor, statusBackgroundAlpha, statusForegroundColor, statusForegroundAlpha, getMapFontScale(), true);
+            DrawUtil.drawLabel(
+                state.playerLastPos,
+                mc.displayWidth / 2,
+                mc.displayHeight,
+                DrawUtil.HAlign.Center,
+                DrawUtil.VAlign.Above,
+                statusBackgroundColor,
+                statusBackgroundAlpha,
+                statusForegroundColor,
+                statusForegroundAlpha,
+                getMapFontScale(),
+                true);
 
             drawLogo();
-        }
-        finally
-        {
+        } finally {
             // Return resolution to normal scaling, even if drawing failed
             sizeDisplay(true);
 
@@ -961,21 +935,19 @@ public class Fullscreen extends JmUI
             gridRenderer.clearGlErrors(true);
         }
 
-
-        //GridRenderer.addDebugMessage(timer.getName(), timer.getSimpleReportString());
-        //GridRenderer.addDebugMessage(StatTimer.get("GridRenderer.center").getName(), StatTimer.get("GridRenderer.center").getSimpleReportString());
+        // GridRenderer.addDebugMessage(timer.getName(), timer.getSimpleReportString());
+        // GridRenderer.addDebugMessage(StatTimer.get("GridRenderer.center").getName(),
+        // StatTimer.get("GridRenderer.center").getSimpleReportString());
 
     }
 
-    private int getMapFontScale()
-    {
+    private int getMapFontScale() {
         return (fullMapProperties.fontScale.get());
     }
 
-    public void centerOn(Waypoint waypoint)
-    {
-        if (waypoint.getDimensions().contains(mc.thePlayer.dimension))
-        {
+    public void centerOn(Waypoint waypoint) {
+        if (waypoint.getDimensions()
+            .contains(mc.thePlayer.dimension)) {
             state.follow.set(false);
             state.requireRefresh();
             int x = waypoint.getX();
@@ -990,12 +962,10 @@ public class Fullscreen extends JmUI
     /**
      * Get a snapshot of the player's biome, effective map state, etc.
      */
-    void refreshState()
-    {
+    void refreshState() {
         // Check player status
         EntityPlayer player = mc.thePlayer;
-        if (player == null)
-        {
+        if (player == null) {
             logger.warn("Could not get player");
             return;
         }
@@ -1007,104 +977,107 @@ public class Fullscreen extends JmUI
         fullMapProperties = JourneymapClient.getFullMapProperties();
         state.refresh(mc, player, fullMapProperties);
 
-        if (state.getCurrentMapType().dimension != mc.thePlayer.dimension)
-        {
+        if (state.getCurrentMapType().dimension != mc.thePlayer.dimension) {
             setFollow(true);
         }
 
         gridRenderer.setContext(state.getWorldDir(), state.getCurrentMapType());
 
         // Center core renderer
-        if (state.follow.get())
-        {
-            gridRenderer.center(state.getCurrentMapType(), mc.thePlayer.posX, mc.thePlayer.posZ, fullMapProperties.zoomLevel.get());
-        }
-        else
-        {
+        if (state.follow.get()) {
+            gridRenderer.center(
+                state.getCurrentMapType(),
+                mc.thePlayer.posX,
+                mc.thePlayer.posZ,
+                fullMapProperties.zoomLevel.get());
+        } else {
             gridRenderer.setZoom(fullMapProperties.zoomLevel.get());
         }
 
         // Update tiles
-        gridRenderer.updateTiles(state.getCurrentMapType(), state.getZoom(), state.isHighQuality(), mc.displayWidth, mc.displayHeight, true, 0, 0);
+        gridRenderer.updateTiles(
+            state.getCurrentMapType(),
+            state.getZoom(),
+            state.isHighQuality(),
+            mc.displayWidth,
+            mc.displayHeight,
+            true,
+            0,
+            0);
 
         // Build list of drawSteps
         state.generateDrawSteps(mc, gridRenderer, waypointRenderer, radarRenderer, fullMapProperties, 1f, false);
 
         // Update player pos
-        LocationFormat.LocationFormatKeys locationFormatKeys = locationFormat.getFormatKeys(fullMapProperties.locationFormat.get());
-        state.playerLastPos = locationFormatKeys.format(fullMapProperties.locationFormatVerbose.get(),
-                MathHelper.floor_double(mc.thePlayer.posX),
-                MathHelper.floor_double(mc.thePlayer.posZ),
-                MathHelper.floor_double(ForgeHelper.INSTANCE.getEntityBoundingBox(mc.thePlayer).minY),
-                mc.thePlayer.chunkCoordY) + " " + state.getPlayerBiome();
+        LocationFormat.LocationFormatKeys locationFormatKeys = locationFormat
+            .getFormatKeys(fullMapProperties.locationFormat.get());
+        state.playerLastPos = locationFormatKeys.format(
+            fullMapProperties.locationFormatVerbose.get(),
+            MathHelper.floor_double(mc.thePlayer.posX),
+            MathHelper.floor_double(mc.thePlayer.posZ),
+            MathHelper.floor_double(ForgeHelper.INSTANCE.getEntityBoundingBox(mc.thePlayer).minY),
+            mc.thePlayer.chunkCoordY) + " " + state.getPlayerBiome();
 
         // Reset timer
         state.updateLastRefresh();
         timer.stop();
     }
 
-    void openChat(String defaultText)
-    {
-        if (chat != null)
-        {
+    void openChat(String defaultText) {
+        if (chat != null) {
             chat.setText(defaultText);
             chat.setHidden(false);
-        }
-        else
-        {
+        } else {
             chat = new MapChat(defaultText, false);
             chat.setWorldAndResolution(mc, width, height);
         }
     }
 
     @Override
-    public void close()
-    {
-        if (chat != null)
-        {
+    public void close() {
+        if (chat != null) {
             chat.close();
         }
     }
 
     // @Override
-    public void onGuiClosed()
-    {
+    public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
     }
 
-    boolean isRefreshReady()
-    {
-        if (isScrolling)
-        {
+    boolean isRefreshReady() {
+        if (isScrolling) {
             return false;
-        }
-        else
-        {
+        } else {
             return state.shouldRefresh(super.mc, fullMapProperties) || gridRenderer.hasUnloadedTile();
         }
     }
 
-    void moveCanvas(int deltaBlockX, int deltaBlockz)
-    {
+    void moveCanvas(int deltaBlockX, int deltaBlockz) {
         refreshState();
         gridRenderer.move(deltaBlockX, deltaBlockz);
-        gridRenderer.updateTiles(state.getCurrentMapType(), state.getZoom(), state.isHighQuality(), mc.displayWidth, mc.displayHeight, true, 0, 0);
+        gridRenderer.updateTiles(
+            state.getCurrentMapType(),
+            state.getZoom(),
+            state.isHighQuality(),
+            mc.displayWidth,
+            mc.displayHeight,
+            true,
+            0,
+            0);
         setFollow(false);
     }
 
     @Override
-    public final boolean doesGuiPauseGame()
-    {
+    public final boolean doesGuiPauseGame() {
         return false;
     }
 
     /**
      * Set theme by name
      */
-    public void setTheme(String name)
-    {
-        try
-        {
+    public void setTheme(String name) {
+        try {
             MiniMapProperties mmp = JourneymapClient.getMiniMapProperties(JourneymapClient.getActiveMinimapId());
             mmp.shape.set(Shape.Rectangle);
             mmp.showBiome.set(false);
@@ -1113,13 +1086,15 @@ public class Fullscreen extends JmUI
             mmp.save();
             Theme theme = ThemeFileHandler.getThemeByName(name);
             ThemeFileHandler.setCurrentTheme(theme);
-            UIManager.getInstance().getMiniMap().reset();
+            UIManager.getInstance()
+                .getMiniMap()
+                .reset();
             ChatLog.announceI18N("jm.common.ui_theme_applied");
-            UIManager.getInstance().closeAll();
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().error("Could not load Theme: {}", LogFormatter.toString(e));
+            UIManager.getInstance()
+                .closeAll();
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .error("Could not load Theme: {}", LogFormatter.toString(e));
         }
     }
 }

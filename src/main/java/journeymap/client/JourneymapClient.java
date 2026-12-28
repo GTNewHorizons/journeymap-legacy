@@ -1,9 +1,18 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client;
+
+import java.io.File;
+import java.util.Map;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayerMP;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
@@ -28,7 +37,13 @@ import journeymap.client.log.LogFormatter;
 import journeymap.client.log.StatTimer;
 import journeymap.client.model.RegionImageCache;
 import journeymap.client.network.WorldInfoHandler;
-import journeymap.client.properties.*;
+import journeymap.client.properties.CoreProperties;
+import journeymap.client.properties.FullMapProperties;
+import journeymap.client.properties.MiniMapProperties;
+import journeymap.client.properties.MiniMapProperties2;
+import journeymap.client.properties.PropertiesBase;
+import journeymap.client.properties.WaypointProperties;
+import journeymap.client.properties.WebMapProperties;
 import journeymap.client.render.map.TileDrawStepCache;
 import journeymap.client.task.main.IMainThreadTask;
 import journeymap.client.task.main.MainTaskController;
@@ -41,20 +56,13 @@ import journeymap.client.waypoint.WaypointStore;
 import journeymap.client.webmap.WebMap;
 import journeymap.common.CommonProxy;
 import journeymap.common.Journeymap;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayerMP;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
-import java.io.File;
-import java.util.Map;
 
 /**
  * Client-side, strong-side!
  */
 @SideOnly(Side.CLIENT)
-public class JourneymapClient implements CommonProxy
-{
+public class JourneymapClient implements CommonProxy {
+
     public static final String FULL_VERSION = Journeymap.FORGE_VERSION + "-" + Journeymap.JM_VERSION;
     public static final String EDITION = getEdition();
     public static final String MOD_NAME = Journeymap.SHORT_MOD_NAME + " " + EDITION;
@@ -84,10 +92,8 @@ public class JourneymapClient implements CommonProxy
     /**
      * Constructor.
      */
-    public JourneymapClient()
-    {
-        if (instance != null)
-        {
+    public JourneymapClient() {
+        if (instance != null) {
             throw new IllegalArgumentException("Use instance() after initialization is complete");
         }
         instance = this;
@@ -98,8 +104,7 @@ public class JourneymapClient implements CommonProxy
      *
      * @return
      */
-    public static JourneymapClient getInstance()
-    {
+    public static JourneymapClient getInstance() {
         return instance;
     }
 
@@ -108,15 +113,11 @@ public class JourneymapClient implements CommonProxy
      *
      * @return
      */
-    private static String getEdition()
-    {
+    private static String getEdition() {
         String ed = null;
-        try
-        {
+        try {
             ed = Journeymap.JM_VERSION + " " + FeatureManager.getPolicySetName();
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             ed = Journeymap.JM_VERSION + " ?";
             t.printStackTrace(System.err);
         }
@@ -126,45 +127,39 @@ public class JourneymapClient implements CommonProxy
     /**
      * Get the core properties.
      */
-    public static CoreProperties getCoreProperties()
-    {
+    public static CoreProperties getCoreProperties() {
         return instance.coreProperties;
     }
 
     /**
      * Get the fullmap properties.
      */
-    public static FullMapProperties getFullMapProperties()
-    {
+    public static FullMapProperties getFullMapProperties() {
         return instance.fullMapProperties;
     }
 
     /**
      * Disable the mod.
      */
-    public static void disable()
-    {
+    public static void disable() {
         instance.initialized = false;
         EventHandlerManager.unregisterAll();
         instance.stopMapping();
-        DataCache.instance().purge();
+        DataCache.instance()
+            .purge();
     }
 
     /**
      * Get the minimap properties for the active minimap.
      */
-    public static MiniMapProperties getMiniMapProperties(int which)
-    {
-        switch (which)
-        {
-            case 2:
-            {
+    public static MiniMapProperties getMiniMapProperties(int which) {
+        switch (which) {
+            case 2: {
                 instance.miniMapProperties2.setActive(true);
                 instance.miniMapProperties1.setActive(false);
                 return getMiniMapProperties2();
             }
-            default:
-            {
+            default: {
                 instance.miniMapProperties1.setActive(true);
                 instance.miniMapProperties2.setActive(false);
                 return getMiniMapProperties1();
@@ -175,14 +170,10 @@ public class JourneymapClient implements CommonProxy
     /**
      * Get the active minimap id.
      */
-    public static int getActiveMinimapId()
-    {
-        if (instance.miniMapProperties1.isActive())
-        {
+    public static int getActiveMinimapId() {
+        if (instance.miniMapProperties1.isActive()) {
             return 1;
-        }
-        else
-        {
+        } else {
             return 2;
         }
     }
@@ -190,32 +181,28 @@ public class JourneymapClient implements CommonProxy
     /**
      * Get properties for minimap 1.
      */
-    public static MiniMapProperties getMiniMapProperties1()
-    {
+    public static MiniMapProperties getMiniMapProperties1() {
         return instance.miniMapProperties1;
     }
 
     /**
      * Get properties for minimap 2.
      */
-    public static MiniMapProperties getMiniMapProperties2()
-    {
+    public static MiniMapProperties getMiniMapProperties2() {
         return instance.miniMapProperties2;
     }
 
     /**
      * Get the webmap properties.
      */
-    public static WebMapProperties getWebMapProperties()
-    {
+    public static WebMapProperties getWebMapProperties() {
         return instance.webMapProperties;
     }
 
     /**
      * Get the waypoint properties.
      */
-    public static WaypointProperties getWaypointProperties()
-    {
+    public static WaypointProperties getWaypointProperties() {
         return instance.waypointProperties;
     }
 
@@ -227,12 +214,11 @@ public class JourneymapClient implements CommonProxy
      */
     @SideOnly(Side.CLIENT)
     @Override
-    public void initialize(FMLInitializationEvent event) throws Throwable
-    {
+    public void initialize(FMLInitializationEvent event) throws Throwable {
         StatTimer timer = null;
-        try
-        {
-            timer = StatTimer.getDisposable("elapsed").start();
+        try {
+            timer = StatTimer.getDisposable("elapsed")
+                .start();
 
             // Migrate tasks
             boolean migrationOk = new Migration().performTasks();
@@ -241,8 +227,7 @@ public class JourneymapClient implements CommonProxy
             logger = JMLogger.init();
             logger.info("initialize ENTER");
 
-            if (initialized)
-            {
+            if (initialized) {
                 logger.warn("Already initialized, aborting");
                 return;
             }
@@ -260,11 +245,8 @@ public class JourneymapClient implements CommonProxy
             threadLogging = false;
 
             logger.info("initialize EXIT, {}", timer == null ? "" : timer.getLogReportString());
-        }
-        catch (Throwable t)
-        {
-            if (logger == null)
-            {
+        } catch (Throwable t) {
+            if (logger == null) {
                 logger = LogManager.getLogger(Journeymap.MOD_ID);
             }
             logger.error(LogFormatter.toString(t));
@@ -279,13 +261,12 @@ public class JourneymapClient implements CommonProxy
      */
     @SideOnly(Side.CLIENT)
     @Override
-    public void postInitialize(FMLPostInitializationEvent event)
-    {
+    public void postInitialize(FMLPostInitializationEvent event) {
         StatTimer timer = null;
-        try
-        {
+        try {
             logger.info("postInitialize ENTER");
-            timer = StatTimer.getDisposable("elapsed").start();
+            timer = StatTimer.getDisposable("elapsed")
+                .start();
 
             // Get ref to Minecraft
             mc = ForgeHelper.INSTANCE.getClient();
@@ -308,22 +289,17 @@ public class JourneymapClient implements CommonProxy
             ThemeFileHandler.initialize();
 
             // Webserver
-            if (webMapProperties.enabled.get())
-            {
-                WebMap.getInstance().start();
+            if (webMapProperties.enabled.get()) {
+                WebMap.getInstance()
+                    .start();
             }
             initialized = true;
-        }
-        catch (Throwable t)
-        {
-            if (logger == null)
-            {
+        } catch (Throwable t) {
+            if (logger == null) {
                 logger = LogManager.getLogger(Journeymap.MOD_ID);
             }
             logger.error(LogFormatter.toString(t));
-        }
-        finally
-        {
+        } finally {
             logger.info("postInitialize EXIT, {}", timer == null ? "" : timer.stopAndReport());
         }
 
@@ -338,8 +314,7 @@ public class JourneymapClient implements CommonProxy
      * @return
      */
     @Override
-    public boolean checkModLists(Map<String, String> modList, Side side)
-    {
+    public boolean checkModLists(Map<String, String> modList, Side side) {
         // TODO: Check for JMServer and enable/disable worldid checking, etc.
         return true;
     }
@@ -349,8 +324,7 @@ public class JourneymapClient implements CommonProxy
      *
      * @return
      */
-    public Boolean isInitialized()
-    {
+    public Boolean isInitialized() {
         return initialized;
     }
 
@@ -359,8 +333,7 @@ public class JourneymapClient implements CommonProxy
      *
      * @return
      */
-    public Boolean isMapping()
-    {
+    public Boolean isMapping() {
         TaskController controller = multithreadTaskController;
         return initialized && controller != null && controller.isMapping();
     }
@@ -368,8 +341,7 @@ public class JourneymapClient implements CommonProxy
     /**
      * Whether the minimap is drawn on the HUD: while mapping, or always when mapping is turned off.
      */
-    public boolean shouldDrawMiniMap()
-    {
+    public boolean shouldDrawMiniMap() {
         return isMapping() || !getCoreProperties().mappingEnabled.get();
     }
 
@@ -378,8 +350,7 @@ public class JourneymapClient implements CommonProxy
      *
      * @return
      */
-    public Boolean isThreadLogging()
-    {
+    public Boolean isThreadLogging() {
         return threadLogging;
     }
 
@@ -388,8 +359,7 @@ public class JourneymapClient implements CommonProxy
      *
      * @return
      */
-    public WebMap getJmServer()
-    {
+    public WebMap getJmServer() {
         return WebMap.getInstance();
     }
 
@@ -398,10 +368,8 @@ public class JourneymapClient implements CommonProxy
      *
      * @param enable
      */
-    public void toggleTask(Class<? extends ITaskManager> managerClass, boolean enable, Object params)
-    {
-        if (multithreadTaskController != null)
-        {
+    public void toggleTask(Class<? extends ITaskManager> managerClass, boolean enable, Object params) {
+        if (multithreadTaskController != null) {
             multithreadTaskController.toggleTask(managerClass, enable, params);
         }
     }
@@ -412,14 +380,10 @@ public class JourneymapClient implements CommonProxy
      * @param managerClass
      * @return
      */
-    public boolean isTaskManagerEnabled(Class<? extends ITaskManager> managerClass)
-    {
-        if (multithreadTaskController != null)
-        {
+    public boolean isTaskManagerEnabled(Class<? extends ITaskManager> managerClass) {
+        if (multithreadTaskController != null) {
             return multithreadTaskController.isTaskManagerEnabled(managerClass);
-        }
-        else
-        {
+        } else {
             return false;
         }
     }
@@ -427,72 +391,75 @@ public class JourneymapClient implements CommonProxy
     /**
      * Starts mapping threads
      */
-    public void startMapping()
-    {
-        synchronized (this)
-        {
-            if (mc == null || mc.theWorld == null || !initialized || !coreProperties.mappingEnabled.get())
-            {
+    public void startMapping() {
+        synchronized (this) {
+            if (mc == null || mc.theWorld == null || !initialized || !coreProperties.mappingEnabled.get()) {
                 return;
             }
             if (isMapping() || !mappingTasksStopped()) return;
 
             File worldDir = FileHandler.getJMWorldDir(mc, currentWorldId);
-            if (!worldDir.exists())
-            {
+            if (!worldDir.exists()) {
                 boolean created = worldDir.mkdirs();
-                if (!created)
-                {
+                if (!created) {
                     JMLogger.logOnce("CANNOT CREATE DATA DIRECTORY FOR WORLD: " + worldDir.getPath(), null);
                     return;
                 }
             }
 
-            if (!ColorManager.instance().prepareColors()) return;
+            if (!ColorManager.instance()
+                .prepareColors()) return;
             this.reset();
 
             multithreadTaskController = new TaskController();
             multithreadTaskController.enableTasks();
 
-            long totalMB = Runtime.getRuntime().totalMemory() / 1024 / 1024;
-            long freeMB = Runtime.getRuntime().freeMemory() / 1024 / 1024;
+            long totalMB = Runtime.getRuntime()
+                .totalMemory() / 1024
+                / 1024;
+            long freeMB = Runtime.getRuntime()
+                .freeMemory() / 1024
+                / 1024;
             String memory = String.format("Memory: %sMB total, %sMB free", totalMB, freeMB);
-            logger.info("Mapping started in {}{}DIM{}. {} ", FileHandler.getJMWorldDir(mc, currentWorldId), File.separator, ForgeHelper.INSTANCE.getDimension(mc.theWorld), memory);
+            logger.info(
+                "Mapping started in {}{}DIM{}. {} ",
+                FileHandler.getJMWorldDir(mc, currentWorldId),
+                File.separator,
+                ForgeHelper.INSTANCE.getDimension(mc.theWorld),
+                memory);
         }
     }
 
     /**
      * Halts mapping threads, clears caches.
      */
-    public void stopMapping()
-    {
+    public void stopMapping() {
         stopMapping(true);
     }
 
-    public synchronized boolean pauseMappingForColors()
-    {
+    public synchronized boolean pauseMappingForColors() {
         if (isMapping()) stopMapping(false);
         return mappingTasksStopped();
     }
 
-    private boolean mappingTasksStopped()
-    {
+    private boolean mappingTasksStopped() {
         if (stoppingTasks != null && stoppingTasks.isTerminated()) stoppingTasks = null;
         return stoppingTasks == null;
     }
 
-    private void stopMapping(boolean waitForTasks)
-    {
-        synchronized (this)
-        {
-            if ((isMapping()) && mc != null)
-            {
-                RegionImageCache.instance().flushToDisk(false);
-                logger.info("Mapping halted in {}{}DIM{}", FileHandler.getJMWorldDir(mc, currentWorldId), File.separator, ForgeHelper.INSTANCE.getDimension(mc.theWorld));
+    private void stopMapping(boolean waitForTasks) {
+        synchronized (this) {
+            if ((isMapping()) && mc != null) {
+                RegionImageCache.instance()
+                    .flushToDisk(false);
+                logger.info(
+                    "Mapping halted in {}{}DIM{}",
+                    FileHandler.getJMWorldDir(mc, currentWorldId),
+                    File.separator,
+                    ForgeHelper.INSTANCE.getDimension(mc.theWorld));
             }
 
-            if (multithreadTaskController != null)
-            {
+            if (multithreadTaskController != null) {
                 multithreadTaskController.disableTasks();
                 stoppingTasks = multithreadTaskController;
                 multithreadTaskController = null;
@@ -506,24 +473,28 @@ public class JourneymapClient implements CommonProxy
     /**
      * Reset state on everything in the client.
      */
-    private void reset()
-    {
-        if (!mc.isSingleplayer() && currentWorldId == null)
-        {
+    private void reset() {
+        if (!mc.isSingleplayer() && currentWorldId == null) {
             WorldInfoHandler.requestWorldID();
         }
 
         WorldData.dimNames.clear();
         loadConfigProperties();
-        DataCache.instance().purge();
+        DataCache.instance()
+            .purge();
         chunkRenderController = new ChunkRenderController();
-        Fullscreen.state().requireRefresh();
+        Fullscreen.state()
+            .requireRefresh();
         Fullscreen.state().follow.set(true);
         StatTimer.resetAll();
         TileDrawStepCache.clear();
-        UIManager.getInstance().getMiniMap().reset();
-        UIManager.getInstance().reset();
-        WaypointStore.instance().reset();
+        UIManager.getInstance()
+            .getMiniMap()
+            .reset();
+        UIManager.getInstance()
+            .reset();
+        WaypointStore.instance()
+            .reset();
     }
 
     /**
@@ -531,22 +502,17 @@ public class JourneymapClient implements CommonProxy
      *
      * @param task
      */
-    public void queueMainThreadTask(IMainThreadTask task)
-    {
+    public void queueMainThreadTask(IMainThreadTask task) {
         mainThreadTaskController.addTask(task);
     }
 
     /**
      * Perform tasks on the main thread.
      */
-    public void performMainThreadTasks()
-    {
-        try
-        {
+    public void performMainThreadTasks() {
+        try {
             mainThreadTaskController.performTasks();
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             String error = "Error in JourneyMap.performMainThreadTasks(): " + t.getMessage();
             ChatLog.announceError(error);
             logger.error(LogFormatter.toString(t));
@@ -556,17 +522,12 @@ public class JourneymapClient implements CommonProxy
     /**
      * Perform tasks on other threads.
      */
-    public void performMultithreadTasks()
-    {
-        try
-        {
-            if (isMapping())
-            {
+    public void performMultithreadTasks() {
+        try {
+            if (isMapping()) {
                 multithreadTaskController.performTasks();
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             String error = "Error in JourneyMap.performMultithreadTasks(): " + t.getMessage();
             ChatLog.announceError(error);
             logger.error(LogFormatter.toString(t));
@@ -574,20 +535,18 @@ public class JourneymapClient implements CommonProxy
     }
 
     /**
-     * Get the chunk render controller instance.  May be null.
+     * Get the chunk render controller instance. May be null.
      *
      * @return
      */
-    public ChunkRenderController getChunkRenderController()
-    {
+    public ChunkRenderController getChunkRenderController() {
         return chunkRenderController;
     }
 
     /**
      * Load all the properties from their files.
      */
-    public void loadConfigProperties()
-    {
+    public void loadConfigProperties() {
         coreProperties = PropertiesBase.reload(coreProperties, CoreProperties.class);
         fullMapProperties = PropertiesBase.reload(fullMapProperties, FullMapProperties.class);
         miniMapProperties1 = PropertiesBase.reload(miniMapProperties1, MiniMapProperties.class);
@@ -603,18 +562,16 @@ public class JourneymapClient implements CommonProxy
      * @param playerEntity
      */
     @Override
-    public void handleWorldIdMessage(String worldId, EntityPlayerMP playerEntity)
-    {
+    public void handleWorldIdMessage(String worldId, EntityPlayerMP playerEntity) {
         setCurrentWorldId(worldId);
     }
 
     /**
-     * Get the current world id.  May be null.
+     * Get the current world id. May be null.
      *
      * @return
      */
-    public String getCurrentWorldId()
-    {
+    public String getCurrentWorldId() {
         return this.currentWorldId;
     }
 
@@ -623,30 +580,30 @@ public class JourneymapClient implements CommonProxy
      *
      * @param worldId
      */
-    public void setCurrentWorldId(String worldId)
-    {
-        synchronized (this)
-        {
+    public void setCurrentWorldId(String worldId) {
+        synchronized (this) {
             File currentWorldDirectory = FileHandler.getJMWorldDirForWorldId(mc, currentWorldId);
             File newWorldDirectory = FileHandler.getJMWorldDir(mc, worldId);
 
             boolean worldIdUnchanged = Constants.safeEqual(worldId, currentWorldId);
-            boolean directoryUnchanged = currentWorldDirectory != null && newWorldDirectory != null && currentWorldDirectory.getPath().equals(newWorldDirectory.getPath());
+            boolean directoryUnchanged = currentWorldDirectory != null && newWorldDirectory != null
+                && currentWorldDirectory.getPath()
+                    .equals(newWorldDirectory.getPath());
 
-            if (worldIdUnchanged && directoryUnchanged && worldId != null)
-            {
-                Journeymap.getLogger().info("World UID hasn't changed: {}", worldId);
+            if (worldIdUnchanged && directoryUnchanged && worldId != null) {
+                Journeymap.getLogger()
+                    .info("World UID hasn't changed: {}", worldId);
                 return;
             }
 
             boolean wasMapping = isMapping();
-            if (wasMapping)
-            {
+            if (wasMapping) {
                 stopMapping();
             }
 
             this.currentWorldId = worldId;
-            Journeymap.getLogger().info("World UID is set to: {}", worldId);
+            Journeymap.getLogger()
+                .info("World UID is set to: {}", worldId);
         }
     }
 }

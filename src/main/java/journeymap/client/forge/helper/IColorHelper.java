@@ -1,21 +1,22 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.forge.helper;
 
+import net.minecraft.block.Block;
+
 import journeymap.client.model.BlockMD;
 import journeymap.client.model.BlockSpriteMD;
 import journeymap.client.model.ChunkMD;
-import net.minecraft.block.Block;
 
 /**
  * Interface used to encapsulate compile-time differences between Minecraft/Forge versions
  * with respect to deriving block colors.
  */
-public interface IColorHelper
-{
+public interface IColorHelper {
+
     void clearBlocksTexture();
 
     void initBlocksTexture();

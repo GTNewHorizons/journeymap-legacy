@@ -1,39 +1,35 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model;
 
-import journeymap.client.io.RegionImageHandler;
-import journeymap.client.render.map.Tile;
-
 import java.awt.image.BufferedImage;
 import java.io.File;
+
+import journeymap.client.io.RegionImageHandler;
+import journeymap.client.render.map.Tile;
 
 /**
  * A RegionImageSet contains one or more ImageHolders for Region images
  *
  * @author techbrew
  */
-public class RegionImageSet extends ImageSet
-{
+public class RegionImageSet extends ImageSet {
+
     protected final Key key;
 
-    public RegionImageSet(Key key)
-    {
+    public RegionImageSet(Key key) {
         super();
         this.key = key;
     }
 
     @Override
-    public ImageHolder getHolder(MapType mapType)
-    {
-        synchronized (imageHolders)
-        {
+    public ImageHolder getHolder(MapType mapType) {
+        synchronized (imageHolders) {
             ImageHolder imageHolder = imageHolders.get(mapType);
-            if (imageHolder == null)
-            {
+            if (imageHolder == null) {
                 // Prepare to find image in file
                 File imageFile = RegionImageHandler.getRegionImageFile(getRegionCoord(), mapType, false);
 
@@ -44,64 +40,56 @@ public class RegionImageSet extends ImageSet
         }
     }
 
-    public BufferedImage getChunkImage(ChunkMD chunkMd, MapType mapType)
-    {
+    public BufferedImage getChunkImage(ChunkMD chunkMd, MapType mapType) {
         BufferedImage regionImage = getHolder(mapType).getImage();
         RegionCoord regionCoord = getRegionCoord();
         BufferedImage current = regionImage.getSubimage(
-                regionCoord.getXOffset(chunkMd.getCoord().chunkXPos),
-                regionCoord.getZOffset(chunkMd.getCoord().chunkZPos),
-                16, 16);
+            regionCoord.getXOffset(chunkMd.getCoord().chunkXPos),
+            regionCoord.getZOffset(chunkMd.getCoord().chunkZPos),
+            16,
+            16);
 
-//        BufferedImage copy = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-//        Graphics g2D = RegionImageHandler.initRenderingHints(copy.createGraphics());
-//        g2D.drawImage(current, 0, 0, null);
-//        g2D.dispose();
-//        return copy;
+        // BufferedImage copy = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        // Graphics g2D = RegionImageHandler.initRenderingHints(copy.createGraphics());
+        // g2D.drawImage(current, 0, 0, null);
+        // g2D.dispose();
+        // return copy;
         return current;
     }
 
-    public void setChunkImage(ChunkMD chunkMd, MapType mapType, BufferedImage chunkImage)
-    {
+    public void setChunkImage(ChunkMD chunkMd, MapType mapType, BufferedImage chunkImage) {
         ImageHolder holder = getHolder(mapType);
         RegionCoord regionCoord = getRegionCoord();
-        holder.partialImageUpdate(chunkImage, regionCoord.getXOffset(chunkMd.getCoord().chunkXPos), regionCoord.getZOffset(chunkMd.getCoord().chunkZPos));
+        holder.partialImageUpdate(
+            chunkImage,
+            regionCoord.getXOffset(chunkMd.getCoord().chunkXPos),
+            regionCoord.getZOffset(chunkMd.getCoord().chunkZPos));
     }
 
-    public boolean hasChunkUpdates()
-    {
-        for (ImageHolder holder : this.imageHolders.values())
-        {
-            if (holder.partialUpdate)
-            {
+    public boolean hasChunkUpdates() {
+        for (ImageHolder holder : this.imageHolders.values()) {
+            if (holder.partialUpdate) {
                 return true;
             }
         }
         return false;
     }
 
-    public void finishChunkUpdates()
-    {
-        for (ImageHolder holder : this.imageHolders.values())
-        {
+    public void finishChunkUpdates() {
+        for (ImageHolder holder : this.imageHolders.values()) {
             holder.finishPartialImageUpdates();
         }
     }
 
-    public RegionCoord getRegionCoord()
-    {
+    public RegionCoord getRegionCoord() {
         return RegionCoord.fromRegionPos(key.worldDir, key.regionX, key.regionZ, key.dimension);
     }
 
-    public long getOldestTimestamp()
-    {
+    public long getOldestTimestamp() {
         long time = System.currentTimeMillis();
-        synchronized (imageHolders)
-        {
-            for (ImageHolder holder : imageHolders.values())
-            {
-                if (holder != null)
-                {
+        synchronized (imageHolders) {
+            for (ImageHolder holder : imageHolders.values()) {
+                if (holder != null) {
                     time = Math.min(time, holder.getImageTimestamp());
                 }
             }
@@ -110,83 +98,68 @@ public class RegionImageSet extends ImageSet
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return key.hashCode();
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
-        if (this == obj)
-        {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
-        if (obj == null)
-        {
+        if (obj == null) {
             return false;
         }
-        if (getClass() != obj.getClass())
-        {
+        if (getClass() != obj.getClass()) {
             return false;
         }
         return key.equals(((RegionImageSet) obj).key);
     }
 
     @Override
-    protected int getImageSize()
-    {
+    protected int getImageSize() {
         return Tile.TILESIZE;
     }
 
-    public static class Key
-    {
+    public static class Key {
+
         private final File worldDir;
         private final int regionX;
         private final int regionZ;
         private final int dimension;
 
-        private Key(File worldDir, int regionX, int regionZ, int dimension)
-        {
+        private Key(File worldDir, int regionX, int regionZ, int dimension) {
             this.worldDir = worldDir;
             this.regionX = regionX;
             this.regionZ = regionZ;
             this.dimension = dimension;
         }
 
-        public static Key from(RegionCoord rCoord)
-        {
+        public static Key from(RegionCoord rCoord) {
             return new Key(rCoord.worldDir, rCoord.regionX, rCoord.regionZ, rCoord.dimension);
         }
 
         @Override
-        public boolean equals(Object o)
-        {
-            if (this == o)
-            {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
-            if (o == null || getClass() != o.getClass())
-            {
+            if (o == null || getClass() != o.getClass()) {
                 return false;
             }
 
             Key key = (Key) o;
 
-            if (dimension != key.dimension)
-            {
+            if (dimension != key.dimension) {
                 return false;
             }
-            if (regionX != key.regionX)
-            {
+            if (regionX != key.regionX) {
                 return false;
             }
-            if (regionZ != key.regionZ)
-            {
+            if (regionZ != key.regionZ) {
                 return false;
             }
-            if (!worldDir.equals(key.worldDir))
-            {
+            if (!worldDir.equals(key.worldDir)) {
                 return false;
             }
 
@@ -194,8 +167,7 @@ public class RegionImageSet extends ImageSet
         }
 
         @Override
-        public int hashCode()
-        {
+        public int hashCode() {
             int result = worldDir.hashCode();
             result = 31 * result + regionX;
             result = 31 * result + regionZ;

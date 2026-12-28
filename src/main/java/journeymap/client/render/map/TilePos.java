@@ -1,12 +1,11 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.render.map;
 
-public class TilePos implements Comparable<TilePos>
-{
+public class TilePos implements Comparable<TilePos> {
 
     public final int deltaX;
     public final int deltaZ;
@@ -16,8 +15,7 @@ public class TilePos implements Comparable<TilePos>
     final double endX;
     final double endZ;
 
-    TilePos(int deltaX, int deltaZ)
-    {
+    TilePos(int deltaX, int deltaZ) {
         this.deltaX = deltaX;
         this.deltaZ = deltaZ;
 
@@ -28,8 +26,7 @@ public class TilePos implements Comparable<TilePos>
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         final int prime = 37;
         int result = 1;
         result = prime * result + deltaX;
@@ -38,44 +35,35 @@ public class TilePos implements Comparable<TilePos>
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
-        if (this == obj)
-        {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
-        if (obj == null)
-        {
+        if (obj == null) {
             return false;
         }
-        if (getClass() != obj.getClass())
-        {
+        if (getClass() != obj.getClass()) {
             return false;
         }
         TilePos other = (TilePos) obj;
-        if (deltaX != other.deltaX)
-        {
+        if (deltaX != other.deltaX) {
             return false;
         }
-        if (deltaZ != other.deltaZ)
-        {
+        if (deltaZ != other.deltaZ) {
             return false;
         }
         return true;
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "TilePos [" + deltaX + "," + deltaZ + "]";
     }
 
     @Override
-    public int compareTo(TilePos o)
-    {
+    public int compareTo(TilePos o) {
         int result = new Integer(deltaZ).compareTo(o.deltaZ);
-        if (result == 0)
-        {
+        if (result == 0) {
             result = new Integer(deltaX).compareTo(o.deltaX);
         }
         return result;

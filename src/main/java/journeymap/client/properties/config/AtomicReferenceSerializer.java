@@ -1,12 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties.config;
-
-import com.google.gson.*;
-import journeymap.common.Journeymap;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -14,62 +11,65 @@ import java.util.EnumSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class AtomicReferenceSerializer implements JsonSerializer<AtomicReference>, JsonDeserializer<AtomicReference>
-{
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+
+import journeymap.common.Journeymap;
+
+public class AtomicReferenceSerializer implements JsonSerializer<AtomicReference>, JsonDeserializer<AtomicReference> {
 
     AtomicBoolean configFormatChanged;
 
-    public AtomicReferenceSerializer(AtomicBoolean configFormatChanged)
-    {
+    public AtomicReferenceSerializer(AtomicBoolean configFormatChanged) {
         this.configFormatChanged = configFormatChanged;
     }
 
     @Override
-    public JsonElement serialize(AtomicReference arg0, Type arg1, JsonSerializationContext arg2)
-    {
-        if (arg0.get() instanceof Enum)
-        {
+    public JsonElement serialize(AtomicReference arg0, Type arg1, JsonSerializationContext arg2) {
+        if (arg0.get() instanceof Enum) {
             return new JsonPrimitive(((Enum) arg0.get()).name());
         }
-        return new JsonPrimitive(arg0.get().toString());
+        return new JsonPrimitive(
+            arg0.get()
+                .toString());
     }
 
     @Override
-    public AtomicReference deserialize(JsonElement arg0, Type arg1, JsonDeserializationContext arg2) throws JsonParseException
-    {
+    public AtomicReference deserialize(JsonElement arg0, Type arg1, JsonDeserializationContext arg2)
+        throws JsonParseException {
         String value = null;
-        if (arg0.isJsonPrimitive())
-        {
+        if (arg0.isJsonPrimitive()) {
             value = arg0.getAsString();
-        }
-        else
-        {
+        } else {
             configFormatChanged.set(true);
-            value = arg0.getAsJsonObject().get("value").getAsString();
+            value = arg0.getAsJsonObject()
+                .get("value")
+                .getAsString();
         }
 
         Class<?> refClass = (Class) ((ParameterizedType) arg1).getActualTypeArguments()[0];
-        if (refClass.equals(String.class))
-        {
+        if (refClass.equals(String.class)) {
             return new AtomicReference<String>(value);
-        }
-        else if (Enum.class.isAssignableFrom(refClass))
-        {
-            try
-            {
+        } else if (Enum.class.isAssignableFrom(refClass)) {
+            try {
                 Enum enumValue = Enum.valueOf((Class<? extends Enum>) refClass, value);
                 return new AtomicReference<Enum>(enumValue);
-            }
-            catch (Exception t)
-            {
-                Journeymap.getLogger().warn("Could not get enum value for {} using: {}", refClass, value);
-                Enum enumValue = (Enum) EnumSet.allOf((Class<? extends Enum>) refClass).iterator().next();
+            } catch (Exception t) {
+                Journeymap.getLogger()
+                    .warn("Could not get enum value for {} using: {}", refClass, value);
+                Enum enumValue = (Enum) EnumSet.allOf((Class<? extends Enum>) refClass)
+                    .iterator()
+                    .next();
                 return new AtomicReference<Enum>(enumValue);
             }
-        }
-        else
-        {
-            Journeymap.getLogger().warn("Could not get AtomicReference type for {} using: {}", refClass, value);
+        } else {
+            Journeymap.getLogger()
+                .warn("Could not get AtomicReference type for {} using: {}", refClass, value);
             return new AtomicReference(null);
         }
     }

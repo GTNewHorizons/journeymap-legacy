@@ -1,13 +1,14 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.forge.helper;
 
-import journeymap.client.model.BlockMD;
-import journeymap.client.model.BlockSpriteMD;
-import journeymap.client.model.ChunkMD;
+import java.net.SocketAddress;
+import java.util.Iterator;
+import java.util.Set;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -28,15 +29,15 @@ import net.minecraft.world.WorldProvider;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 
-import java.net.SocketAddress;
-import java.util.Iterator;
-import java.util.Set;
+import journeymap.client.model.BlockMD;
+import journeymap.client.model.BlockSpriteMD;
+import journeymap.client.model.ChunkMD;
 
 /**
  * Interface used to encapsulate compile-time differences between Minecraft/Forge versions.
  */
-public interface IForgeHelper
-{
+public interface IForgeHelper {
+
     public IRenderHelper getRenderHelper();
 
     public IBlockAccess getIBlockAccess();

@@ -1,21 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.task.multi;
-
-import com.google.common.collect.ArrayListMultimap;
-import com.google.common.collect.ImmutableListMultimap;
-import com.google.common.collect.ListMultimap;
-import journeymap.client.Constants;
-import journeymap.client.JourneymapClient;
-import journeymap.client.data.DataCache;
-import journeymap.client.properties.CoreProperties;
-import journeymap.client.ui.option.KeyedEnum;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.world.ChunkCoordIntPair;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -24,11 +12,25 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.world.ChunkCoordIntPair;
+
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ImmutableListMultimap;
+import com.google.common.collect.ListMultimap;
+
+import journeymap.client.Constants;
+import journeymap.client.JourneymapClient;
+import journeymap.client.data.DataCache;
+import journeymap.client.properties.CoreProperties;
+import journeymap.client.ui.option.KeyedEnum;
+
 /**
  * Created by Mark on 2/27/2015.
  */
-public class RenderSpec
-{
+public class RenderSpec {
+
     private static DecimalFormat decFormat = new DecimalFormat("##.#");
     private static volatile RenderSpec lastSurfaceRenderSpec;
     private static volatile RenderSpec lastUndergroundRenderSpec;
@@ -46,18 +48,18 @@ public class RenderSpec
     private int lastTaskChunks;
     private double lastTaskAvgChunkTime;
 
-    private RenderSpec(boolean underground)
-    {
+    private RenderSpec(boolean underground) {
         final CoreProperties props = JourneymapClient.getCoreProperties();
         final int gameRenderDistance = Math.max(1, minecraft.gameSettings.renderDistanceChunks - 1);
-        final int mapRenderDistanceMin = underground ? props.renderDistanceCaveMin.get() : props.renderDistanceSurfaceMin.get();
-        final int mapRenderDistanceMax = underground ? props.renderDistanceCaveMax.get() : props.renderDistanceSurfaceMax.get();
+        final int mapRenderDistanceMin = underground ? props.renderDistanceCaveMin.get()
+            : props.renderDistanceSurfaceMin.get();
+        final int mapRenderDistanceMax = underground ? props.renderDistanceCaveMax.get()
+            : props.renderDistanceSurfaceMax.get();
 
         this.underground = underground;
         int rdMin = Math.min(gameRenderDistance, mapRenderDistanceMin);
         int rdMax = Math.min(gameRenderDistance, Math.max(rdMin, mapRenderDistanceMax));
-        if (rdMin + 1 == rdMax)
-        {
+        if (rdMin + 1 == rdMax) {
             rdMin++;
         }
 
@@ -69,60 +71,50 @@ public class RenderSpec
         lastSecondaryRenderDistance = this.primaryRenderDistance;
     }
 
-    private static Double blockDistance(ChunkCoordIntPair playerCoord, ChunkCoordIntPair coord)
-    {
+    private static Double blockDistance(ChunkCoordIntPair playerCoord, ChunkCoordIntPair coord) {
         int x = playerCoord.getCenterXPos() - coord.getCenterXPos();
         int z = playerCoord.getCenterZPosition() - coord.getCenterZPosition();
         return Math.sqrt(x * x + z * z);
     }
 
-    private static Double chunkDistance(ChunkCoordIntPair playerCoord, ChunkCoordIntPair coord)
-    {
+    private static Double chunkDistance(ChunkCoordIntPair playerCoord, ChunkCoordIntPair coord) {
         int x = playerCoord.chunkXPos - coord.chunkXPos;
         int z = playerCoord.chunkZPos - coord.chunkZPos;
         return Math.sqrt(x * x + z * z);
     }
 
-    static boolean inRange(ChunkCoordIntPair playerCoord, ChunkCoordIntPair coord, int renderDistance, RenderSpec.RevealShape revealShape)
-    {
-        if (revealShape == RenderSpec.RevealShape.Circle)
-        {
+    static boolean inRange(ChunkCoordIntPair playerCoord, ChunkCoordIntPair coord, int renderDistance,
+        RenderSpec.RevealShape revealShape) {
+        if (revealShape == RenderSpec.RevealShape.Circle) {
             double distance = blockDistance(playerCoord, coord);
             double diff = distance - (renderDistance * 16);
             return diff <= 8; // Makes for fuller circles by letting in chunks that are half-way in the perimeter
-        }
-        else
-        {
+        } else {
             float x = Math.abs(playerCoord.chunkXPos - coord.chunkXPos);
             float z = Math.abs(playerCoord.chunkZPos - coord.chunkZPos);
             return x <= renderDistance && z <= renderDistance;
         }
     }
 
-    private static ListMultimap<Integer, Offset> calculateOffsets(int minOffset, int maxOffset, RevealShape revealShape)
-    {
+    private static ListMultimap<Integer, Offset> calculateOffsets(int minOffset, int maxOffset,
+        RevealShape revealShape) {
         ListMultimap<Integer, Offset> multimap = ArrayListMultimap.create();
 
         int offset = maxOffset;
         final int baseX = 0;
         final int baseZ = 0;
         final ChunkCoordIntPair baseCoord = new ChunkCoordIntPair(baseX, baseZ);
-        while (offset >= minOffset)
-        {
-            for (int x = (baseX - offset); x <= (baseX + offset); x++)
-            {
-                for (int z = (baseZ - offset); z <= (baseZ + offset); z++)
-                {
+        while (offset >= minOffset) {
+            for (int x = (baseX - offset); x <= (baseX + offset); x++) {
+                for (int z = (baseZ - offset); z <= (baseZ + offset); z++) {
                     ChunkCoordIntPair coord = new ChunkCoordIntPair(x, z);
-                    if (revealShape == RevealShape.Square || inRange(baseCoord, coord, offset, revealShape))
-                    {
+                    if (revealShape == RevealShape.Square || inRange(baseCoord, coord, offset, revealShape)) {
                         multimap.put(offset, new Offset(coord.chunkXPos, coord.chunkZPos));
                     }
                 }
             }
 
-            if (offset < maxOffset)
-            {
+            if (offset < maxOffset) {
                 List<Offset> oneUp = multimap.get(offset + 1);
                 oneUp.removeAll(multimap.get(offset));
             }
@@ -130,15 +122,14 @@ public class RenderSpec
             offset--;
         }
 
-        return new ImmutableListMultimap.Builder<Integer, Offset>().putAll(multimap).build();
+        return new ImmutableListMultimap.Builder<Integer, Offset>().putAll(multimap)
+            .build();
     }
 
-    public static RenderSpec getSurfaceSpec()
-    {
+    public static RenderSpec getSurfaceSpec() {
         if (lastSurfaceRenderSpec == null
-                || lastSurfaceRenderSpec.lastPlayerCoord.chunkXPos != minecraft.thePlayer.chunkCoordX
-                || lastSurfaceRenderSpec.lastPlayerCoord.chunkZPos != minecraft.thePlayer.chunkCoordZ)
-        {
+            || lastSurfaceRenderSpec.lastPlayerCoord.chunkXPos != minecraft.thePlayer.chunkCoordX
+            || lastSurfaceRenderSpec.lastPlayerCoord.chunkZPos != minecraft.thePlayer.chunkCoordZ) {
             RenderSpec newSpec = new RenderSpec(false);
             newSpec.copyLastStatsFrom(lastSurfaceRenderSpec);
             lastSurfaceRenderSpec = newSpec;
@@ -146,12 +137,10 @@ public class RenderSpec
         return lastSurfaceRenderSpec;
     }
 
-    public static RenderSpec getUndergroundSpec()
-    {
+    public static RenderSpec getUndergroundSpec() {
         if (lastUndergroundRenderSpec == null
-                || lastUndergroundRenderSpec.lastPlayerCoord.chunkXPos != minecraft.thePlayer.chunkCoordX
-                || lastUndergroundRenderSpec.lastPlayerCoord.chunkZPos != minecraft.thePlayer.chunkCoordZ)
-        {
+            || lastUndergroundRenderSpec.lastPlayerCoord.chunkXPos != minecraft.thePlayer.chunkCoordX
+            || lastUndergroundRenderSpec.lastPlayerCoord.chunkZPos != minecraft.thePlayer.chunkCoordZ) {
             RenderSpec newSpec = new RenderSpec(true);
             newSpec.copyLastStatsFrom(lastUndergroundRenderSpec);
             lastUndergroundRenderSpec = newSpec;
@@ -159,17 +148,14 @@ public class RenderSpec
         return lastUndergroundRenderSpec;
     }
 
-    public static void resetRenderSpecs()
-    {
+    public static void resetRenderSpecs() {
         lastUndergroundRenderSpec = null;
         lastSurfaceRenderSpec = null;
     }
 
-    protected Collection<ChunkCoordIntPair> getRenderAreaCoords()
-    {
+    protected Collection<ChunkCoordIntPair> getRenderAreaCoords() {
         // Lazy init offsets on first use
-        if (offsets == null)
-        {
+        if (offsets == null) {
             offsets = calculateOffsets(primaryRenderDistance, maxSecondaryRenderDistance, revealShape);
         }
 
@@ -177,20 +163,18 @@ public class RenderSpec
 
         // Reset coords if player moved
         EntityPlayer player = minecraft.thePlayer;
-        if (lastPlayerCoord == null || lastPlayerCoord.chunkXPos != player.chunkCoordX || lastPlayerCoord.chunkZPos != player.chunkCoordZ)
-        {
+        if (lastPlayerCoord == null || lastPlayerCoord.chunkXPos != player.chunkCoordX
+            || lastPlayerCoord.chunkZPos != player.chunkCoordZ) {
             primaryRenderCoords = null;
             lastSecondaryRenderDistance = primaryRenderDistance;
         }
         lastPlayerCoord = new ChunkCoordIntPair(player.chunkCoordX, player.chunkCoordZ);
 
         // Add min distance coords around player
-        if (primaryRenderCoords == null || primaryRenderCoords.isEmpty())
-        {
+        if (primaryRenderCoords == null || primaryRenderCoords.isEmpty()) {
             List<Offset> primaryOffsets = offsets.get(primaryRenderDistance);
             primaryRenderCoords = new ArrayList<>(primaryOffsets.size());
-            for (Offset offset : primaryOffsets)
-            {
+            for (Offset offset : primaryOffsets) {
                 ChunkCoordIntPair primaryCoord = offset.from(lastPlayerCoord);
                 primaryRenderCoords.add(primaryCoord);
                 long coord = ChunkCoordIntPair.chunkXZ2Int(primaryCoord.chunkXPos, primaryCoord.chunkZPos);
@@ -198,26 +182,22 @@ public class RenderSpec
             }
         }
 
-        if (maxSecondaryRenderDistance == primaryRenderDistance)
-        {
+        if (maxSecondaryRenderDistance == primaryRenderDistance) {
             // Someday it may be necessary to return an immutable list if these will be consumed elsewhere
             return primaryRenderCoords;
-        }
-        else
-        {
-            if (lastSecondaryRenderDistance == maxSecondaryRenderDistance)
-            {
+        } else {
+            if (lastSecondaryRenderDistance == maxSecondaryRenderDistance) {
                 lastSecondaryRenderDistance = primaryRenderDistance;
             }
             lastSecondaryRenderDistance++;
 
             List<Offset> secondaryOffsets = offsets.get(lastSecondaryRenderDistance);
 
-            ArrayList<ChunkCoordIntPair> renderCoords = new ArrayList<ChunkCoordIntPair>(primaryRenderCoords.size() + secondaryOffsets.size());
+            ArrayList<ChunkCoordIntPair> renderCoords = new ArrayList<ChunkCoordIntPair>(
+                primaryRenderCoords.size() + secondaryOffsets.size());
             renderCoords.addAll(primaryRenderCoords);
 
-            for (Offset offset : secondaryOffsets)
-            {
+            for (Offset offset : secondaryOffsets) {
                 ChunkCoordIntPair secondaryCoord = offset.from(lastPlayerCoord);
                 renderCoords.add(secondaryCoord);
                 long coord = ChunkCoordIntPair.chunkXZ2Int(secondaryCoord.chunkXPos, secondaryCoord.chunkZPos);
@@ -228,129 +208,114 @@ public class RenderSpec
         }
     }
 
-    public Boolean getUnderground()
-    {
+    public Boolean getUnderground() {
         return underground;
     }
 
-    public int getPrimaryRenderDistance()
-    {
+    public int getPrimaryRenderDistance() {
         return primaryRenderDistance;
     }
 
-    public int getMaxSecondaryRenderDistance()
-    {
+    public int getMaxSecondaryRenderDistance() {
         return maxSecondaryRenderDistance;
     }
 
-    public int getLastSecondaryRenderDistance()
-    {
+    public int getLastSecondaryRenderDistance() {
         return lastSecondaryRenderDistance;
     }
 
-    public RevealShape getRevealShape()
-    {
+    public RevealShape getRevealShape() {
         return revealShape;
     }
 
-    public int getLastSecondaryRenderSize()
-    {
-        if (primaryRenderDistance == maxSecondaryRenderDistance)
-        {
+    public int getLastSecondaryRenderSize() {
+        if (primaryRenderDistance == maxSecondaryRenderDistance) {
             return 0;
         }
-        return offsets == null ? 0 : offsets.get(lastSecondaryRenderDistance).size();
+        return offsets == null ? 0
+            : offsets.get(lastSecondaryRenderDistance)
+                .size();
     }
 
-    public int getPrimaryRenderSize()
-    {
-        return offsets == null ? 0 : offsets.get(primaryRenderDistance).size();
+    public int getPrimaryRenderSize() {
+        return offsets == null ? 0
+            : offsets.get(primaryRenderDistance)
+                .size();
     }
 
-    public void setLastTaskInfo(int chunks, long elapsedNs)
-    {
+    public void setLastTaskInfo(int chunks, long elapsedNs) {
         lastTaskChunks = chunks;
         lastTaskTime = TimeUnit.NANOSECONDS.toMillis(elapsedNs);
         lastTaskAvgChunkTime = elapsedNs / Math.max(1, chunks) / 1000000D;
     }
 
-    public int getLastTaskChunks()
-    {
+    public int getLastTaskChunks() {
         return lastTaskChunks;
     }
 
-    public void copyLastStatsFrom(RenderSpec other)
-    {
-        if (other != null)
-        {
+    public void copyLastStatsFrom(RenderSpec other) {
+        if (other != null) {
             lastTaskChunks = other.lastTaskChunks;
             lastTaskTime = other.lastTaskTime;
             lastTaskAvgChunkTime = other.lastTaskAvgChunkTime;
         }
     }
 
-    public String getDebugStats()
-    {
+    public String getDebugStats() {
         String debugString;
 
-        if (primaryRenderDistance != maxSecondaryRenderDistance)
-        {
+        if (primaryRenderDistance != maxSecondaryRenderDistance) {
             // Caves: %1$s (%2$s) + %3$s (%4$s) = %5$s chunks in %6$sms (avg %7$sms)
             debugString = underground ? "jm.common.renderstats_debug_cave" : "jm.common.renderstats_debug_surface";
 
             String avg = decFormat.format(lastTaskAvgChunkTime);
-            if (lastTaskAvgChunkTime >= 10)
-            {
+            if (lastTaskAvgChunkTime >= 10) {
                 avg += "!";
             }
 
-            return Constants.getString(debugString,
-                    primaryRenderDistance, getPrimaryRenderSize(),
-                    getLastSecondaryRenderDistance(), getLastSecondaryRenderSize(),
-                    lastTaskChunks,
-                    lastTaskTime,
-                    avg);
-        }
-        else
-        {
+            return Constants.getString(
+                debugString,
+                primaryRenderDistance,
+                getPrimaryRenderSize(),
+                getLastSecondaryRenderDistance(),
+                getLastSecondaryRenderSize(),
+                lastTaskChunks,
+                lastTaskTime,
+                avg);
+        } else {
             // Caves: %1$s = %2$s chunks in %3$sms (avg %4$sms)
-            debugString = underground ? "jm.common.renderstats_debug_cave_simple" : "jm.common.renderstats_debug_surface_simple";
-            return Constants.getString(debugString,
-                    primaryRenderDistance,
-                    lastTaskChunks,
-                    lastTaskTime,
-                    decFormat.format(lastTaskAvgChunkTime));
+            debugString = underground ? "jm.common.renderstats_debug_cave_simple"
+                : "jm.common.renderstats_debug_surface_simple";
+            return Constants.getString(
+                debugString,
+                primaryRenderDistance,
+                lastTaskChunks,
+                lastTaskTime,
+                decFormat.format(lastTaskAvgChunkTime));
         }
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
         RenderSpec that = (RenderSpec) o;
 
-        if (maxSecondaryRenderDistance != that.maxSecondaryRenderDistance)
-        {
+        if (maxSecondaryRenderDistance != that.maxSecondaryRenderDistance) {
             return false;
         }
-        if (primaryRenderDistance != that.primaryRenderDistance)
-        {
+        if (primaryRenderDistance != that.primaryRenderDistance) {
             return false;
         }
-        if (revealShape != that.revealShape)
-        {
+        if (revealShape != that.revealShape) {
             return false;
         }
-        if (!underground.equals(that.underground))
-        {
+        if (!underground.equals(that.underground)) {
             return false;
         }
 
@@ -358,8 +323,7 @@ public class RenderSpec
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = underground.hashCode();
         result = 31 * result + primaryRenderDistance;
         result = 31 * result + maxSecondaryRenderDistance;
@@ -367,66 +331,57 @@ public class RenderSpec
         return result;
     }
 
-    public enum RevealShape implements KeyedEnum
-    {
+    public enum RevealShape implements KeyedEnum {
+
         Square("jm.minimap.shape_square"),
         Circle("jm.minimap.shape_circle");
+
         public final String key;
 
-        RevealShape(String key)
-        {
+        RevealShape(String key) {
             this.key = key;
         }
 
         @Override
-        public String getKey()
-        {
+        public String getKey() {
             return key;
         }
 
         @Override
-        public String toString()
-        {
+        public String toString() {
             return Constants.getString(this.key);
         }
     }
 
-    private static class Offset
-    {
+    private static class Offset {
+
         final int x;
         final int z;
 
-        private Offset(int x, int z)
-        {
+        private Offset(int x, int z) {
             this.x = x;
             this.z = z;
         }
 
-        ChunkCoordIntPair from(ChunkCoordIntPair coord)
-        {
+        ChunkCoordIntPair from(ChunkCoordIntPair coord) {
             return new ChunkCoordIntPair(coord.chunkXPos + x, coord.chunkZPos + z);
         }
 
         @Override
-        public boolean equals(Object o)
-        {
-            if (this == o)
-            {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
-            if (o == null || getClass() != o.getClass())
-            {
+            if (o == null || getClass() != o.getClass()) {
                 return false;
             }
 
             Offset offset = (Offset) o;
 
-            if (x != offset.x)
-            {
+            if (x != offset.x) {
                 return false;
             }
-            if (z != offset.z)
-            {
+            if (z != offset.z) {
                 return false;
             }
 
@@ -434,8 +389,7 @@ public class RenderSpec
         }
 
         @Override
-        public int hashCode()
-        {
+        public int hashCode() {
             int result = x;
             result = 31 * result + z;
             return result;

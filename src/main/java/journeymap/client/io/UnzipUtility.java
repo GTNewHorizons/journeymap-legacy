@@ -1,19 +1,22 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.io;
 
-import java.io.*;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
  * @author techbrew 6/19/2014.
  */
-public class UnzipUtility
-{
+public class UnzipUtility {
 
     /**
      * Size of the buffer to read/write data
@@ -28,26 +31,20 @@ public class UnzipUtility
      * @param destDirectory
      * @throws IOException
      */
-    public static void unzip(String zipFilePath, String destDirectory) throws IOException
-    {
+    public static void unzip(String zipFilePath, String destDirectory) throws IOException {
         File destDir = new File(destDirectory);
-        if (!destDir.exists())
-        {
+        if (!destDir.exists()) {
             destDir.mkdir();
         }
         ZipInputStream zipIn = new ZipInputStream(new FileInputStream(zipFilePath));
         ZipEntry entry = zipIn.getNextEntry();
         // iterates over entries in the zip file
-        while (entry != null)
-        {
+        while (entry != null) {
             String filePath = destDirectory + File.separator + entry.getName();
-            if (!entry.isDirectory())
-            {
+            if (!entry.isDirectory()) {
                 // if the entry is a file, extracts it
                 extractZipFile(zipIn, filePath);
-            }
-            else
-            {
+            } else {
                 // if the entry is a directory, make the directory
                 File dir = new File(filePath);
                 dir.mkdir();
@@ -65,13 +62,11 @@ public class UnzipUtility
      * @param filePath
      * @throws IOException
      */
-    private static void extractZipFile(ZipInputStream zipIn, String filePath) throws IOException
-    {
+    private static void extractZipFile(ZipInputStream zipIn, String filePath) throws IOException {
         BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(filePath));
         byte[] bytesIn = new byte[4096];
         int read = 0;
-        while ((read = zipIn.read(bytesIn)) != -1)
-        {
+        while ((read = zipIn.read(bytesIn)) != -1) {
             bos.write(bytesIn, 0, read);
         }
         bos.close();

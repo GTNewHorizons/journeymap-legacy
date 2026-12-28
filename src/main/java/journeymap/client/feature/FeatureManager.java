@@ -1,11 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.feature;
-
-import journeymap.common.Journeymap;
 
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -14,29 +12,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import journeymap.common.Journeymap;
+
 /**
  * Governs what features are available at runtime.
  */
-public class FeatureManager
-{
+public class FeatureManager {
+
     private static final String NAME_FAIRPLAY = "FairPlay";
     private static final String IMPL_PACKAGE = "journeymap.client.feature.impl";
-    private static final List<String> POLICY_SET_CLASSES = Arrays.asList(
-            String.format("%s.Unlimited", IMPL_PACKAGE),
-            String.format("%s.NoRadar", IMPL_PACKAGE));
+    private static final List<String> POLICY_SET_CLASSES = Arrays
+        .asList(String.format("%s.Unlimited", IMPL_PACKAGE), String.format("%s.NoRadar", IMPL_PACKAGE));
     private final PolicySet policySet;
     private final HashMap<Feature, Policy> policyMap = new HashMap<Feature, Policy>();
     private final HashMap<String, EnumSet<Feature>> disableControlCodes = new HashMap<String, EnumSet<Feature>>();
     private Boolean controlCodeAltered = null;
 
     /**
-     * Private constructure.  Use instance()
+     * Private constructure. Use instance()
      */
-    private FeatureManager()
-    {
+    private FeatureManager() {
         disableControlCodes.put("\u00a73 \u00a76 \u00a73 \u00a76 \u00a73 \u00a76 \u00a7e", Feature.radar());
         disableControlCodes.put("\u00a73\u00a76\u00a73\u00a76\u00a73\u00a76\u00a7e", Feature.radar());
-        disableControlCodes.put("\u00a73 \u00a76 \u00a73 \u00a76 \u00a73 \u00a76 \u00a7d", EnumSet.of(Feature.MapCaves));
+        disableControlCodes
+            .put("\u00a73 \u00a76 \u00a73 \u00a76 \u00a73 \u00a76 \u00a7d", EnumSet.of(Feature.MapCaves));
         disableControlCodes.put("\u00a73\u00a76\u00a73\u00a76\u00a73\u00a76\u00a7d", EnumSet.of(Feature.MapCaves));
         policySet = locatePolicySet();
         reset();
@@ -45,15 +44,12 @@ public class FeatureManager
     /**
      * Gets a detailed description of all policies.
      */
-    public static String getPolicyDetails()
-    {
+    public static String getPolicyDetails() {
         StringBuilder sb = new StringBuilder(String.format("%s Features: ", getPolicySetName()));
-        for (Feature feature : Feature.values())
-        {
+        for (Feature feature : Feature.values()) {
             boolean single = false;
             boolean multi = false;
-            if (Holder.INSTANCE.policyMap.containsKey(feature))
-            {
+            if (Holder.INSTANCE.policyMap.containsKey(feature)) {
                 single = Holder.INSTANCE.policyMap.get(feature).allowInSingleplayer;
                 multi = Holder.INSTANCE.policyMap.get(feature).allowInMultiplayer;
             }
@@ -66,8 +62,7 @@ public class FeatureManager
     /**
      * Gets the singleton.
      */
-    public static FeatureManager instance()
-    {
+    public static FeatureManager instance() {
         return Holder.INSTANCE;
     }
 
@@ -77,8 +72,7 @@ public class FeatureManager
      * @param feature the feature to check
      * @return true if permitted
      */
-    public static boolean isAllowed(Feature feature)
-    {
+    public static boolean isAllowed(Feature feature) {
         Policy policy = Holder.INSTANCE.policyMap.get(feature);
         return (policy != null) && policy.isCurrentlyAllowed();
     }
@@ -88,11 +82,9 @@ public class FeatureManager
      *
      * @return
      */
-    public static Map<Feature, Boolean> getAllowedFeatures()
-    {
+    public static Map<Feature, Boolean> getAllowedFeatures() {
         Map<Feature, Boolean> map = new HashMap<Feature, Boolean>(Feature.values().length * 2);
-        for (Feature feature : Feature.values())
-        {
+        for (Feature feature : Feature.values()) {
             map.put(feature, isAllowed(feature));
         }
         return map;
@@ -103,24 +95,20 @@ public class FeatureManager
      *
      * @return
      */
-    public static String getPolicySetName()
-    {
+    public static String getPolicySetName() {
         return instance().policySet.getName();
     }
 
-    public Set<String> getControlCodes()
-    {
+    public Set<String> getControlCodes() {
         return disableControlCodes.keySet();
     }
 
-    public void handleControlCode(String controlCode)
-    {
-        if (disableControlCodes.containsKey(controlCode))
-        {
+    public void handleControlCode(String controlCode) {
+        if (disableControlCodes.containsKey(controlCode)) {
             controlCodeAltered = true;
-            for (Feature feature : disableControlCodes.get(controlCode))
-            {
-                Journeymap.getLogger().info("Feature disabled in multiplayer via control code: {}", feature);
+            for (Feature feature : disableControlCodes.get(controlCode)) {
+                Journeymap.getLogger()
+                    .info("Feature disabled in multiplayer via control code: {}", feature);
                 Holder.INSTANCE.policyMap.put(feature, new Policy(feature, true, false));
             }
 
@@ -130,19 +118,15 @@ public class FeatureManager
     /**
      * Restores FeatureSet if a control code has altered the policy map
      */
-    public void reset()
-    {
-        synchronized (policySet)
-        {
-            if (controlCodeAltered == null || controlCodeAltered)
-            {
-                for (Policy policy : policySet.getPolicies())
-                {
+    public void reset() {
+        synchronized (policySet) {
+            if (controlCodeAltered == null || controlCodeAltered) {
+                for (Policy policy : policySet.getPolicies()) {
                     policyMap.put(policy.feature, policy);
                 }
-                if (controlCodeAltered != null)
-                {
-                    Journeymap.getLogger().info("Returning to default {}", getPolicyDetails());
+                if (controlCodeAltered != null) {
+                    Journeymap.getLogger()
+                        .info("Returning to default {}", getPolicyDetails());
                 }
                 controlCodeAltered = false;
             }
@@ -152,38 +136,31 @@ public class FeatureManager
     /**
      * Finds the FeatureSet via reflection.
      */
-    private PolicySet locatePolicySet()
-    {
-        for (String className : POLICY_SET_CLASSES)
-        {
+    private PolicySet locatePolicySet() {
+        for (String className : POLICY_SET_CLASSES) {
             PolicySet policySet = instantiatePolicySet(className);
-            if (policySet != null)
-            {
+            if (policySet != null) {
                 return policySet;
             }
         }
         return createFairPlay();
     }
 
-    private PolicySet instantiatePolicySet(String className)
-    {
-        try
-        {
+    private PolicySet instantiatePolicySet(String className) {
+        try {
             Class<?> policySetClass = Class.forName(className);
-            if (!PolicySet.class.isAssignableFrom(policySetClass))
-            {
-                Journeymap.getLogger().warn("Ignoring feature policy class that does not implement PolicySet: {}", className);
+            if (!PolicySet.class.isAssignableFrom(policySetClass)) {
+                Journeymap.getLogger()
+                    .warn("Ignoring feature policy class that does not implement PolicySet: {}", className);
                 return null;
             }
-            return (PolicySet) policySetClass.getDeclaredConstructor().newInstance();
-        }
-        catch (ClassNotFoundException e)
-        {
+            return (PolicySet) policySetClass.getDeclaredConstructor()
+                .newInstance();
+        } catch (ClassNotFoundException e) {
             return null;
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().warn("Couldn't initialize feature policy class: {}", className, t);
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .warn("Couldn't initialize feature policy class: {}", className, t);
             return null;
         }
     }
@@ -193,23 +170,20 @@ public class FeatureManager
      *
      * @return
      */
-    private PolicySet createFairPlay()
-    {
-        return new PolicySet()
-        {
+    private PolicySet createFairPlay() {
+        return new PolicySet() {
+
             // All features allowed in singleplayer, but none in multiplayer
             private final Set<Policy> policies = Policy.bulkCreate(true, false);
             private final String name = NAME_FAIRPLAY;
 
             @Override
-            public Set<Policy> getPolicies()
-            {
+            public Set<Policy> getPolicies() {
                 return policies;
             }
 
             @Override
-            public String getName()
-            {
+            public String getName() {
                 return name;
             }
 
@@ -219,8 +193,8 @@ public class FeatureManager
     /**
      * Interface for a named set of Policies.
      */
-    public static interface PolicySet
-    {
+    public static interface PolicySet {
+
         public Set<Policy> getPolicies();
 
         public String getName();
@@ -229,8 +203,8 @@ public class FeatureManager
     /**
      * Instance holder.
      */
-    private static class Holder
-    {
+    private static class Holder {
+
         private static final FeatureManager INSTANCE = new FeatureManager();
     }
 

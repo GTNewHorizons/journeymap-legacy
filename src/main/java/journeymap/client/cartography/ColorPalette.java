@@ -1,28 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.cartography;
-
-import com.google.common.io.Files;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.annotations.Since;
-import com.google.gson.stream.JsonWriter;
-import cpw.mods.fml.common.Loader;
-import cpw.mods.fml.common.registry.GameData;
-import journeymap.client.Constants;
-import journeymap.client.JourneymapClient;
-import journeymap.client.forge.helper.ForgeHelper;
-import journeymap.client.io.FileHandler;
-import journeymap.client.log.ChatLog;
-import journeymap.client.log.LogFormatter;
-import journeymap.client.model.BlockMD;
-import journeymap.common.Journeymap;
-import journeymap.common.thread.JMThreadFactory;
-import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -39,11 +20,32 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+
+import com.google.common.io.Files;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.Since;
+import com.google.gson.stream.JsonWriter;
+
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.registry.GameData;
+import journeymap.client.Constants;
+import journeymap.client.JourneymapClient;
+import journeymap.client.forge.helper.ForgeHelper;
+import journeymap.client.io.FileHandler;
+import journeymap.client.log.ChatLog;
+import journeymap.client.log.LogFormatter;
+import journeymap.client.model.BlockMD;
+import journeymap.common.Journeymap;
+import journeymap.common.thread.JMThreadFactory;
+
 /**
  * Provides serialization of cache colors to/from file.
  */
-public class ColorPalette
-{
+public class ColorPalette {
+
     public static final String HELP_PAGE = "https://journeymap.info/help/wiki/Color_Palette";
     public static final String SAMPLE_STANDARD_PATH = ".minecraft/journeymap/";
     public static final String SAMPLE_WORLD_PATH = SAMPLE_STANDARD_PATH + "data/*/worldname/";
@@ -53,7 +55,9 @@ public class ColorPalette
     public static final Charset UTF8 = StandardCharsets.UTF_8;
 
     public static final int VERSION = 3;
-    public static final Gson GSON = new GsonBuilder().setVersion(VERSION).setPrettyPrinting().create();
+    public static final Gson GSON = new GsonBuilder().setVersion(VERSION)
+        .setPrettyPrinting()
+        .create();
     private static final JMThreadFactory writeThreadFactory = new JMThreadFactory("ColorPaletteWrite");
 
     @Since(3)
@@ -85,9 +89,7 @@ public class ColorPalette
     /**
      * Default constructor for GSON.
      */
-    ColorPalette()
-    {
-    }
+    ColorPalette() {}
 
     /**
      * Constructor invoked by static create() method/
@@ -96,11 +98,11 @@ public class ColorPalette
      * @param modNames
      * @param basicColors
      */
-    private ColorPalette(String resourcePacks, String modNames, ArrayList<BlockColor> basicColors)
-    {
+    private ColorPalette(String resourcePacks, String modNames, ArrayList<BlockColor> basicColors) {
         this.version = VERSION;
         this.name = Constants.getString("jm.colorpalette.file_title");
-        this.generated = String.format("Generated using %s for %s on %s", JourneymapClient.MOD_NAME, Loader.MC_VERSION, new Date());
+        this.generated = String
+            .format("Generated using %s for %s on %s", JourneymapClient.MOD_NAME, Loader.MC_VERSION, new Date());
         this.resourcePacks = resourcePacks;
         this.modNames = modNames;
         this.basicColors = basicColors;
@@ -119,63 +121,61 @@ public class ColorPalette
      *
      * @return
      */
-    public static ColorPalette getActiveColorPalette()
-    {
+    public static ColorPalette getActiveColorPalette() {
         String resourcePacks = Constants.getResourcePackNames();
         String modNames = Constants.getModNames();
 
         File worldPaletteFile = getAvailableWorldPaletteFile();
-        if (worldPaletteFile != null)
-        {
+        if (worldPaletteFile != null) {
             ColorPalette palette = ColorPalette.loadFromFile(worldPaletteFile);
-            if (palette != null)
-            {
-                if (palette.version < VERSION)
-                {
-                    Journeymap.getLogger().warn("Existing world color palette is obsolete. Required version: {}.  Found version: {}", VERSION, palette.version);
-                }
-                else
-                {
+            if (palette != null) {
+                if (palette.version < VERSION) {
+                    Journeymap.getLogger()
+                        .warn(
+                            "Existing world color palette is obsolete. Required version: {}.  Found version: {}",
+                            VERSION,
+                            palette.version);
+                } else {
                     return palette;
                 }
             }
         }
 
         File standardPaletteFile = ColorPalette.getStandardPaletteFile();
-        if (standardPaletteFile.canRead())
-        {
+        if (standardPaletteFile.canRead()) {
             ColorPalette palette = ColorPalette.loadFromFile(standardPaletteFile);
-            if (palette != null && palette.version < VERSION)
-            {
-                Journeymap.getLogger().warn("Existing color palette is obsolete. Required version: {}.  Found version: {}", VERSION, palette.version);
+            if (palette != null && palette.version < VERSION) {
+                Journeymap.getLogger()
+                    .warn(
+                        "Existing color palette is obsolete. Required version: {}.  Found version: {}",
+                        VERSION,
+                        palette.version);
                 palette = null;
             }
 
-            if (palette != null)
-            {
-                if (palette.isPermanent())
-                {
-                    Journeymap.getLogger().info("Existing color palette is set to be permanent.");
+            if (palette != null) {
+                if (palette.isPermanent()) {
+                    Journeymap.getLogger()
+                        .info("Existing color palette is set to be permanent.");
                     return palette;
                 }
 
-                if (resourcePacks.equals(palette.resourcePacks))
-                {
-                    if (modNames.equals(palette.modNames))
-                    {
-                        Journeymap.getLogger().info("Existing color palette's resource packs and mod names match current loadout.");
+                if (resourcePacks.equals(palette.resourcePacks)) {
+                    if (modNames.equals(palette.modNames)) {
+                        Journeymap.getLogger()
+                            .info("Existing color palette's resource packs and mod names match current loadout.");
                         return palette;
+                    } else {
+                        Journeymap.getLogger()
+                            .warn("Existing color palette's mods no longer match current loadout.");
+                        Journeymap.getLogger()
+                            .debug("WAS: {}\nNOW: {}", palette.modNames, modNames);
                     }
-                    else
-                    {
-                        Journeymap.getLogger().warn("Existing color palette's mods no longer match current loadout.");
-                        Journeymap.getLogger().debug("WAS: {}\nNOW: {}", palette.modNames, modNames);
-                    }
-                }
-                else
-                {
-                    Journeymap.getLogger().warn("Existing color palette's resource packs no longer match current loadout.");
-                    Journeymap.getLogger().info("WAS: {}\nNOW: {}", palette.resourcePacks, resourcePacks);
+                } else {
+                    Journeymap.getLogger()
+                        .warn("Existing color palette's resource packs no longer match current loadout.");
+                    Journeymap.getLogger()
+                        .info("WAS: {}\nNOW: {}", palette.resourcePacks, resourcePacks);
                 }
             }
         }
@@ -186,10 +186,8 @@ public class ColorPalette
     /**
      * Create a color palette based on current block colors and write it to file.
      */
-    public static ColorPalette create(boolean standard, boolean permanent, boolean postChatMessage)
-    {
-        try
-        {
+    public static ColorPalette create(boolean standard, boolean permanent, boolean postChatMessage) {
+        try {
             String resourcePackNames = Constants.getResourcePackNames();
             String modPackNames = Constants.getModNames();
             ArrayList<BlockColor> baseColors = getColorsFromBlockMD();
@@ -197,34 +195,28 @@ public class ColorPalette
             palette.origin = standard ? getStandardPaletteFile() : getWorldPaletteFile();
             palette.setPermanent(permanent);
             palette.writeToFileAsync();
-            Journeymap.getLogger().info("Queued color palette file with {} colors for: {}", palette.size(), palette.getOrigin());
-            if (postChatMessage)
-            {
+            Journeymap.getLogger()
+                .info("Queued color palette file with {} colors for: {}", palette.size(), palette.getOrigin());
+            if (postChatMessage) {
                 ChatLog.announceI18N("jm.common.save_palette", palette.size());
             }
             return palette;
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().error("Couldn't create ColorPalette: {}", LogFormatter.toString(e));
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .error("Couldn't create ColorPalette: {}", LogFormatter.toString(e));
         }
         return null;
     }
 
-    private static ArrayList<BlockColor> getColorsFromBlockMD()
-    {
+    private static ArrayList<BlockColor> getColorsFromBlockMD() {
         final Collection<BlockMD> allBlocks = BlockMD.getAll();
         ArrayList<BlockColor> list = new ArrayList<>(allBlocks.size());
-        for (BlockMD blockMD : allBlocks)
-        {
-            if (blockMD.hasColor())
-            {
-                if (blockMD.hasFlag(BlockMD.Flag.Error))
-                {
-                    Journeymap.getLogger().debug("Block with Error flag won't be saved to color palette: {}", blockMD);
-                }
-                else
-                {
+        for (BlockMD blockMD : allBlocks) {
+            if (blockMD.hasColor()) {
+                if (blockMD.hasFlag(BlockMD.Flag.Error)) {
+                    Journeymap.getLogger()
+                        .debug("Block with Error flag won't be saved to color palette: {}", blockMD);
+                } else {
                     list.add(new BlockColor(blockMD, blockMD.getColor()));
                 }
             }
@@ -233,29 +225,24 @@ public class ColorPalette
         return list;
     }
 
-    public static File getAvailableWorldPaletteFile()
-    {
+    public static File getAvailableWorldPaletteFile() {
         File directory = FileHandler.getJMWorldDir(ForgeHelper.INSTANCE.getClient());
         if (directory == null) return null;
         File palette = new File(directory, JSON_FILENAME);
         return palette.canRead() ? palette : null;
     }
 
-    private static File getWorldPaletteFile()
-    {
+    private static File getWorldPaletteFile() {
         Minecraft mc = ForgeHelper.INSTANCE.getClient();
         return new File(FileHandler.getJMWorldDir(mc), JSON_FILENAME);
     }
 
-    private static File getStandardPaletteFile()
-    {
+    private static File getStandardPaletteFile() {
         return new File(FileHandler.getJourneyMapDir(), JSON_FILENAME);
     }
 
-    private static ColorPalette loadFromFile(File file)
-    {
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), UTF8)))
-        {
+    private static ColorPalette loadFromFile(File file) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), UTF8))) {
             reader.skip(VARIABLE.length());
 
             ColorPalette palette = GSON.fromJson(reader, ColorPalette.class);
@@ -264,41 +251,32 @@ public class ColorPalette
             // Ensure current HTML file accompanies the data
             palette.getOriginHtml(true, true);
             return palette;
-        }
-        catch (Throwable e)
-        {
+        } catch (Throwable e) {
             ChatLog.announceError(Constants.getString("jm.colorpalette.file_error", file.getPath()));
-            try
-            {
+            try {
                 file.renameTo(new File(file.getParentFile(), file.getName() + ".bad"));
-            }
-            catch (Exception e2)
-            {
-                Journeymap.getLogger().error("Couldn't rename bad palette file: {}", String.valueOf(e2));
+            } catch (Exception e2) {
+                Journeymap.getLogger()
+                    .error("Couldn't rename bad palette file: {}", String.valueOf(e2));
             }
             return null;
         }
     }
 
-    private String substituteValueInContents(String contents, String key, Object... params)
-    {
+    private String substituteValueInContents(String contents, String key, Object... params) {
         String token = String.format("\\$%s\\$", key);
         return contents.replaceAll(token, Matcher.quoteReplacement(Constants.getString(key, params)));
     }
 
-    private void writeToFile()
-    {
+    private void writeToFile() {
         // Write JSON
-        try (Writer out = Files.newWriter(origin, UTF8);
-             JsonWriter jsonWriter = new JsonWriter(out))
-        {
+        try (Writer out = Files.newWriter(origin, UTF8); JsonWriter jsonWriter = new JsonWriter(out)) {
             out.write(VARIABLE);
             jsonWriter.setIndent("  ");
             GSON.toJson(this, this.getClass(), jsonWriter);
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().error("Can't save color pallete file {}: {}", origin, LogFormatter.toString(e));
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .error("Can't save color pallete file {}: {}", origin, LogFormatter.toString(e));
             return;
         }
 
@@ -306,29 +284,27 @@ public class ColorPalette
         getOriginHtml(true, true);
     }
 
-    private void writeToFileAsync()
-    {
-        writeThreadFactory.newThread(this::writeToFile).start();
+    private void writeToFileAsync() {
+        writeThreadFactory.newThread(this::writeToFile)
+            .start();
     }
 
-    public HashMap<BlockMD, Integer> getBasicColorMap()
-    {
+    public HashMap<BlockMD, Integer> getBasicColorMap() {
         HashMap<BlockMD, Integer> map = new HashMap<>(this.basicColors.size());
-        for (BlockColor blockColor : this.basicColors)
-        {
+        for (BlockColor blockColor : this.basicColors) {
             // 1.7.10 and 1.8
-            Block block = GameData.getBlockRegistry().getObject(blockColor.uid);
+            Block block = GameData.getBlockRegistry()
+                .getObject(blockColor.uid);
 
             // 1.8.8
-            //Block block = GameData.getBlockRegistry().getObject(new ResourceLocation(blockColor.uid));
-            if (block == null)
-            {
-                Journeymap.getLogger().warn("Block referenced in Color Palette is not registered: {}", blockColor.uid);
+            // Block block = GameData.getBlockRegistry().getObject(new ResourceLocation(blockColor.uid));
+            if (block == null) {
+                Journeymap.getLogger()
+                    .warn("Block referenced in Color Palette is not registered: {}", blockColor.uid);
                 continue;
             }
             BlockMD blockMD = BlockMD.get(block, blockColor.meta);
-            if (blockMD.hasFlag(BlockMD.Flag.Transparency))
-            {
+            if (blockMD.hasFlag(BlockMD.Flag.Transparency)) {
                 Float alpha = blockColor.alpha;
                 blockMD.setAlpha((alpha != null) ? alpha : 1f);
             }
@@ -339,23 +315,18 @@ public class ColorPalette
         return map;
     }
 
-    public File getOrigin() throws IOException
-    {
+    public File getOrigin() throws IOException {
         return origin.getCanonicalFile();
     }
 
-    public File getOriginHtml(boolean createIfMissing, boolean overwriteExisting)
-    {
-        try
-        {
-            if (origin == null)
-            {
+    public File getOriginHtml(boolean createIfMissing, boolean overwriteExisting) {
+        try {
+            if (origin == null) {
                 return null;
             }
 
             File htmlFile = new File(origin.getParentFile(), HTML_FILENAME);
-            if ((!htmlFile.exists() && createIfMissing) || overwriteExisting)
-            {
+            if ((!htmlFile.exists() && createIfMissing) || overwriteExisting) {
                 // Copy HTML file
                 htmlFile = FileHandler.copyColorPaletteHtmlFile(origin.getParentFile(), HTML_FILENAME);
                 String htmlString = Files.toString(htmlFile, UTF8);
@@ -371,43 +342,40 @@ public class ColorPalette
 
             }
             return htmlFile;
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error("Can't get colorpalette.html: {}", String.valueOf(t));
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error("Can't get colorpalette.html: {}", String.valueOf(t));
         }
         return null;
     }
 
-    public boolean isPermanent()
-    {
+    public boolean isPermanent() {
         return permanent;
     }
 
-    public void setPermanent(boolean permanent)
-    {
+    public void setPermanent(boolean permanent) {
         this.permanent = permanent;
     }
 
-    public boolean isStandard()
-    {
-        return origin != null && origin.getParentFile().getAbsoluteFile().equals(FileHandler.getJourneyMapDir().getAbsoluteFile());
+    public boolean isStandard() {
+        return origin != null && origin.getParentFile()
+            .getAbsoluteFile()
+            .equals(
+                FileHandler.getJourneyMapDir()
+                    .getAbsoluteFile());
     }
 
-    public int size()
-    {
+    public int size() {
         return basicColors.size();
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "ColorPalette[" + resourcePacks + "]";
     }
 
+    static class BlockColor implements Comparable<BlockColor> {
 
-    static class BlockColor implements Comparable<BlockColor>
-    {
         @Since(1)
         String name;
 
@@ -423,33 +391,29 @@ public class ColorPalette
         @Since(1)
         Float alpha;
 
-        BlockColor(BlockMD blockMD, Integer intColor)
-        {
+        BlockColor(BlockMD blockMD, Integer intColor) {
             this.name = blockMD.getName();
             // 1.8 needs the cast
-            this.uid = GameData.getBlockRegistry().getNameForObject(blockMD.getBlock());
+            this.uid = GameData.getBlockRegistry()
+                .getNameForObject(blockMD.getBlock());
             this.meta = blockMD.getMeta();
 
             String hex = Integer.toHexString(intColor & 0xFFFFFF);
             this.color = "#" + "000000".substring(hex.length()) + hex;
 
-            if (blockMD.getAlpha() < 1f)
-            {
+            if (blockMD.getAlpha() < 1f) {
                 this.alpha = blockMD.getAlpha();
             }
         }
 
         @Override
-        public int compareTo(BlockColor o)
-        {
+        public int compareTo(BlockColor o) {
             int result = this.name.compareTo(o.name);
-            if (result != 0)
-            {
+            if (result != 0) {
                 return result;
             }
             result = this.uid.compareTo(o.uid);
-            if (result != 0)
-            {
+            if (result != 0) {
                 return result;
             }
             return Integer.compare(this.meta, o.meta);

@@ -1,6 +1,6 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.minimap;
@@ -11,8 +11,8 @@ import journeymap.client.ui.option.KeyedEnum;
 /**
  * Position of minimap on screen
  */
-public enum Position implements KeyedEnum
-{
+public enum Position implements KeyedEnum {
+
     TopRight("jm.minimap.position_topright"),
     BottomRight("jm.minimap.position_bottomright"),
     BottomLeft("jm.minimap.position_bottomleft"),
@@ -22,20 +22,17 @@ public enum Position implements KeyedEnum
 
     public final String key;
 
-    Position(String key)
-    {
+    Position(String key) {
         this.key = key;
     }
 
     @Override
-    public String getKey()
-    {
+    public String getKey() {
         return key;
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return Constants.getString(this.key);
     }
 }

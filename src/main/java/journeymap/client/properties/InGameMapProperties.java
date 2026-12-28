@@ -1,25 +1,26 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties;
 
-import com.google.common.base.Objects;
-import journeymap.client.properties.config.Config;
-import journeymap.client.ui.option.LocationFormat;
+import static journeymap.client.properties.config.Config.Category.Inherit;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static journeymap.client.properties.config.Config.Category.Inherit;
+import com.google.common.base.Objects;
+
+import journeymap.client.properties.config.Config;
+import journeymap.client.ui.option.LocationFormat;
 
 /**
  * Shared Properties for in-game map types.
  */
-public abstract class InGameMapProperties extends MapProperties
-{
+public abstract class InGameMapProperties extends MapProperties {
+
     @Config(category = Inherit, key = "jm.common.show_caves", defaultBoolean = true)
     public final AtomicBoolean showCaves = new AtomicBoolean(true);
 
@@ -36,7 +37,8 @@ public abstract class InGameMapProperties extends MapProperties
     public final AtomicBoolean locationFormatVerbose = new AtomicBoolean(true);
 
     @Config(category = Inherit, key = "jm.common.location_format", stringListProvider = LocationFormat.IdProvider.class)
-    public final AtomicReference<String> locationFormat = new AtomicReference<String>(new LocationFormat.IdProvider().getDefaultString());
+    public final AtomicReference<String> locationFormat = new AtomicReference<String>(
+        new LocationFormat.IdProvider().getDefaultString());
 
     @Config(category = Inherit, key = "jm.minimap.mob_heading")
     public final AtomicBoolean showMobHeading = new AtomicBoolean(true);
@@ -44,19 +46,14 @@ public abstract class InGameMapProperties extends MapProperties
     @Config(category = Inherit, key = "jm.minimap.player_heading")
     public final AtomicBoolean showPlayerHeading = new AtomicBoolean(true);
 
-    protected InGameMapProperties()
-    {
-    }
+    protected InGameMapProperties() {}
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
@@ -65,8 +62,7 @@ public abstract class InGameMapProperties extends MapProperties
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = super.hashCode();
         result = 31 * result + showCaves.hashCode();
         result = 31 * result + fontScale.hashCode();
@@ -80,16 +76,14 @@ public abstract class InGameMapProperties extends MapProperties
     }
 
     @Override
-    protected Objects.ToStringHelper toStringHelper(MapProperties me)
-    {
-        return super.toStringHelper(me)
-                .add("fontScale", fontScale)
-                .add("locationFormat", locationFormat)
-                .add("locationFormatVerbose", locationFormatVerbose)
-                .add("showCaves", showCaves)
-                .add("showWaypointLabels", showWaypointLabels)
-                .add("showMobHeading", showMobHeading)
-                .add("showPlayerHeading", showPlayerHeading)
-                .add("textureSmall", textureSmall);
+    protected Objects.ToStringHelper toStringHelper(MapProperties me) {
+        return super.toStringHelper(me).add("fontScale", fontScale)
+            .add("locationFormat", locationFormat)
+            .add("locationFormatVerbose", locationFormatVerbose)
+            .add("showCaves", showCaves)
+            .add("showWaypointLabels", showWaypointLabels)
+            .add("showMobHeading", showMobHeading)
+            .add("showPlayerHeading", showPlayerHeading)
+            .add("textureSmall", textureSmall);
     }
 }

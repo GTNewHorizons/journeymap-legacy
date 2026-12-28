@@ -1,9 +1,14 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.dialog;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+
+import org.lwjgl.input.Keyboard;
 
 import journeymap.client.Constants;
 import journeymap.client.JourneymapClient;
@@ -12,17 +17,12 @@ import journeymap.client.task.multi.MapRegionTask;
 import journeymap.client.ui.UIManager;
 import journeymap.client.ui.component.Button;
 import journeymap.client.ui.component.JmUI;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiButton;
-import org.lwjgl.input.Keyboard;
 
-public class AutoMapConfirmation extends JmUI
-{
+public class AutoMapConfirmation extends JmUI {
 
     Button buttonAll, buttonMissing, buttonNone, buttonClose;
 
-    public AutoMapConfirmation()
-    {
+    public AutoMapConfirmation() {
         super(Constants.getString("jm.common.automap_dialog"));
     }
 
@@ -30,8 +30,7 @@ public class AutoMapConfirmation extends JmUI
      * Adds the buttons (and other controls) to the screen in question.
      */
     @Override
-    public void initGui()
-    {
+    public void initGui() {
         buttonList.clear();
 
         buttonAll = new Button(Constants.getString("jm.common.automap_dialog_all"));
@@ -39,7 +38,8 @@ public class AutoMapConfirmation extends JmUI
         buttonNone = new Button(Constants.getString("jm.common.automap_dialog_none"));
         buttonClose = new Button(Constants.getString("jm.common.close"));
 
-        boolean enable = !JourneymapClient.getInstance().isTaskManagerEnabled(MapRegionTask.Manager.class);
+        boolean enable = !JourneymapClient.getInstance()
+            .isTaskManagerEnabled(MapRegionTask.Manager.class);
         buttonAll.setEnabled(enable);
         buttonMissing.setEnabled(enable);
         buttonNone.setEnabled(!enable);
@@ -51,11 +51,9 @@ public class AutoMapConfirmation extends JmUI
     }
 
     @Override
-    protected void layoutButtons()
-    {
+    protected void layoutButtons() {
 
-        if (this.buttonList.isEmpty())
-        {
+        if (this.buttonList.isEmpty()) {
             this.initGui();
         }
 
@@ -63,65 +61,66 @@ public class AutoMapConfirmation extends JmUI
         final int y = this.height / 4;
         final int vgap = 3;
 
-        this.drawCenteredString(getFontRenderer(), Constants.getString("jm.common.automap_dialog_text"), x, y, 16777215);
+        this.drawCenteredString(
+            getFontRenderer(),
+            Constants.getString("jm.common.automap_dialog_text"),
+            x,
+            y,
+            16777215);
 
-        buttonAll.centerHorizontalOn(x).setY(y + 18);
-        buttonMissing.centerHorizontalOn(x).below(buttonAll, vgap);
-        buttonNone.centerHorizontalOn(x).below(buttonMissing, vgap);
-        buttonClose.centerHorizontalOn(x).below(buttonNone, vgap * 4);
+        buttonAll.centerHorizontalOn(x)
+            .setY(y + 18);
+        buttonMissing.centerHorizontalOn(x)
+            .below(buttonAll, vgap);
+        buttonNone.centerHorizontalOn(x)
+            .below(buttonMissing, vgap);
+        buttonClose.centerHorizontalOn(x)
+            .below(buttonNone, vgap * 4);
     }
 
     @Override
-    protected void actionPerformed(GuiButton guibutton)
-    {
-        if (guibutton != buttonClose)
-        {
+    protected void actionPerformed(GuiButton guibutton) {
+        if (guibutton != buttonClose) {
             final boolean enable;
             final Object arg;
-            if (guibutton == buttonAll)
-            {
+            if (guibutton == buttonAll) {
                 enable = true;
                 arg = Boolean.TRUE;
-            }
-            else if (guibutton == buttonMissing)
-            {
+            } else if (guibutton == buttonMissing) {
                 enable = true;
                 arg = Boolean.FALSE;
-            }
-            else
-            {
+            } else {
                 enable = false;
                 arg = null;
             }
 
-            JourneymapClient.getInstance().queueMainThreadTask(new IMainThreadTask()
-            {
-                @Override
-                public IMainThreadTask perform(Minecraft mc, JourneymapClient jm)
-                {
-                    JourneymapClient.getInstance().toggleTask(MapRegionTask.Manager.class, enable, arg);
-                    return null;
-                }
+            JourneymapClient.getInstance()
+                .queueMainThreadTask(new IMainThreadTask() {
 
-                @Override
-                public String getName()
-                {
-                    return "Automap";
-                }
-            });
+                    @Override
+                    public IMainThreadTask perform(Minecraft mc, JourneymapClient jm) {
+                        JourneymapClient.getInstance()
+                            .toggleTask(MapRegionTask.Manager.class, enable, arg);
+                        return null;
+                    }
+
+                    @Override
+                    public String getName() {
+                        return "Automap";
+                    }
+                });
         }
 
-        UIManager.getInstance().openFullscreenMap();
+        UIManager.getInstance()
+            .openFullscreenMap();
     }
 
     @Override
-    protected void keyTyped(char c, int i)
-    {
-        switch (i)
-        {
-            case Keyboard.KEY_ESCAPE:
-            {
-                UIManager.getInstance().openMapActions();
+    protected void keyTyped(char c, int i) {
+        switch (i) {
+            case Keyboard.KEY_ESCAPE: {
+                UIManager.getInstance()
+                    .openMapActions();
                 break;
             }
         }

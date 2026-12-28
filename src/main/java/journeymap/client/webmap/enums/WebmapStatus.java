@@ -1,7 +1,7 @@
 package journeymap.client.webmap.enums;
 
-public enum WebmapStatus
-{
+public enum WebmapStatus {
+
     READY("ready"),
     DISABLED("disabled"),
 
@@ -10,13 +10,11 @@ public enum WebmapStatus
 
     private final String status;
 
-    WebmapStatus(String status)
-    {
+    WebmapStatus(String status) {
         this.status = status;
     }
 
-    public String getStatus()
-    {
+    public String getStatus() {
         return status;
     }
 }

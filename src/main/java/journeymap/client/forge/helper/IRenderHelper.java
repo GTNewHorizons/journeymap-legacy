@@ -1,18 +1,16 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.forge.helper;
-
-import java.awt.*;
 
 /**
  * Interface used to encapsulate compile-time differences between Minecraft/Forge versions
  * with respect to OpenGL operations.
  */
-public interface IRenderHelper
-{
+public interface IRenderHelper {
+
     public void sizeDisplay(double width, double height);
 
     public void startDrawingQuads(boolean useColor);

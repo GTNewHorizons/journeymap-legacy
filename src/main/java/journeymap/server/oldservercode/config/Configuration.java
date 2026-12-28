@@ -1,18 +1,16 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.server.oldservercode.config;
-
 
 import journeymap.server.nbt.WorldNbtIDSaveHandler;
 
 /**
  * Created by Mysticdrew on 11/11/2014.
  */
-public class Configuration
-{
+public class Configuration {
 
     private String WorldID;
     private boolean UseWorldID;
@@ -21,57 +19,45 @@ public class Configuration
     private Radar radar;
     private float ConfigVersion;
 
-
-    public Configuration()
-    {
+    public Configuration() {
         this.cave = new CaveMapping();
         this.radar = new Radar();
     }
 
-    public boolean isSaveInWorldFolder()
-    {
+    public boolean isSaveInWorldFolder() {
         return SaveInWorldFolder;
     }
 
-    public void setSaveInWorldFolder(boolean saveInWorldFolder)
-    {
+    public void setSaveInWorldFolder(boolean saveInWorldFolder) {
         SaveInWorldFolder = saveInWorldFolder;
     }
 
-    public Radar getRadar()
-    {
+    public Radar getRadar() {
         return this.radar;
     }
 
-    public CaveMapping getCaveMapping()
-    {
+    public CaveMapping getCaveMapping() {
         return this.cave;
     }
 
-    public boolean isUsingWorldID()
-    {
+    public boolean isUsingWorldID() {
         return UseWorldID;
     }
 
-    public void setUsingWorldID(boolean useWorldID)
-    {
+    public void setUsingWorldID(boolean useWorldID) {
         UseWorldID = useWorldID;
     }
 
-    public String getWorldID()
-    {
-        if (this.SaveInWorldFolder)
-        {
+    public String getWorldID() {
+        if (this.SaveInWorldFolder) {
             WorldNbtIDSaveHandler worldSaveHandler = new WorldNbtIDSaveHandler();
             return worldSaveHandler.getWorldID();
         }
         return WorldID;
     }
 
-    public void setWorldID(String worldID)
-    {
-        if (this.SaveInWorldFolder)
-        {
+    public void setWorldID(String worldID) {
+        if (this.SaveInWorldFolder) {
             WorldNbtIDSaveHandler worldSaveHandler = new WorldNbtIDSaveHandler();
             worldSaveHandler.setWorldID(worldID);
             WorldID = null;
@@ -80,86 +66,72 @@ public class Configuration
         WorldID = worldID;
     }
 
-    public float getConfigVersion()
-    {
+    public float getConfigVersion() {
         return ConfigVersion;
     }
 
-    public void setConfigVersion(float configVersion)
-    {
+    public void setConfigVersion(float configVersion) {
         this.ConfigVersion = configVersion;
     }
 
-    public static class CaveMapping
-    {
+    public static class CaveMapping {
+
         private boolean PlayerCaveMapping;
         private boolean OpCaveMapping;
         private String WhiteListCaveMapping;
 
-        public boolean isPlayerCaveMapping()
-        {
+        public boolean isPlayerCaveMapping() {
             return PlayerCaveMapping;
         }
 
-        public void setPlayerCaveMapping(boolean playerCaveMapping)
-        {
+        public void setPlayerCaveMapping(boolean playerCaveMapping) {
             PlayerCaveMapping = playerCaveMapping;
         }
 
-        public boolean isOpCaveMapping()
-        {
+        public boolean isOpCaveMapping() {
             return OpCaveMapping;
         }
 
-        public void setOpCaveMapping(boolean opCaveMapping)
-        {
+        public void setOpCaveMapping(boolean opCaveMapping) {
             OpCaveMapping = opCaveMapping;
         }
 
-        public String getWhiteListCaveMapping()
-        {
+        public String getWhiteListCaveMapping() {
             return WhiteListCaveMapping;
         }
 
-        public void setWhiteListCaveMapping(String whiteListCaveMapping)
-        {
+        public void setWhiteListCaveMapping(String whiteListCaveMapping) {
             WhiteListCaveMapping = whiteListCaveMapping;
         }
     }
 
-    public static class Radar
-    {
+    public static class Radar {
+
         private boolean PlayerRadar;
         private boolean OpRadar;
         private String WhiteListRadar;
 
-        public boolean isPlayerRadar()
-        {
+        public boolean isPlayerRadar() {
             return PlayerRadar;
         }
 
-        public void setPlayerRadar(boolean playerRadar)
-        {
+        public void setPlayerRadar(boolean playerRadar) {
             PlayerRadar = playerRadar;
         }
 
-        public boolean isOpRadar()
-        {
+        public boolean isOpRadar() {
             return OpRadar;
         }
 
-        public void setOpRadar(boolean opRadar)
-        {
+        public void setOpRadar(boolean opRadar) {
             OpRadar = opRadar;
         }
 
-        public String getWhiteListRadar()
-        {
+        public String getWhiteListRadar() {
             return WhiteListRadar;
         }
 
-        public void setWhiteListRadar(String whiteListRadar)
-        {
+        public void setWhiteListRadar(String whiteListRadar) {
             WhiteListRadar = whiteListRadar;
         }
     }

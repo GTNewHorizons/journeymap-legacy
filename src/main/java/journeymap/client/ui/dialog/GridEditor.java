@@ -1,9 +1,23 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.dialog;
+
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Image;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.util.EnumSet;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import net.minecraft.client.gui.GuiButton;
+
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL12;
 
 import journeymap.client.Constants;
 import journeymap.client.JourneymapClient;
@@ -17,23 +31,17 @@ import journeymap.client.render.texture.TextureCache;
 import journeymap.client.render.texture.TextureImpl;
 import journeymap.client.ui.UIManager;
 import journeymap.client.ui.component.Button;
-import journeymap.client.ui.component.*;
+import journeymap.client.ui.component.ButtonList;
+import journeymap.client.ui.component.CheckBox;
+import journeymap.client.ui.component.IntSliderButton;
+import journeymap.client.ui.component.JmUI;
+import journeymap.client.ui.component.ListPropertyButton;
 import journeymap.client.ui.theme.Theme;
 import journeymap.client.ui.theme.ThemeToggle;
 import journeymap.common.Journeymap;
-import net.minecraft.client.gui.GuiButton;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL12;
 
-import java.awt.*;
-import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
-import java.util.EnumSet;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+public class GridEditor extends JmUI {
 
-public class GridEditor extends JmUI
-{
     private final TextureImpl colorPickTexture;
 
     private final int tileSize = 128;
@@ -59,39 +67,46 @@ public class GridEditor extends JmUI
     private ButtonList leftChecks;
     private ButtonList bottomButtons;
 
-    public GridEditor(JmUI returnDisplay)
-    {
+    public GridEditor(JmUI returnDisplay) {
         super(Constants.getString("jm.common.grid_editor"), returnDisplay);
-        this.colorPickTexture = TextureCache.instance().getColorPicker();
+        this.colorPickTexture = TextureCache.instance()
+            .getColorPicker();
         this.colorPickRect = new Rectangle2D.Double(0, 0, colorPickTexture.getWidth(), colorPickTexture.getHeight());
         this.colorPickImg = colorPickTexture.getImage();
 
         this.gridSpecs = JourneymapClient.getCoreProperties().gridSpecs.clone();
 
         activeMapType = MapType.day(0);
-        this.activeColor = this.gridSpecs.getSpec(activeMapType).getColor();
+        this.activeColor = this.gridSpecs.getSpec(activeMapType)
+            .getColor();
     }
 
     /**
      * Adds the buttons (and other controls) to the screen in question.
      */
     @Override
-    public void initGui()
-    {
-        try
-        {
+    public void initGui() {
+        try {
             Keyboard.enableRepeatEvents(true);
 
-            if (this.buttonList.isEmpty())
-            {
+            if (this.buttonList.isEmpty()) {
                 GridSpec spec = gridSpecs.getSpec(activeMapType);
 
                 // Top
-                buttonStyle = new ListPropertyButton<GridSpec.Style>(EnumSet.allOf(GridSpec.Style.class),
-                        Constants.getString("jm.common.grid_style"),
-                        null, new AtomicReference<GridSpec.Style>(spec.style));
+                buttonStyle = new ListPropertyButton<GridSpec.Style>(
+                    EnumSet.allOf(GridSpec.Style.class),
+                    Constants.getString("jm.common.grid_style"),
+                    null,
+                    new AtomicReference<GridSpec.Style>(spec.style));
 
-                buttonOpacity = new IntSliderButton(null, new AtomicInteger((int) Math.ceil(spec.alpha * 100)), Constants.getString("jm.common.grid_opacity") + " : ", "", 0, 100, true);
+                buttonOpacity = new IntSliderButton(
+                    null,
+                    new AtomicInteger((int) Math.ceil(spec.alpha * 100)),
+                    Constants.getString("jm.common.grid_opacity") + " : ",
+                    "",
+                    0,
+                    100,
+                    true);
                 topButtons = new ButtonList(buttonStyle, buttonOpacity);
                 topButtons.equalizeWidths(getFontRenderer());
 
@@ -128,11 +143,11 @@ public class GridEditor extends JmUI
 
                 updatePreview(activeMapType);
             }
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error(LogFormatter.toString(t));
-            UIManager.getInstance().closeAll();
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error(LogFormatter.toString(t));
+            UIManager.getInstance()
+                .closeAll();
         }
     }
 
@@ -140,10 +155,8 @@ public class GridEditor extends JmUI
      * Center buttons in UI.
      */
     @Override
-    protected void layoutButtons()
-    {
-        try
-        {
+    protected void layoutButtons() {
+        try {
             // Buttons
             initGui();
 
@@ -155,13 +168,15 @@ public class GridEditor extends JmUI
 
             // Color picker and top buttons
             int cpSize = topButtons.getHeight(vgap);
-            int topRowWidth = hgap + cpSize + topButtons.get(0).getWidth();
+            int topRowWidth = hgap + cpSize
+                + topButtons.get(0)
+                    .getWidth();
             int topRowLeft = centerX - (topRowWidth / 2);
             topButtons.layoutVertical(topRowLeft + hgap + cpSize, startY, true, vgap);
             drawColorPicker(topRowLeft, topButtons.getTopY(), cpSize);
 
             // Sum Width of Left controls and Map Tile
-            //int middleWidth = checkDay.getWidth() + hgap + buttonDay.getWidth() + hgap + tileSize;
+            // int middleWidth = checkDay.getWidth() + hgap + buttonDay.getWidth() + hgap + tileSize;
             int tileX = centerX - (tileSize / 2);
             int tileY = topButtons.getBottomY() + (vgap * 2);
 
@@ -169,57 +184,60 @@ public class GridEditor extends JmUI
             drawMapTile(tileX, tileY);
 
             // Left Buttons
-            leftButtons.layoutVertical(tileX - leftButtons.get(0).getWidth() - hgap, tileY + vgap, true, vgap);
+            leftButtons.layoutVertical(
+                tileX - leftButtons.get(0)
+                    .getWidth() - hgap,
+                tileY + vgap,
+                true,
+                vgap);
 
             // Left Checks
-            leftChecks.setHeights(leftButtons.get(0).getHeight());
+            leftChecks.setHeights(
+                leftButtons.get(0)
+                    .getHeight());
             leftChecks.setWidths(15);
             leftChecks.layoutVertical(leftButtons.getLeftX() - checkDay.getWidth(), leftButtons.getTopY(), true, vgap);
 
             // Bottom Buttons
             int bottomY = Math.min(tileY + sampleTextureSize + (vgap * 2), height - 10 - buttonClose.getHeight());
-            bottomButtons.equalizeWidths(getFontRenderer(), hgap, topButtons.get(0).getRightX() - topRowLeft);
+            bottomButtons.equalizeWidths(
+                getFontRenderer(),
+                hgap,
+                topButtons.get(0)
+                    .getRightX() - topRowLeft);
             bottomButtons.layoutCenteredHorizontal(centerX, bottomY, true, hgap);
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             logger.error("Error in GridEditor.layoutButtons: {}", LogFormatter.toString(t));
         }
     }
 
     @Override
-    public void drawScreen(int x, int y, float par3)
-    {
-        try
-        {
+    public void drawScreen(int x, int y, float par3) {
+        try {
             drawBackground(0);
 
             layoutButtons();
 
-            for (int k = 0; k < this.buttonList.size(); ++k)
-            {
+            for (int k = 0; k < this.buttonList.size(); ++k) {
                 GuiButton guibutton = (GuiButton) this.buttonList.get(k);
                 guibutton.drawButton(this.mc, x, y);
             }
 
             drawTitle();
             drawLogo();
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             logger.error("Error in GridEditor.drawScreen: {}", LogFormatter.toString(t));
         }
     }
 
-    protected void drawColorPicker(int x, int y, float size)
-    {
+    protected void drawColorPicker(int x, int y, float size) {
         int sizeI = (int) size;
         drawRect(x - 1, y - 1, x + sizeI + 1, y + sizeI + 1, -6250336);
 
-        if (colorPickRect.width != size)
-        {
+        if (colorPickRect.width != size) {
             // Updated scaled image only when necessary
-            Image image = colorPickTexture.getImage().getScaledInstance(sizeI, sizeI, Image.SCALE_FAST);
+            Image image = colorPickTexture.getImage()
+                .getScaledInstance(sizeI, sizeI, Image.SCALE_FAST);
             colorPickImg = new BufferedImage(sizeI, sizeI, BufferedImage.TYPE_INT_RGB);
 
             Graphics g = colorPickImg.createGraphics();
@@ -233,8 +251,7 @@ public class GridEditor extends JmUI
         GridSpec activeSpec = gridSpecs.getSpec(activeMapType);
         int colorX = activeSpec.getColorX();
         int colorY = activeSpec.getColorY();
-        if (colorX > 0 && colorY > 0)
-        {
+        if (colorX > 0 && colorY > 0) {
             colorX += x;
             colorY += y;
             DrawUtil.drawRectangle(colorX - 2, colorY - 2, 5, 5, Color.darkGray.getRGB(), 200);
@@ -243,16 +260,15 @@ public class GridEditor extends JmUI
         }
     }
 
-    protected void drawMapTile(int x, int y)
-    {
+    protected void drawMapTile(int x, int y) {
         float scale = tileSize / sampleTextureSize;
 
         drawRect(x - 1, y - 1, x + tileSize + 1, y + tileSize + 1, -6250336);
 
-        TextureImpl tileTex = TextureCache.instance().getTileSample(activeMapType);
+        TextureImpl tileTex = TextureCache.instance()
+            .getTileSample(activeMapType);
         DrawUtil.drawImage(tileTex, x, y, false, 1, 0);
-        if (scale == 2)
-        {
+        if (scale == 2) {
             DrawUtil.drawImage(tileTex, x + sampleTextureSize, y, true, 1, 0);
             DrawUtil.drawImage(tileTex, x, y + sampleTextureSize, true, 1, 180);
             DrawUtil.drawImage(tileTex, x + sampleTextureSize, y + sampleTextureSize, false, 1, 180);
@@ -264,17 +280,13 @@ public class GridEditor extends JmUI
         gridSpec.finishTexture();
     }
 
-    protected void drawLabel(String label, int x, int y)
-    {
+    protected void drawLabel(String label, int x, int y) {
         drawString(getFontRenderer(), label, x, y, Color.cyan.getRGB());
     }
 
-    protected void keyTyped(char par1, int par2)
-    {
-        try
-        {
-            switch (par2)
-            {
+    protected void keyTyped(char par1, int par2) {
+        try {
+            switch (par2) {
                 case Keyboard.KEY_ESCAPE:
                     closeAndReturn();
                     return;
@@ -284,51 +296,36 @@ public class GridEditor extends JmUI
                 default:
                     break;
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             logger.error("Error in GridEditor.keyTyped: {}", LogFormatter.toString(t));
         }
     }
 
     @Override
-    protected void mouseClickMove(int par1, int par2, int par3, long par4)
-    {
-        try
-        {
-            if (buttonOpacity.dragging)
-            {
+    protected void mouseClickMove(int par1, int par2, int par3, long par4) {
+        try {
+            if (buttonOpacity.dragging) {
                 updateGridSpecs();
-            }
-            else
-            {
+            } else {
                 checkColorPicker(par1, par2);
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             logger.error("Error in GridEditor.mouseClickMove: {}", LogFormatter.toString(t));
         }
     }
 
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton)
-    {
-        try
-        {
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        try {
             super.mouseClicked(mouseX, mouseY, mouseButton);
             checkColorPicker(mouseX, mouseY);
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             logger.error("Error in GridEditor.mouseClicked: {}", LogFormatter.toString(t));
         }
     }
 
-    protected void checkColorPicker(int mouseX, int mouseY)
-    {
-        if (colorPickRect.contains(mouseX, mouseY))
-        {
+    protected void checkColorPicker(int mouseX, int mouseY) {
+        if (colorPickRect.contains(mouseX, mouseY)) {
             int x = mouseX - (int) colorPickRect.x;
             int y = mouseY - (int) colorPickRect.y;
             activeColor = colorPickImg.getRGB(x, y);
@@ -339,50 +336,37 @@ public class GridEditor extends JmUI
     }
 
     @Override
-    protected void actionPerformed(GuiButton guibutton)
-    {
-        try
-        {
-            if (guibutton == buttonDay)
-            {
+    protected void actionPerformed(GuiButton guibutton) {
+        try {
+            if (guibutton == buttonDay) {
                 updatePreview(MapType.day(0));
-            }
-            else if (guibutton == buttonNight)
-            {
+            } else if (guibutton == buttonNight) {
                 updatePreview(MapType.night(0));
-            }
-            else if (guibutton == buttonUnderground)
-            {
+            } else if (guibutton == buttonUnderground) {
                 updatePreview(MapType.underground(0, 0));
             }
 
             updateGridSpecs();
 
-            if (guibutton == buttonReset)
-            {
+            if (guibutton == buttonReset) {
                 resetGridSpecs();
                 return;
             }
-            if (guibutton == buttonCancel)
-            {
+            if (guibutton == buttonCancel) {
                 resetGridSpecs();
                 closeAndReturn();
                 return;
             }
-            if (guibutton == buttonClose)
-            {
+            if (guibutton == buttonClose) {
                 saveAndClose();
                 return;
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             logger.error("Error in GridEditor.actionPerformed: {}", LogFormatter.toString(t));
         }
     }
 
-    protected void updatePreview(MapType mapType)
-    {
+    protected void updatePreview(MapType mapType) {
         activeMapType = mapType;
         GridSpec activeSpec = gridSpecs.getSpec(activeMapType);
         activeColor = activeSpec.getColor();
@@ -397,50 +381,46 @@ public class GridEditor extends JmUI
         buttonUnderground.setToggled(mapType.isUnderground());
     }
 
-    protected void updateGridSpecs()
-    {
+    protected void updateGridSpecs() {
         GridSpec activeSpec = gridSpecs.getSpec(activeMapType);
         int colorX = activeSpec.getColorX();
         int colorY = activeSpec.getColorY();
 
-        GridSpec newSpec = new GridSpec(buttonStyle.getValueHolder().get(), new Color(activeColor), (float) buttonOpacity.getValue() / 100f).setColorCoords(colorX, colorY);
+        GridSpec newSpec = new GridSpec(
+            buttonStyle.getValueHolder()
+                .get(),
+            new Color(activeColor),
+            (float) buttonOpacity.getValue() / 100f).setColorCoords(colorX, colorY);
 
-        if (checkDay.getToggled())
-        {
+        if (checkDay.getToggled()) {
             this.gridSpecs.setSpec(MapType.day(0), newSpec);
         }
 
-        if (checkNight.getToggled())
-        {
+        if (checkNight.getToggled()) {
             this.gridSpecs.setSpec(MapType.night(0), newSpec);
         }
 
-        if (checkUnderground.getToggled())
-        {
+        if (checkUnderground.getToggled()) {
             this.gridSpecs.setSpec(MapType.underground(0, 0), newSpec);
         }
     }
 
-    protected void saveAndClose()
-    {
+    protected void saveAndClose() {
         updateGridSpecs();
         JourneymapClient.getCoreProperties().gridSpecs.updateFrom(this.gridSpecs);
-        JourneymapClient.getCoreProperties().save();
+        JourneymapClient.getCoreProperties()
+            .save();
         closeAndReturn();
     }
 
-    protected void resetGridSpecs()
-    {
-        if (checkDay.getToggled())
-        {
+    protected void resetGridSpecs() {
+        if (checkDay.getToggled()) {
             this.gridSpecs.setSpec(MapType.day(0), GridSpecs.DEFAULT_DAY.clone());
         }
-        if (checkNight.getToggled())
-        {
+        if (checkNight.getToggled()) {
             this.gridSpecs.setSpec(MapType.night(0), GridSpecs.DEFAULT_NIGHT.clone());
         }
-        if (checkUnderground.getToggled())
-        {
+        if (checkUnderground.getToggled()) {
             this.gridSpecs.setSpec(MapType.underground(0, 0), GridSpecs.DEFAULT_UNDERGROUND.clone());
         }
         buttonList.clear();
@@ -448,21 +428,18 @@ public class GridEditor extends JmUI
     }
 
     @Override
-    protected void closeAndReturn()
-    {
-        if (returnDisplay == null)
-        {
-            UIManager.getInstance().closeAll();
-        }
-        else
-        {
-            UIManager.getInstance().open(returnDisplay);
+    protected void closeAndReturn() {
+        if (returnDisplay == null) {
+            UIManager.getInstance()
+                .closeAll();
+        } else {
+            UIManager.getInstance()
+                .open(returnDisplay);
         }
     }
 
     @Override
-    public void onGuiClosed()
-    {
+    public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
     }
 }

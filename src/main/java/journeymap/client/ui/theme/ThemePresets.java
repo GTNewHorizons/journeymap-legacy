@@ -1,37 +1,34 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.theme;
 
-import net.minecraft.util.EnumChatFormatting;
-
-import java.awt.*;
+import java.awt.Color;
 import java.util.Arrays;
 import java.util.List;
+
+import net.minecraft.util.EnumChatFormatting;
 
 /**
  * Themes that come.
  */
-public class ThemePresets
-{
+public class ThemePresets {
+
     public static final Theme THEME_VICTORIAN = createVictorian();
     public static final Theme THEME_PURIST = createPurist();
     public static final String DIR_VAULT = "Vault";
 
-    public static List<Theme> getPresets()
-    {
+    public static List<Theme> getPresets() {
         return Arrays.asList(THEME_PURIST, THEME_VICTORIAN);
     }
 
-    public static List<String> getPresetDirs()
-    {
+    public static List<String> getPresetDirs() {
         return Arrays.asList(THEME_PURIST.directory, THEME_VICTORIAN.directory, DIR_VAULT);
     }
 
-    private static Theme createVictorian()
-    {
+    private static Theme createVictorian() {
         Theme theme = new Theme();
         theme.name = "Victorian";
         theme.author = "techbrew";
@@ -52,7 +49,8 @@ public class ThemePresets
             button.height = 24;
             button.tooltipOnStyle = EnumChatFormatting.WHITE.toString();
             button.tooltipOffStyle = EnumChatFormatting.WHITE.toString();
-            button.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString() + EnumChatFormatting.ITALIC.toString();
+            button.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString()
+                + EnumChatFormatting.ITALIC.toString();
             button.iconOnColor = controlColor;
             button.iconOffColor = controlColor;
             button.iconHoverColor = Theme.toHexColor(Color.white);
@@ -66,7 +64,8 @@ public class ThemePresets
             toggle.height = 24;
             toggle.tooltipOnStyle = EnumChatFormatting.WHITE.toString();
             toggle.tooltipOffStyle = EnumChatFormatting.WHITE.toString();
-            toggle.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString() + EnumChatFormatting.ITALIC.toString();
+            toggle.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString()
+                + EnumChatFormatting.ITALIC.toString();
             toggle.iconOnColor = Theme.toHexColor(Color.darkGray);
             toggle.iconOffColor = controlColor;
             toggle.iconHoverColor = Theme.toHexColor(Color.white);
@@ -128,7 +127,9 @@ public class ThemePresets
             minimapSquare.labelBottomMargin = 8;
             minimapSquare.top = minimapSquare.bottom = new Theme.ImageSpec(1, 20);
             minimapSquare.left = minimapSquare.right = new Theme.ImageSpec(20, 1);
-            minimapSquare.topLeft = minimapSquare.topRight = minimapSquare.bottomRight = minimapSquare.bottomLeft = new Theme.ImageSpec(20, 20);
+            minimapSquare.topLeft = minimapSquare.topRight = minimapSquare.bottomRight = minimapSquare.bottomLeft = new Theme.ImageSpec(
+                20,
+                20);
             minimapSquare.frameColor = controlColor;
             minimapSquare.fpsLabel = commonLabel;
             minimapSquare.locationLabel = commonLabel;
@@ -170,8 +171,7 @@ public class ThemePresets
         return theme;
     }
 
-    private static Theme createPurist()
-    {
+    private static Theme createPurist() {
         Theme theme = new Theme();
         theme.name = "Purist";
         theme.author = "techbrew";
@@ -206,7 +206,8 @@ public class ThemePresets
             button.height = 20;
             button.tooltipOnStyle = EnumChatFormatting.WHITE.toString();
             button.tooltipOffStyle = EnumChatFormatting.WHITE.toString();
-            button.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString() + EnumChatFormatting.ITALIC.toString();
+            button.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString()
+                + EnumChatFormatting.ITALIC.toString();
             button.iconOnColor = Theme.toHexColor(new Color(16777120));
             button.iconOffColor = Theme.toHexColor(new Color(14737632));
             button.iconHoverColor = Theme.toHexColor(new Color(16777120));
@@ -220,7 +221,8 @@ public class ThemePresets
             toggle.height = 20;
             toggle.tooltipOnStyle = EnumChatFormatting.WHITE.toString();
             toggle.tooltipOffStyle = EnumChatFormatting.WHITE.toString();
-            toggle.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString() + EnumChatFormatting.ITALIC.toString();
+            toggle.tooltipDisabledStyle = EnumChatFormatting.DARK_GRAY.toString()
+                + EnumChatFormatting.ITALIC.toString();
             toggle.iconOnColor = Theme.toHexColor(Color.white);
             toggle.iconOffColor = Theme.toHexColor(Color.gray);
             toggle.iconHoverColor = Theme.toHexColor(new Color(16777120));
@@ -267,7 +269,9 @@ public class ThemePresets
             minimapSquare.labelBottomMargin = 4;
             minimapSquare.top = minimapSquare.bottom = new Theme.ImageSpec(1, 8);
             minimapSquare.left = minimapSquare.right = new Theme.ImageSpec(8, 1);
-            minimapSquare.topLeft = minimapSquare.topRight = minimapSquare.bottomRight = minimapSquare.bottomLeft = new Theme.ImageSpec(8, 8);
+            minimapSquare.topLeft = minimapSquare.topRight = minimapSquare.bottomRight = minimapSquare.bottomLeft = new Theme.ImageSpec(
+                8,
+                8);
             minimapSquare.frameColor = Theme.toHexColor(Color.lightGray);
             minimapSquare.fpsLabel = commonLabel;
             minimapSquare.locationLabel = commonLabel;

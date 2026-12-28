@@ -1,26 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model;
-
-import com.google.common.base.Joiner;
-import com.google.common.base.Strings;
-import cpw.mods.fml.common.registry.GameData;
-import cpw.mods.fml.common.registry.GameRegistry;
-import journeymap.client.JourneymapClient;
-import journeymap.client.forge.helper.ForgeHelper;
-import journeymap.client.log.LogFormatter;
-import journeymap.client.log.StatTimer;
-import journeymap.client.model.mod.ModBlockDelegate;
-import journeymap.client.model.mod.vanilla.VanillaColorHandler;
-import journeymap.common.Journeymap;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockAir;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,14 +15,34 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockAir;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+
+import com.google.common.base.Joiner;
+import com.google.common.base.Strings;
+
+import cpw.mods.fml.common.registry.GameData;
+import cpw.mods.fml.common.registry.GameRegistry;
+import journeymap.client.JourneymapClient;
+import journeymap.client.forge.helper.ForgeHelper;
+import journeymap.client.log.LogFormatter;
+import journeymap.client.log.StatTimer;
+import journeymap.client.model.mod.ModBlockDelegate;
+import journeymap.client.model.mod.vanilla.VanillaColorHandler;
+import journeymap.common.Journeymap;
+
 /**
- * Block + meta = BlockMetaData.  Carries color, flags, and other
+ * Block + meta = BlockMetaData. Carries color, flags, and other
  * data points specific to a Block+meta combination.
  */
-public class BlockMD
-{
+public class BlockMD {
+
     public static final EnumSet<Flag> FlagsPlantAndCrop = EnumSet.of(Flag.Plant, Flag.Crop);
-    public static final EnumSet<Flag> FlagsBiomeColored = EnumSet.of(Flag.Grass, Flag.Foliage, Flag.Water, Flag.CustomBiomeColor);
+    public static final EnumSet<Flag> FlagsBiomeColored = EnumSet
+        .of(Flag.Grass, Flag.Foliage, Flag.Water, Flag.CustomBiomeColor);
     private static final Map<Block, Map<Integer, BlockMD>> cache = new HashMap<>();
     private static final Map<Block, int[]> blockMetaCache = new HashMap<>();
     public static BlockMD AIRBLOCK;
@@ -63,16 +66,22 @@ public class BlockMD
     /**
      * Private constructor.
      */
-    private BlockMD(Block block, int meta)
-    {
-        this(block, meta, GameRegistry.findUniqueIdentifierFor(block), BlockMD.getBlockName(block, meta), 1F, 1, EnumSet.noneOf(BlockMD.Flag.class));
+    private BlockMD(Block block, int meta) {
+        this(
+            block,
+            meta,
+            GameRegistry.findUniqueIdentifierFor(block),
+            BlockMD.getBlockName(block, meta),
+            1F,
+            1,
+            EnumSet.noneOf(BlockMD.Flag.class));
     }
 
     /**
      * Private constructor
      */
-    private BlockMD(Block block, int meta, GameRegistry.UniqueIdentifier uid, String name, Float alpha, int textureSide, EnumSet<Flag> flags)
-    {
+    private BlockMD(Block block, int meta, GameRegistry.UniqueIdentifier uid, String name, Float alpha, int textureSide,
+        EnumSet<Flag> flags) {
         this.block = block;
         this.meta = meta;
         this.uid = uid;
@@ -81,8 +90,7 @@ public class BlockMD
         this.textureSide = textureSide;
         this.flags = flags;
         this.blockColorHandler = VanillaColorHandler.INSTANCE;
-        if (block != null)
-        {
+        if (block != null) {
             modBlockDelegate.initialize(this);
         }
     }
@@ -90,8 +98,7 @@ public class BlockMD
     /**
      * Preloads the cache with all registered blocks and their subblocks.
      */
-    public static void reset()
-    {
+    public static void reset() {
         StatTimer timer = StatTimer.get("BlockMD.reset", 0, 2000);
         timer.start();
         cache.clear();
@@ -100,8 +107,22 @@ public class BlockMD
         modBlockDelegate = new ModBlockDelegate();
 
         // Dummy blocks
-        AIRBLOCK = new BlockMD(Blocks.air, 0, new GameRegistry.UniqueIdentifier("minecraft:air"), "Air", 0f, 1, EnumSet.of(BlockMD.Flag.HasAir));
-        VOIDBLOCK = new BlockMD(null, 0, new GameRegistry.UniqueIdentifier("journeymap:void"), "Void", 0f, 1, EnumSet.noneOf(BlockMD.Flag.class));
+        AIRBLOCK = new BlockMD(
+            Blocks.air,
+            0,
+            new GameRegistry.UniqueIdentifier("minecraft:air"),
+            "Air",
+            0f,
+            1,
+            EnumSet.of(BlockMD.Flag.HasAir));
+        VOIDBLOCK = new BlockMD(
+            null,
+            0,
+            new GameRegistry.UniqueIdentifier("journeymap:void"),
+            "Void",
+            0f,
+            1,
+            EnumSet.noneOf(BlockMD.Flag.class));
 
         // Load all registered block+metas
         Collection<BlockMD> all = getAll();
@@ -110,7 +131,8 @@ public class BlockMD
         VanillaColorHandler.INSTANCE.setExplicitColors();
 
         timer.stop();
-        Journeymap.getLogger().info("Built BlockMD cache ({}) : {}", all.size(), timer.getLogReportString());
+        Journeymap.getLogger()
+            .info("Built BlockMD cache ({}) : {}", all.size(), timer.getLogReportString());
     }
 
     /**
@@ -118,14 +140,12 @@ public class BlockMD
      *
      * @return
      */
-    public static Collection<BlockMD> getAll()
-    {
+    public static Collection<BlockMD> getAll() {
         List<BlockMD> allBlockMDs = new ArrayList<BlockMD>(512);
-        for (Block block : GameData.getBlockRegistry().typeSafeIterable())
-        {
+        for (Block block : GameData.getBlockRegistry()
+            .typeSafeIterable()) {
             int[] metas = BlockMD.getMetaValuesForBlock(block);
-            for (int meta : metas)
-            {
+            for (int meta : metas) {
                 allBlockMDs.add(get(block, meta, metas.length));
             }
         }
@@ -135,41 +155,37 @@ public class BlockMD
     /**
      * Retrieves a BlockMD instance corresponding to chunk-local coords.
      */
-    public static BlockMD getBlockMD(ChunkMD chunkMd, int localX, int y, int localZ)
-    {
-        try
-        {
-            if (y >= 0)
-            {
+    public static BlockMD getBlockMD(ChunkMD chunkMd, int localX, int y, int localZ) {
+        try {
+            if (y >= 0) {
                 Block block = chunkMd.getBlock(localX, y, localZ);
 
-                if (block instanceof BlockAir)
-                {
+                if (block instanceof BlockAir) {
                     return AIRBLOCK;
-                }
-                else
-                {
+                } else {
                     int meta = chunkMd.getBlockMeta(localX, y, localZ);
                     BlockMD blockMD = get(block, meta);
-                    if (blockMD.hasFlag(Flag.SpecialHandling))
-                    {
+                    if (blockMD.hasFlag(Flag.SpecialHandling)) {
                         BlockMD delegated = ModBlockDelegate.handleBlock(chunkMd, blockMD, localX, y, localZ);
-                        if (delegated != null)
-                        {
+                        if (delegated != null) {
                             blockMD = delegated;
                         }
                     }
                     return blockMD;
                 }
-            }
-            else
-            {
+            } else {
                 return VOIDBLOCK;
             }
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().error("Can't get blockId/meta for chunk {},{} block {},{},{} : {}", chunkMd.getChunk().xPosition, chunkMd.getChunk().zPosition, localX, y, localZ, LogFormatter.toString(e));
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .error(
+                    "Can't get blockId/meta for chunk {},{} block {},{},{} : {}",
+                    chunkMd.getChunk().xPosition,
+                    chunkMd.getChunk().zPosition,
+                    localX,
+                    y,
+                    localZ,
+                    LogFormatter.toString(e));
             return AIRBLOCK;
         }
     }
@@ -177,8 +193,7 @@ public class BlockMD
     /**
      * Retrieves/lazy-creates the corresponding BlockMD instance.
      */
-    public static BlockMD get(Block block, int meta)
-    {
+    public static BlockMD get(Block block, int meta) {
         return get(block, meta, null);
     }
 
@@ -186,20 +201,15 @@ public class BlockMD
      * Retrieves/lazy-creates the corresponding BlockMD instance,
      * preinitializing the inner map to subBlocks size if needed.
      */
-    private static BlockMD get(Block block, int meta, Integer subBlocks)
-    {
-        try
-        {
-            if (block == null)
-            {
+    private static BlockMD get(Block block, int meta, Integer subBlocks) {
+        try {
+            if (block == null) {
                 return AIRBLOCK;
             }
 
             Map<Integer, BlockMD> map = cache.get(block);
-            if (map == null)
-            {
-                if (subBlocks == null)
-                {
+            if (map == null) {
+                if (subBlocks == null) {
                     subBlocks = BlockMD.getMetaValuesForBlock(block).length;
                 }
                 int size = (int) Math.ceil(Math.max(1, subBlocks) * 1.25);
@@ -208,11 +218,9 @@ public class BlockMD
             }
 
             BlockMD blockMD = map.get(meta);
-            if (blockMD == null)
-            {
+            if (blockMD == null) {
                 GameRegistry.UniqueIdentifier uid = GameRegistry.findUniqueIdentifierFor(block);
-                if (uid == null)
-                {
+                if (uid == null) {
                     return AIRBLOCK;
                 }
                 blockMD = new BlockMD(block, meta);
@@ -220,44 +228,41 @@ public class BlockMD
             }
 
             return blockMD;
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().error("Can't get blockId/meta for block {} meta {} : {}", block, meta, LogFormatter.toString(e));
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .error("Can't get blockId/meta for block {} meta {} : {}", block, meta, LogFormatter.toString(e));
             return AIRBLOCK;
         }
     }
 
-    public static void debug()
-    {
-        for (BlockMD blockMD : getAll())
-        {
-            Journeymap.getLogger().info(blockMD);
+    public static void debug() {
+        for (BlockMD blockMD : getAll()) {
+            Journeymap.getLogger()
+                .info(blockMD);
         }
     }
 
     /**
      * Get a displayname for the block.
      */
-    private static String getBlockName(Block block, int meta)
-    {
+    private static String getBlockName(Block block, int meta) {
         String name = null;
-        try
-        {
+        try {
             name = ForgeHelper.INSTANCE.getBlockName(block, meta);
-            if (name == null)
-            {
-                name = block.getUnlocalizedName().replaceAll("tile.", "").replaceAll("Block", "");
+            if (name == null) {
+                name = block.getUnlocalizedName()
+                    .replaceAll("tile.", "")
+                    .replaceAll("Block", "");
             }
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().debug("Displayname not available for {}", name);
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .debug("Displayname not available for {}", name);
         }
 
-        if (Strings.isNullOrEmpty(name))
-        {
-            name = block.getClass().getSimpleName().replaceAll("Block", "");
+        if (Strings.isNullOrEmpty(name)) {
+            name = block.getClass()
+                .getSimpleName()
+                .replaceAll("Block", "");
         }
         return name;
     }
@@ -265,40 +270,32 @@ public class BlockMD
     /**
      * Gets the meta variants possible for a given Block.
      */
-    public static int[] getMetaValuesForBlock(Block block)
-    {
+    public static int[] getMetaValuesForBlock(Block block) {
         final int[] cached = blockMetaCache.get(block);
         if (cached != null) return cached;
 
         Set<Integer> metas = new HashSet<>();
-        try
-        {
+        try {
             Item item = Item.getItemFromBlock(block);
-            if (item == null)
-            {
+            if (item == null) {
                 metas.add(0);
-            }
-            else
-            {
+            } else {
                 ArrayList<ItemStack> subBlocks = new ArrayList<ItemStack>();
                 block.getSubBlocks(item, null, subBlocks);
-                for (ItemStack subBlockStack : subBlocks)
-                {
+                for (ItemStack subBlockStack : subBlocks) {
                     // Item.getDamage(ItemStack) is an equivalent of ItemStack.getItemDamage() but faster,
                     // because we're skipping the Item delegate lookup which would always return the same Item
                     metas.add(item.getDamage(subBlockStack));
                 }
             }
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().error("Couldn't get subblocks for block {}: {}", block, e);
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .error("Couldn't get subblocks for block {}: {}", block, e);
         }
 
         int i = 0;
         final int[] arr = new int[metas.size()];
-        for (Integer meta : metas)
-        {
+        for (Integer meta : metas) {
             arr[i++] = meta;
         }
         blockMetaCache.put(block, arr);
@@ -308,17 +305,14 @@ public class BlockMD
     /**
      * Get all BlockMD variations for a given block.
      */
-    public static Collection<BlockMD> getAllBlockMDs(Block block)
-    {
-        if (cache.isEmpty())
-        {
+    public static Collection<BlockMD> getAllBlockMDs(Block block) {
+        if (cache.isEmpty()) {
             reset();
         }
 
         int[] metas = BlockMD.getMetaValuesForBlock(block);
         List<BlockMD> list = new ArrayList<>(metas.length);
-        for (int meta : metas)
-        {
+        for (int meta : metas) {
             list.add(BlockMD.get(block, meta, metas.length));
         }
         return list;
@@ -327,34 +321,30 @@ public class BlockMD
     /**
      * Set flags on all BlockMD variations of Block.
      */
-    public static void setAllFlags(Block block, BlockMD.Flag... flags)
-    {
-        for (BlockMD blockMD : BlockMD.getAllBlockMDs(block))
-        {
+    public static void setAllFlags(Block block, BlockMD.Flag... flags) {
+        for (BlockMD blockMD : BlockMD.getAllBlockMDs(block)) {
             blockMD.addFlags(flags);
         }
-        Journeymap.getLogger().debug("{} flags set: {}", block.getUnlocalizedName(), flags);
+        Journeymap.getLogger()
+            .debug("{} flags set: {}", block.getUnlocalizedName(), flags);
     }
 
     /**
      * Set alpha on all BlockMD variations of Block.
      */
-    public static void setAllAlpha(Block block, Float alpha)
-    {
-        for (BlockMD blockMD : BlockMD.getAllBlockMDs(block))
-        {
+    public static void setAllAlpha(Block block, Float alpha) {
+        for (BlockMD blockMD : BlockMD.getAllBlockMDs(block)) {
             blockMD.setAlpha(alpha);
         }
-        Journeymap.getLogger().debug("{} alpha set: {}", block.getUnlocalizedName(), alpha);
+        Journeymap.getLogger()
+            .debug("{} alpha set: {}", block.getUnlocalizedName(), alpha);
     }
 
     /**
      * Set texture side on all BlockMD variations of Block.
      */
-    public static void setTextureSide(Block block, int side)
-    {
-        for (BlockMD blockMD : BlockMD.getAllBlockMDs(block))
-        {
+    public static void setTextureSide(Block block, int side) {
+        for (BlockMD blockMD : BlockMD.getAllBlockMDs(block)) {
             blockMD.setTextureSide(side);
         }
     }
@@ -365,8 +355,7 @@ public class BlockMD
      * @param checkFlag the flag to check for
      * @return true if found
      */
-    public boolean hasFlag(Flag checkFlag)
-    {
+    public boolean hasFlag(Flag checkFlag) {
         return flags.contains(checkFlag);
     }
 
@@ -376,12 +365,9 @@ public class BlockMD
      * @param checkFlags the flags to check for
      * @return true if found
      */
-    public boolean hasAnyFlag(EnumSet<Flag> checkFlags)
-    {
-        for (Flag flag : checkFlags)
-        {
-            if (flags.contains(flag))
-            {
+    public boolean hasAnyFlag(EnumSet<Flag> checkFlags) {
+        for (Flag flag : checkFlags) {
+            if (flags.contains(flag)) {
                 return true;
             }
         }
@@ -391,86 +377,70 @@ public class BlockMD
     /**
      * Add flags.
      */
-    public void addFlags(Flag... addFlags)
-    {
+    public void addFlags(Flag... addFlags) {
         Collections.addAll(this.flags, addFlags);
     }
 
     /**
      * Add flags.
      */
-    public void addFlags(Collection<Flag> addFlags)
-    {
+    public void addFlags(Collection<Flag> addFlags) {
         this.flags.addAll(addFlags);
     }
 
     /**
      * Clear flags
      */
-    public void clearFlags()
-    {
+    public void clearFlags() {
         this.flags.clear();
     }
 
     /**
      * Gets block color using world coordinates.
      */
-    public int getColor(ChunkMD chunkMD, int globalX, int y, int globalZ)
-    {
+    public int getColor(ChunkMD chunkMD, int globalX, int y, int globalZ) {
         return blockColorHandler.getBlockColor(chunkMD, this, globalX, y, globalZ);
     }
 
-    public boolean hasColor()
-    {
+    public boolean hasColor() {
         return this.hasColor;
     }
 
-    public int getColor()
-    {
+    public int getColor() {
         return this.color;
     }
 
-    public void setColor(int baseColor)
-    {
+    public void setColor(int baseColor) {
         this.hasColor = true;
         this.color = baseColor;
     }
 
-    public void setColor(Integer baseColor)
-    {
-        if (baseColor == null)
-        {
+    public void setColor(Integer baseColor) {
+        if (baseColor == null) {
             this.hasColor = false;
-        }
-        else
-        {
+        } else {
             this.hasColor = true;
             this.color = baseColor;
         }
     }
 
-    public boolean ensureColor()
-    {
-        if (!this.hasColor)
-        {
+    public boolean ensureColor() {
+        if (!this.hasColor) {
             this.setColor(this.blockColorHandler.getTextureColor(this));
             return this.hasColor;
         }
         return false;
     }
 
-    public void setBlockColorHandler(ModBlockDelegate.IModBlockColorHandler blockColorHandler)
-    {
+    public void setBlockColorHandler(ModBlockDelegate.IModBlockColorHandler blockColorHandler) {
         this.blockColorHandler = blockColorHandler;
     }
 
-    public String getIconName()
-    {
+    public String getIconName() {
         return iconName == null ? "" : iconName;
     }
 
-    public void setIconName(String iconName)
-    {
+    public void setIconName(String iconName) {
         this.iconName = iconName;
     }
 
@@ -479,8 +449,7 @@ public class BlockMD
      *
      * @return the alpha
      */
-    public float getAlpha()
-    {
+    public float getAlpha() {
         return alpha;
     }
 
@@ -489,17 +458,12 @@ public class BlockMD
      *
      * @param alpha the alpha
      */
-    public void setAlpha(float alpha)
-    {
+    public void setAlpha(float alpha) {
         this.alpha = alpha;
-        if (alpha < 1f)
-        {
+        if (alpha < 1f) {
             this.flags.add(Flag.Transparency);
-        }
-        else
-        {
-            if (this.hasFlag(Flag.Transparency))
-            {
+        } else {
+            if (this.hasFlag(Flag.Transparency)) {
                 this.flags.remove(Flag.Transparency);
             }
         }
@@ -510,10 +474,8 @@ public class BlockMD
      *
      * @return
      */
-    public boolean hasNoShadow()
-    {
-        if (hasFlag(Flag.NoShadow))
-        {
+    public boolean hasNoShadow() {
+        if (hasFlag(Flag.NoShadow)) {
             return true;
         }
 
@@ -525,8 +487,7 @@ public class BlockMD
      *
      * @return the block
      */
-    public Block getBlock()
-    {
+    public Block getBlock() {
         return block;
     }
 
@@ -535,8 +496,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean hasTranparency()
-    {
+    public boolean hasTranparency() {
         return hasFlag(Flag.Transparency);
     }
 
@@ -545,8 +505,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isAir()
-    {
+    public boolean isAir() {
         return block instanceof BlockAir || hasFlag(Flag.HasAir);
     }
 
@@ -555,8 +514,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isIce()
-    {
+    public boolean isIce() {
         return block == Blocks.ice;
     }
 
@@ -565,8 +523,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isTorch()
-    {
+    public boolean isTorch() {
         return block == Blocks.torch || block == Blocks.redstone_torch || block == Blocks.unlit_redstone_torch;
     }
 
@@ -575,8 +532,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isWater()
-    {
+    public boolean isWater() {
         return hasFlag(Flag.Water);
     }
 
@@ -585,8 +541,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isTransparentRoof()
-    {
+    public boolean isTransparentRoof() {
         return hasFlag(Flag.TransparentRoof);
     }
 
@@ -595,8 +550,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isLava()
-    {
+    public boolean isLava() {
         return block == Blocks.lava || block == Blocks.flowing_lava;
     }
 
@@ -605,8 +559,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isFoliage()
-    {
+    public boolean isFoliage() {
         return hasFlag(Flag.Foliage);
     }
 
@@ -615,8 +568,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isGrass()
-    {
+    public boolean isGrass() {
         return hasFlag(Flag.Grass);
     }
 
@@ -625,8 +577,7 @@ public class BlockMD
      *
      * @return the name
      */
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
@@ -635,8 +586,7 @@ public class BlockMD
      *
      * @return
      */
-    public GameRegistry.UniqueIdentifier getUid()
-    {
+    public GameRegistry.UniqueIdentifier getUid() {
         return uid;
     }
 
@@ -645,8 +595,7 @@ public class BlockMD
      *
      * @return
      */
-    public int getMeta()
-    {
+    public int getMeta() {
         return meta;
     }
 
@@ -655,8 +604,7 @@ public class BlockMD
      *
      * @return
      */
-    public EnumSet<Flag> getFlags()
-    {
+    public EnumSet<Flag> getFlags() {
         return flags;
     }
 
@@ -665,8 +613,7 @@ public class BlockMD
      *
      * @return the boolean
      */
-    public boolean isBiomeColored()
-    {
+    public boolean isBiomeColored() {
         return hasAnyFlag(FlagsBiomeColored);
     }
 
@@ -675,8 +622,7 @@ public class BlockMD
      *
      * @return
      */
-    public int getTextureSide()
-    {
+    public int getTextureSide() {
         return textureSide;
     }
 
@@ -685,8 +631,7 @@ public class BlockMD
      *
      * @param textureSide
      */
-    public void setTextureSide(int textureSide)
-    {
+    public void setTextureSide(int textureSide) {
         this.textureSide = textureSide;
     }
 
@@ -695,16 +640,14 @@ public class BlockMD
      *
      * @return
      */
-    public boolean hasOverrideMeta()
-    {
+    public boolean hasOverrideMeta() {
         return overrideMeta != null;
     }
 
     /**
      * Returns the override meta to use when deriving color.
      */
-    public int getOverrideMeta()
-    {
+    public int getOverrideMeta() {
         return overrideMeta;
     }
 
@@ -713,16 +656,14 @@ public class BlockMD
      *
      * @param overrideMeta
      */
-    public void setOverrideMeta(int overrideMeta)
-    {
+    public void setOverrideMeta(int overrideMeta) {
         this.overrideMeta = overrideMeta;
     }
 
     /**
      * Gets handler for special mod blocks.
      */
-    public ModBlockDelegate.IModBlockHandler getModBlockHandler()
-    {
+    public ModBlockDelegate.IModBlockHandler getModBlockHandler() {
         return modBlockHandler;
     }
 
@@ -731,39 +672,30 @@ public class BlockMD
      *
      * @param modBlockHandler
      */
-    public void setModBlockHandler(ModBlockDelegate.IModBlockHandler modBlockHandler)
-    {
+    public void setModBlockHandler(ModBlockDelegate.IModBlockHandler modBlockHandler) {
         this.modBlockHandler = modBlockHandler;
-        if (modBlockHandler == null)
-        {
+        if (modBlockHandler == null) {
             flags.remove(Flag.SpecialHandling);
-        }
-        else
-        {
+        } else {
             flags.add(Flag.SpecialHandling);
         }
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
         BlockMD blockMD = (BlockMD) o;
 
-        if (meta != blockMD.meta)
-        {
+        if (meta != blockMD.meta) {
             return false;
         }
-        if (!uid.equals(blockMD.uid))
-        {
+        if (!uid.equals(blockMD.uid)) {
             return false;
         }
 
@@ -771,24 +703,27 @@ public class BlockMD
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = uid.hashCode();
         result = 31 * result + meta;
         return result;
     }
 
     @Override
-    public String toString()
-    {
-        return String.format("BlockMD [%s:%s:%s] (%s)", uid.modId, uid.name, meta, Joiner.on(",").join(flags));
+    public String toString() {
+        return String.format(
+            "BlockMD [%s:%s:%s] (%s)",
+            uid.modId,
+            uid.name,
+            meta,
+            Joiner.on(",")
+                .join(flags));
     }
 
     /**
      * Flags indicating special behaviors of Blocks.
      */
-    public enum Flag
-    {
+    public enum Flag {
         /**
          * Block should be treated like air.
          */

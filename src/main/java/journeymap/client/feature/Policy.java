@@ -1,23 +1,24 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.feature;
-
-import journeymap.client.forge.helper.ForgeHelper;
-import net.minecraft.client.Minecraft;
-import net.minecraft.server.integrated.IntegratedServer;
 
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.integrated.IntegratedServer;
+
+import journeymap.client.forge.helper.ForgeHelper;
+
 /**
  * Couples a feature with the contexts in which it is permitted.
  */
-public class Policy
-{
+public class Policy {
+
     static Minecraft mc = ForgeHelper.INSTANCE.getClient();
     final Feature feature;
     final boolean allowInSingleplayer;
@@ -26,8 +27,7 @@ public class Policy
     /**
      * Constructor.
      */
-    public Policy(Feature feature, boolean allowInSingleplayer, boolean allowInMultiplayer)
-    {
+    public Policy(Feature feature, boolean allowInSingleplayer, boolean allowInMultiplayer) {
         this.feature = feature;
         this.allowInSingleplayer = allowInSingleplayer;
         this.allowInMultiplayer = allowInMultiplayer;
@@ -40,8 +40,7 @@ public class Policy
      * @param allowInMultiplayer
      * @return
      */
-    public static Set<Policy> bulkCreate(boolean allowInSingleplayer, boolean allowInMultiplayer)
-    {
+    public static Set<Policy> bulkCreate(boolean allowInSingleplayer, boolean allowInMultiplayer) {
         return bulkCreate(Feature.all(), allowInSingleplayer, allowInMultiplayer);
     }
 
@@ -52,11 +51,10 @@ public class Policy
      * @param allowInMultiplayer
      * @return
      */
-    public static Set<Policy> bulkCreate(EnumSet<Feature> features, boolean allowInSingleplayer, boolean allowInMultiplayer)
-    {
+    public static Set<Policy> bulkCreate(EnumSet<Feature> features, boolean allowInSingleplayer,
+        boolean allowInMultiplayer) {
         Set<Policy> policies = new HashSet<Policy>();
-        for (Feature feature : features)
-        {
+        for (Feature feature : features) {
             policies.add(new Policy(feature, allowInSingleplayer, allowInMultiplayer));
         }
         return policies;
@@ -67,23 +65,17 @@ public class Policy
      *
      * @return true if allowed
      */
-    public boolean isCurrentlyAllowed()
-    {
-        if (allowInSingleplayer == allowInMultiplayer)
-        {
+    public boolean isCurrentlyAllowed() {
+        if (allowInSingleplayer == allowInMultiplayer) {
             return allowInSingleplayer;
-        }
-        else
-        {
+        } else {
             IntegratedServer server = mc.getIntegratedServer();
             boolean isSinglePlayer = (server != null) && !server.getPublic();
 
-            if (allowInSingleplayer && isSinglePlayer)
-            {
+            if (allowInSingleplayer && isSinglePlayer) {
                 return true;
             }
-            if (allowInMultiplayer && !isSinglePlayer)
-            {
+            if (allowInMultiplayer && !isSinglePlayer) {
                 return true;
             }
         }
@@ -91,29 +83,23 @@ public class Policy
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
         Policy policy = (Policy) o;
 
-        if (allowInMultiplayer != policy.allowInMultiplayer)
-        {
+        if (allowInMultiplayer != policy.allowInMultiplayer) {
             return false;
         }
-        if (allowInSingleplayer != policy.allowInSingleplayer)
-        {
+        if (allowInSingleplayer != policy.allowInSingleplayer) {
             return false;
         }
-        if (feature != policy.feature)
-        {
+        if (feature != policy.feature) {
             return false;
         }
 
@@ -121,8 +107,7 @@ public class Policy
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = feature.hashCode();
         result = 31 * result + (allowInSingleplayer ? 1 : 0);
         result = 31 * result + (allowInMultiplayer ? 1 : 0);

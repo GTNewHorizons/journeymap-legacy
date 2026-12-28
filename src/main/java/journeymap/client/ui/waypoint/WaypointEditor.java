@@ -1,9 +1,25 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.waypoint;
+
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Image;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Collection;
+
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.WorldProvider;
+
+import org.lwjgl.input.Keyboard;
 
 import journeymap.client.Constants;
 import journeymap.client.JourneymapClient;
@@ -19,28 +35,17 @@ import journeymap.client.render.texture.TextureCache;
 import journeymap.client.render.texture.TextureImpl;
 import journeymap.client.ui.UIManager;
 import journeymap.client.ui.component.Button;
-import journeymap.client.ui.component.*;
+import journeymap.client.ui.component.ButtonList;
+import journeymap.client.ui.component.JmUI;
+import journeymap.client.ui.component.OnOffButton;
 import journeymap.client.ui.component.ScrollPane;
 import journeymap.client.ui.component.TextField;
 import journeymap.client.ui.fullscreen.Fullscreen;
 import journeymap.client.ui.option.LocationFormat;
 import journeymap.client.waypoint.WaypointStore;
 import journeymap.common.Journeymap;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.util.MathHelper;
-import net.minecraft.world.WorldProvider;
-import org.lwjgl.input.Keyboard;
 
-import java.awt.*;
-import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.Collection;
-
-public class WaypointEditor extends JmUI
-{
+public class WaypointEditor extends JmUI {
 
     private final TextureImpl wpTexture;
     private final TextureImpl colorPickTexture;
@@ -81,14 +86,14 @@ public class WaypointEditor extends JmUI
     private Waypoint editedWaypoint;
     private ButtonList bottomButtons;
 
-    public WaypointEditor(Waypoint waypoint, boolean isNew, JmUI returnDisplay)
-    {
+    public WaypointEditor(Waypoint waypoint, boolean isNew, JmUI returnDisplay) {
         super(Constants.getString(isNew ? "jm.waypoint.new_title" : "jm.waypoint.edit_title"), returnDisplay);
         this.originalWaypoint = waypoint;
         this.editedWaypoint = new Waypoint(originalWaypoint);
         this.isNew = isNew;
         this.wpTexture = waypoint.getTexture();
-        this.colorPickTexture = TextureCache.instance().getColorPicker();
+        this.colorPickTexture = TextureCache.instance()
+            .getColorPicker();
         this.colorPickRect = new Rectangle2D.Double(0, 0, colorPickTexture.getWidth(), colorPickTexture.getHeight());
         this.colorPickImg = colorPickTexture.getImage();
     }
@@ -97,10 +102,8 @@ public class WaypointEditor extends JmUI
      * Adds the buttons (and other controls) to the screen in question.
      */
     @Override
-    public void initGui()
-    {
-        try
-        {
+    public void initGui() {
+        try {
             Keyboard.enableRepeatEvents(true);
 
             FullMapProperties fullMapProperties = JourneymapClient.getFullMapProperties();
@@ -108,22 +111,21 @@ public class WaypointEditor extends JmUI
             locationFormatKeys = locationFormat.getFormatKeys(fullMapProperties.locationFormat.get());
 
             // Update player pos
-            String pos = locationFormatKeys.format(fullMapProperties.locationFormatVerbose.get(),
-                    MathHelper.floor_double(mc.thePlayer.posX),
-                    MathHelper.floor_double(mc.thePlayer.posZ),
-                    MathHelper.floor_double(ForgeHelper.INSTANCE.getEntityBoundingBox(mc.thePlayer).minY),
-                    MathHelper.floor_double(mc.thePlayer.chunkCoordY));
+            String pos = locationFormatKeys.format(
+                fullMapProperties.locationFormatVerbose.get(),
+                MathHelper.floor_double(mc.thePlayer.posX),
+                MathHelper.floor_double(mc.thePlayer.posZ),
+                MathHelper.floor_double(ForgeHelper.INSTANCE.getEntityBoundingBox(mc.thePlayer).minY),
+                MathHelper.floor_double(mc.thePlayer.chunkCoordY));
             currentLocation = Constants.getString("jm.waypoint.current_location", " " + pos);
 
-            if (this.fieldList.isEmpty())
-            {
+            if (this.fieldList.isEmpty()) {
                 FontRenderer fr = getFontRenderer();
 
                 fieldName = new TextField(originalWaypoint.getName(), fr, 160, 20);
-                //fieldName.setMinLength(1);
+                // fieldName.setMinLength(1);
                 fieldName.setFocused(true);
-                if (isNew)
-                {
+                if (isNew) {
                     fieldName.setCursorPositionEnd();
                     fieldName.setSelectionPos(0);
                 }
@@ -164,27 +166,31 @@ public class WaypointEditor extends JmUI
 
                 Collection<Integer> wpDims = originalWaypoint.getDimensions();
 
-                for (WorldProvider provider : WorldData.getDimensionProviders(WaypointStore.instance().getLoadedDimensions()))
-                {
+                for (WorldProvider provider : WorldData.getDimensionProviders(
+                    WaypointStore.instance()
+                        .getLoadedDimensions())) {
                     int dim = ForgeHelper.INSTANCE.getDimension(provider);
                     String dimName = Integer.toString(dim);
-                    try
-                    {
+                    try {
                         dimName = WorldData.getSafeDimensionName(provider);
-                    }
-                    catch (Exception e)
-                    {
+                    } catch (Exception e) {
                         JMLogger.logOnce("Can't get dimension name from provider: ", e);
                     }
                     dimButtonList.add(new DimensionButton(0, dim, dimName, wpDims.contains(dim)));
                 }
 
-                dimScrollPane = new ScrollPane(mc, 0, 0, dimButtonList, dimButtonList.get(0).getHeight(), 4);
+                dimScrollPane = new ScrollPane(
+                    mc,
+                    0,
+                    0,
+                    dimButtonList,
+                    dimButtonList.get(0)
+                        .getHeight(),
+                    4);
                 dimScrollPane.setShowSelectionBox(false);
             }
 
-            if (this.buttonList.isEmpty())
-            {
+            if (this.buttonList.isEmpty()) {
                 String on = Constants.getString("jm.common.on");
                 String off = Constants.getString("jm.common.off");
                 String enableOn = Constants.getString("jm.waypoint.enable", on);
@@ -192,7 +198,7 @@ public class WaypointEditor extends JmUI
 
                 buttonRandomize = new Button(Constants.getString("jm.waypoint.randomize")); //$NON-NLS-1$
 
-                buttonEnable = new OnOffButton(enableOn, enableOff, true); //$NON-NLS-1$
+                buttonEnable = new OnOffButton(enableOn, enableOff, true); // $NON-NLS-1$
                 buttonEnable.setToggled(originalWaypoint.isEnable());
 
                 buttonRemove = new Button(Constants.getString("jm.waypoint.remove")); //$NON-NLS-1$
@@ -219,12 +225,11 @@ public class WaypointEditor extends JmUI
                 validate();
             }
 
-
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error(LogFormatter.toString(t));
-            UIManager.getInstance().closeAll();
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error(LogFormatter.toString(t));
+            UIManager.getInstance()
+                .closeAll();
         }
     }
 
@@ -232,8 +237,7 @@ public class WaypointEditor extends JmUI
      * Center buttons in UI.
      */
     @Override
-    protected void layoutButtons()
-    {
+    protected void layoutButtons() {
         // Buttons
         initGui();
 
@@ -265,9 +269,10 @@ public class WaypointEditor extends JmUI
         fieldName.setWidth(leftWidth);
         fieldName.setX(leftX);
         fieldName.setY(leftRowY);
-        if (!fieldName.isFocused())
-        {
-            fieldName.setSelectionPos(fieldName.getText().length());
+        if (!fieldName.isFocused()) {
+            fieldName.setSelectionPos(
+                fieldName.getText()
+                    .length());
         }
         fieldName.drawTextBox();
 
@@ -286,7 +291,10 @@ public class WaypointEditor extends JmUI
         drawLabelAndField(labelR, fieldR, leftX, leftRowY);
         drawLabelAndField(labelG, fieldG, fieldR.getX() + fieldR.getWidth() + hgap, leftRowY);
         drawLabelAndField(labelB, fieldB, fieldG.getX() + fieldG.getWidth() + hgap, leftRowY);
-        buttonRandomize.setWidth(4 + Math.max(fieldB.getX() + fieldB.getWidth() - fieldR.getX(), 10 + fr.getStringWidth(buttonRandomize.displayString)));
+        buttonRandomize.setWidth(
+            4 + Math.max(
+                fieldB.getX() + fieldB.getWidth() - fieldR.getX(),
+                10 + fr.getStringWidth(buttonRandomize.displayString)));
         buttonRandomize.setPosition(fieldR.getX() - 2, leftRowY += vgap);
 
         // Color picker
@@ -330,8 +338,7 @@ public class WaypointEditor extends JmUI
     }
 
     @Override
-    public void drawScreen(int x, int y, float par3)
-    {
+    public void drawScreen(int x, int y, float par3) {
         drawBackground(0);
 
         validate();
@@ -340,10 +347,20 @@ public class WaypointEditor extends JmUI
 
         dimScrollPane.drawScreen(x, y, par3);
 
-        DrawUtil.drawLabel(currentLocation, width / 2, height, DrawUtil.HAlign.Center, DrawUtil.VAlign.Above, RGB.BLACK_RGB, 255, RGB.LIGHT_GRAY_RGB, 255, 1, true);
+        DrawUtil.drawLabel(
+            currentLocation,
+            width / 2,
+            height,
+            DrawUtil.HAlign.Center,
+            DrawUtil.VAlign.Above,
+            RGB.BLACK_RGB,
+            255,
+            RGB.LIGHT_GRAY_RGB,
+            255,
+            1,
+            true);
 
-        for (int k = 0; k < this.buttonList.size(); ++k)
-        {
+        for (int k = 0; k < this.buttonList.size(); ++k) {
             GuiButton guibutton = (GuiButton) this.buttonList.get(k);
             guibutton.drawButton(this.mc, x, y);
         }
@@ -352,20 +369,18 @@ public class WaypointEditor extends JmUI
         drawLogo();
     }
 
-    protected void drawWaypoint(int x, int y)
-    {
+    protected void drawWaypoint(int x, int y) {
         DrawUtil.drawColoredImage(wpTexture, 255, currentColor, x, y - (wpTexture.getHeight() / 2), 0);
     }
 
-    protected void drawColorPicker(int x, int y, float size)
-    {
+    protected void drawColorPicker(int x, int y, float size) {
         int sizeI = (int) size;
         drawRect(x - 1, y - 1, x + sizeI + 1, y + sizeI + 1, -6250336);
 
-        if (colorPickRect.width != size)
-        {
+        if (colorPickRect.width != size) {
             // Updated scaled image only when necessary
-            Image image = colorPickTexture.getImage().getScaledInstance(sizeI, sizeI, Image.SCALE_FAST);
+            Image image = colorPickTexture.getImage()
+                .getScaledInstance(sizeI, sizeI, Image.SCALE_FAST);
             colorPickImg = new BufferedImage(sizeI, sizeI, BufferedImage.TYPE_INT_RGB);
 
             Graphics g = colorPickImg.createGraphics();
@@ -376,12 +391,10 @@ public class WaypointEditor extends JmUI
         float scale = size / colorPickTexture.getWidth();
         DrawUtil.drawImage(colorPickTexture, x, y, false, scale, 0);
 
-
-        //drawRect(x, y, x + sizeI, y + sizeI, -16777216);
+        // drawRect(x, y, x + sizeI, y + sizeI, -16777216);
     }
 
-    protected void drawLabelAndField(String label, TextField field, int x, int y)
-    {
+    protected void drawLabelAndField(String label, TextField field, int x, int y) {
         field.setX(x);
         field.setY(y);
         FontRenderer fr = getFontRenderer();
@@ -390,15 +403,12 @@ public class WaypointEditor extends JmUI
         field.drawTextBox();
     }
 
-    protected void drawLabel(String label, int x, int y)
-    {
+    protected void drawLabel(String label, int x, int y) {
         drawString(getFontRenderer(), label, x, y, Color.cyan.getRGB());
     }
 
-    protected void keyTyped(char par1, int par2)
-    {
-        switch (par2)
-        {
+    protected void keyTyped(char par1, int par2) {
+        switch (par2) {
             case Keyboard.KEY_ESCAPE:
                 closeAndReturn();
                 return;
@@ -413,11 +423,9 @@ public class WaypointEditor extends JmUI
                 break;
         }
 
-        for (GuiTextField field : fieldList)
-        {
+        for (GuiTextField field : fieldList) {
             boolean done = field.textboxKeyTyped(par1, par2);
-            if (done)
-            {
+            if (done) {
                 break;
             }
         }
@@ -427,42 +435,35 @@ public class WaypointEditor extends JmUI
     }
 
     @Override
-    protected void mouseClickMove(int par1, int par2, int par3, long par4)
-    {
+    protected void mouseClickMove(int par1, int par2, int par3, long par4) {
         checkColorPicker(par1, par2);
     }
 
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton)
-    {
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         super.mouseClicked(mouseX, mouseY, mouseButton);
-        for (GuiTextField field : fieldList)
-        {
+        for (GuiTextField field : fieldList) {
             field.mouseClicked(mouseX, mouseY, mouseButton);
         }
 
         checkColorPicker(mouseX, mouseY);
 
         Button button = dimScrollPane.mouseClicked(mouseX, mouseY, mouseButton);
-        if (button != null)
-        {
+        if (button != null) {
             actionPerformed(button);
         }
     }
 
-    protected void checkColorPicker(int mouseX, int mouseY)
-    {
-        if (colorPickRect.contains(mouseX, mouseY))
-        {
+    protected void checkColorPicker(int mouseX, int mouseY) {
+        if (colorPickRect.contains(mouseX, mouseY)) {
             int x = mouseX - (int) colorPickRect.x;
             int y = mouseY - (int) colorPickRect.y;
             setFormColor(colorPickImg.getRGB(x, y));
         }
     }
 
-    protected void setFormColor(int color)
-    {
-        //if(color!=null && color.equals(currentColor)) return;
+    protected void setFormColor(int color) {
+        // if(color!=null && color.equals(currentColor)) return;
 
         currentColor = color;
         fieldR.setText(Integer.toString((color >> 16) & 0xFF));
@@ -472,43 +473,33 @@ public class WaypointEditor extends JmUI
     }
 
     @Override
-    protected void actionPerformed(GuiButton guibutton)
-    {
-        if (dimButtonList.contains(guibutton))
-        {
+    protected void actionPerformed(GuiButton guibutton) {
+        if (dimButtonList.contains(guibutton)) {
             DimensionButton dimButton = (DimensionButton) guibutton;
             dimButton.toggle();
             updateWaypointFromForm();
-        }
-        else
-        {
-            if (guibutton == buttonRandomize)
-            {
+        } else {
+            if (guibutton == buttonRandomize) {
                 setRandomColor();
                 return;
             }
-            if (guibutton == buttonEnable)
-            {
+            if (guibutton == buttonEnable) {
                 buttonEnable.toggle();
                 return;
             }
-            if (guibutton == buttonRemove)
-            {
+            if (guibutton == buttonRemove) {
                 remove();
                 return;
             }
-            if (guibutton == buttonReset)
-            {
+            if (guibutton == buttonReset) {
                 resetForm();
                 return;
             }
-            if (guibutton == buttonSave)
-            {
+            if (guibutton == buttonSave) {
                 save();
                 return;
             }
-            if (guibutton == buttonClose)
-            {
+            if (guibutton == buttonClose) {
                 refreshAndClose(originalWaypoint);
                 return;
             }
@@ -516,78 +507,68 @@ public class WaypointEditor extends JmUI
         }
     }
 
-    protected void setRandomColor()
-    {
+    protected void setRandomColor() {
         editedWaypoint.setRandomColor();
         setFormColor(editedWaypoint.getColor());
     }
 
-    protected void onTab()
-    {
+    protected void onTab() {
         boolean focusNext = false;
         boolean foundFocus = false;
-        for (TextField field : fieldList)
-        {
-            if (focusNext)
-            {
+        for (TextField field : fieldList) {
+            if (focusNext) {
                 field.setFocused(true);
                 foundFocus = true;
                 break;
             }
-            if (field.isFocused())
-            {
+            if (field.isFocused()) {
                 field.setFocused(false);
                 field.clamp();
                 focusNext = true;
             }
         }
-        if (!foundFocus)
-        {
-            fieldList.get(0).setFocused(true);
+        if (!foundFocus) {
+            fieldList.get(0)
+                .setFocused(true);
         }
     }
 
-    protected boolean validate()
-    {
+    protected boolean validate() {
         boolean valid = true;
-        if (fieldName != null)
-        {
+        if (fieldName != null) {
             valid = fieldName.hasMinLength();
         }
 
-        if (valid && fieldY != null)
-        {
+        if (valid && fieldY != null) {
             valid = fieldY.hasMinLength();
         }
 
-        if (this.buttonSave != null)
-        {
+        if (this.buttonSave != null) {
             this.buttonSave.setEnabled(valid && (isNew || !originalWaypoint.equals(editedWaypoint)));
         }
 
         return valid;
     }
 
-    protected void remove()
-    {
-        WaypointStore.instance().remove(originalWaypoint);
+    protected void remove() {
+        WaypointStore.instance()
+            .remove(originalWaypoint);
         refreshAndClose(null);
     }
 
-    protected void save()
-    {
-        if (!validate())
-        {
+    protected void save() {
+        if (!validate()) {
             return;
         }
         updateWaypointFromForm();
-        WaypointStore.instance().remove(originalWaypoint);
-        WaypointStore.instance().save(editedWaypoint);
+        WaypointStore.instance()
+            .remove(originalWaypoint);
+        WaypointStore.instance()
+            .save(editedWaypoint);
         refreshAndClose(editedWaypoint);
     }
 
-    protected void resetForm()
-    {
+    protected void resetForm() {
         this.editedWaypoint = new Waypoint(originalWaypoint);
         dimButtonList.clear();
         fieldList.clear();
@@ -596,17 +577,14 @@ public class WaypointEditor extends JmUI
         validate();
     }
 
-    protected void updateWaypointFromForm()
-    {
+    protected void updateWaypointFromForm() {
         currentColor = RGB.toInteger(getSafeColorInt(fieldR), getSafeColorInt(fieldG), getSafeColorInt(fieldB));
         editedWaypoint.setColor(currentColor);
         fieldName.setTextColor(editedWaypoint.getSafeColor());
 
         ArrayList<Integer> dims = new ArrayList<Integer>();
-        for (DimensionButton db : dimButtonList)
-        {
-            if (db.getToggled())
-            {
+        for (DimensionButton db : dimButtonList) {
+            if (db.getToggled()) {
                 dims.add(db.dimension);
             }
         }
@@ -614,88 +592,80 @@ public class WaypointEditor extends JmUI
         editedWaypoint.setEnable(buttonEnable.getToggled());
         editedWaypoint.setName(fieldName.getText());
 
-        editedWaypoint.setLocation(getSafeCoordInt(fieldX), getSafeCoordInt(fieldY), getSafeCoordInt(fieldZ), mc.thePlayer.dimension);
+        editedWaypoint.setLocation(
+            getSafeCoordInt(fieldX),
+            getSafeCoordInt(fieldY),
+            getSafeCoordInt(fieldZ),
+            mc.thePlayer.dimension);
     }
 
-    protected int getSafeColorInt(TextField field)
-    {
+    protected int getSafeColorInt(TextField field) {
         field.clamp();
         String text = field.getText();
-        if (text == null || text.isEmpty())
-        {
+        if (text == null || text.isEmpty()) {
             return 0;
         }
 
         int val = 0;
-        try
-        {
+        try {
             val = Integer.parseInt(text);
-        }
-        catch (NumberFormatException e)
-        {
-        }
+        } catch (NumberFormatException e) {}
 
         return Math.max(0, Math.min(255, val));
     }
 
-    protected int getSafeCoordInt(TextField field)
-    {
+    protected int getSafeCoordInt(TextField field) {
         String text = field.getText();
-        if (text == null || text.isEmpty() || text.equals("-"))
-        {
+        if (text == null || text.isEmpty() || text.equals("-")) {
             return 0;
         }
 
         int val = 0;
-        try
-        {
+        try {
             val = Integer.parseInt(text);
-        }
-        catch (NumberFormatException e)
-        {
-        }
+        } catch (NumberFormatException e) {}
         return val;
     }
 
-    protected void refreshAndClose(Waypoint focusWaypoint)
-    {
-        if (returnDisplay != null && returnDisplay instanceof WaypointManager)
-        {
-            UIManager.getInstance().openWaypointManager(focusWaypoint, new Fullscreen());
+    protected void refreshAndClose(Waypoint focusWaypoint) {
+        if (returnDisplay != null && returnDisplay instanceof WaypointManager) {
+            UIManager.getInstance()
+                .openWaypointManager(focusWaypoint, new Fullscreen());
             return;
         }
 
-        //DataCache.instance().forceRefresh(WaypointsData.class);
-        Fullscreen.state().requireRefresh();
+        // DataCache.instance().forceRefresh(WaypointsData.class);
+        Fullscreen.state()
+            .requireRefresh();
         closeAndReturn();
     }
 
     @Override
-    protected void closeAndReturn()
-    {
-        if (returnDisplay == null)
-        {
-            UIManager.getInstance().closeAll();
-        }
-        else
-        {
-            UIManager.getInstance().open(returnDisplay);
+    protected void closeAndReturn() {
+        if (returnDisplay == null) {
+            UIManager.getInstance()
+                .closeAll();
+        } else {
+            UIManager.getInstance()
+                .open(returnDisplay);
         }
     }
 
     @Override
-    public void onGuiClosed()
-    {
+    public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
     }
 
-    static class DimensionButton extends OnOffButton
-    {
+    static class DimensionButton extends OnOffButton {
+
         public final int dimension;
 
-        DimensionButton(int id, int dimension, String dimensionName, boolean toggled)
-        {
-            super(id, String.format("%s: %s", dimensionName, Constants.getString("jm.common.on")), String.format("%s: %s", dimensionName, Constants.getString("jm.common.off")), toggled);
+        DimensionButton(int id, int dimension, String dimensionName, boolean toggled) {
+            super(
+                id,
+                String.format("%s: %s", dimensionName, Constants.getString("jm.common.on")),
+                String.format("%s: %s", dimensionName, Constants.getString("jm.common.off")),
+                toggled);
             this.dimension = dimension;
             setToggled(toggled);
         }

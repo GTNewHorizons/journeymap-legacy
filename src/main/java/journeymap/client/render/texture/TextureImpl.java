@@ -1,18 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.render.texture;
-
-import com.google.common.base.Objects;
-import journeymap.client.forge.helper.ForgeHelper;
-import journeymap.client.forge.helper.IRenderHelper;
-import journeymap.client.task.main.ExpireTextureTask;
-import journeymap.common.Journeymap;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.resources.IResourceManager;
-import org.lwjgl.opengl.GL11;
 
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -20,8 +11,20 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.concurrent.locks.ReentrantLock;
 
-public class TextureImpl extends AbstractTexture
-{
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.resources.IResourceManager;
+
+import org.lwjgl.opengl.GL11;
+
+import com.google.common.base.Objects;
+
+import journeymap.client.forge.helper.ForgeHelper;
+import journeymap.client.forge.helper.IRenderHelper;
+import journeymap.client.task.main.ExpireTextureTask;
+import journeymap.common.Journeymap;
+
+public class TextureImpl extends AbstractTexture {
+
     private static IRenderHelper renderHelper = ForgeHelper.INSTANCE.getRenderHelper();
     private final ReentrantLock bufferLock = new ReentrantLock();
     protected BufferedImage image;
@@ -37,46 +40,39 @@ public class TextureImpl extends AbstractTexture
     protected boolean bindNeeded;
 
     /**
-     * Must be called on thread with OpenGL Context.  Texture is immediately bound.
+     * Must be called on thread with OpenGL Context. Texture is immediately bound.
      */
-    public TextureImpl(BufferedImage image)
-    {
+    public TextureImpl(BufferedImage image) {
         this(null, image, false, true);
     }
 
     /**
-     * Must be called on thread with OpenGL Context.  Texture is immediately bound.
+     * Must be called on thread with OpenGL Context. Texture is immediately bound.
      */
-    public TextureImpl(BufferedImage image, boolean retainImage)
-    {
+    public TextureImpl(BufferedImage image, boolean retainImage) {
         this(null, image, retainImage, true);
     }
 
     /**
      * If bindImmediately, must be called on thread with OpenGL Context.
      */
-    public TextureImpl(Integer glId, BufferedImage image, boolean retainImage)
-    {
+    public TextureImpl(Integer glId, BufferedImage image, boolean retainImage) {
         this(glId, image, retainImage, true);
     }
 
     /**
      * If bindImmediately, must be called on thread with OpenGL Context.
      */
-    public TextureImpl(Integer glId, BufferedImage image, boolean retainImage, boolean bindImmediately)
-    {
-        if (glId != null)
-        {
+    public TextureImpl(Integer glId, BufferedImage image, boolean retainImage, boolean bindImmediately) {
+        if (glId != null) {
             this.glTextureId = glId;
         }
 
-        if (image != null)
-        {
+        if (image != null) {
             setImage(image, retainImage);
         }
 
-        if (bindImmediately)
-        {
+        if (bindImmediately) {
             bindTexture();
             buffer = null;
         }
@@ -87,20 +83,16 @@ public class TextureImpl extends AbstractTexture
     /**
      * Can be safely called without the OpenGL Context.
      */
-    public void setImage(BufferedImage bufferedImage, boolean retainImage)
-    {
-        if (bufferedImage == null)
-        {
+    public void setImage(BufferedImage bufferedImage, boolean retainImage) {
+        if (bufferedImage == null) {
             return;
         }
 
-        try
-        {
+        try {
             bufferLock.lock();
 
             this.retainImage = retainImage;
-            if (retainImage)
-            {
+            if (retainImage) {
                 this.image = bufferedImage;
             }
 
@@ -109,22 +101,20 @@ public class TextureImpl extends AbstractTexture
             final int pixelAmount = width * height;
             final int bufferSize = pixelAmount * 4; // RGBA
 
-            if (buffer == null || buffer.capacity() != bufferSize)
-            {
-                buffer = ByteBuffer.allocateDirect(bufferSize).order(ByteOrder.BIG_ENDIAN);
+            if (buffer == null || buffer.capacity() != bufferSize) {
+                buffer = ByteBuffer.allocateDirect(bufferSize)
+                    .order(ByteOrder.BIG_ENDIAN);
             }
             buffer.clear();
 
             final int[] pixels;
 
-            if (bufferedImage.getRaster().getDataBuffer() instanceof DataBufferInt)
-            {
-                pixels = ((DataBufferInt) bufferedImage.getRaster().getDataBuffer()).getData();
-            }
-            else
-            {
-                if (pixelBuffer == null || pixelBuffer.length != pixelAmount)
-                {
+            if (bufferedImage.getRaster()
+                .getDataBuffer() instanceof DataBufferInt) {
+                pixels = ((DataBufferInt) bufferedImage.getRaster()
+                    .getDataBuffer()).getData();
+            } else {
+                if (pixelBuffer == null || pixelBuffer.length != pixelAmount) {
                     pixelBuffer = new int[pixelAmount];
                 }
 
@@ -132,8 +122,7 @@ public class TextureImpl extends AbstractTexture
             }
 
             final ByteBuffer buff = buffer;
-            for (int i = 0; i < pixelAmount; i++)
-            {
+            for (int i = 0; i < pixelAmount; i++) {
                 final int argb = pixels[i];
                 final int rgba = (argb << 8) | ((argb >> 24) & 0xFF);
                 buff.putInt(rgba);
@@ -141,9 +130,7 @@ public class TextureImpl extends AbstractTexture
             buffer.flip();
             buffer.rewind();
             bindNeeded = true;
-        }
-        finally
-        {
+        } finally {
             bufferLock.unlock();
         }
         this.lastImageUpdate = System.currentTimeMillis();
@@ -154,119 +141,108 @@ public class TextureImpl extends AbstractTexture
      *
      * @return
      */
-    public void bindTexture()
-    {
-        if (!bindNeeded)
-        {
+    public void bindTexture() {
+        if (!bindNeeded) {
             return;
         }
 
-        if (bufferLock.tryLock())
-        {
-            try
-            {
+        if (bufferLock.tryLock()) {
+            try {
                 renderHelper.glBindTexture(super.getGlTextureId());
 
-                //Send texel data to OpenGL
+                // Send texel data to OpenGL
 
                 // Setup wrap mode
                 renderHelper.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
                 renderHelper.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
 
-                //Setup texture scaling filtering
+                // Setup texture scaling filtering
                 renderHelper.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
                 renderHelper.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
 
-                GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, width, height, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buffer);
+                GL11.glTexImage2D(
+                    GL11.GL_TEXTURE_2D,
+                    0,
+                    GL11.GL_RGBA8,
+                    width,
+                    height,
+                    0,
+                    GL11.GL_RGBA,
+                    GL11.GL_UNSIGNED_BYTE,
+                    buffer);
 
                 int glErr = GL11.glGetError();
-                if (glErr != GL11.GL_NO_ERROR)
-                {
-                    Journeymap.getLogger().warn("GL Error in TextureImpl after glTexImage2D: {}", glErr);
-                }
-                else
-                {
+                if (glErr != GL11.GL_NO_ERROR) {
+                    Journeymap.getLogger()
+                        .warn("GL Error in TextureImpl after glTexImage2D: {}", glErr);
+                } else {
                     bindNeeded = false;
                     lastBound = System.currentTimeMillis();
                 }
-            }
-            catch (Throwable t)
-            {
-                Journeymap.getLogger().warn("Can't bind texture: {}", String.valueOf(t));
+            } catch (Throwable t) {
+                Journeymap.getLogger()
+                    .warn("Can't bind texture: {}", String.valueOf(t));
                 buffer = null;
-            }
-            finally
-            {
+            } finally {
                 bufferLock.unlock();
             }
-        }
-        else
-        {
-            //System.out.println("Missed binding, will try later");
+        } else {
+            // System.out.println("Missed binding, will try later");
         }
     }
 
-    public boolean isBindNeeded()
-    {
+    public boolean isBindNeeded() {
         return bindNeeded;
     }
 
-    public boolean isBound()
-    {
+    public boolean isBound() {
         return glTextureId != -1;
     }
 
-    public String getDescription()
-    {
+    public String getDescription() {
         return description;
     }
 
-    public void setDescription(String description)
-    {
+    public void setDescription(String description) {
         this.description = description;
     }
 
     /**
      * Must be called on same thread as OpenGL Context
      */
-    public void updateAndBind(BufferedImage image)
-    {
+    public void updateAndBind(BufferedImage image) {
         updateAndBind(image, retainImage);
     }
 
     /**
      * Must be called on same thread as OpenGL Context
      */
-    public void updateAndBind(BufferedImage image, boolean retainImage)
-    {
+    public void updateAndBind(BufferedImage image, boolean retainImage) {
         setImage(image, retainImage);
         bindTexture();
 
     }
 
-//    @Override
-//    public int getGlTextureId()
-//    {
-//        int glId = super.getGlTextureId();
-//        if (bindNeeded)
-//        {
-//            bindTexture();
-//        }
-//        return glId;
-//    }
+    // @Override
+    // public int getGlTextureId()
+    // {
+    // int glId = super.getGlTextureId();
+    // if (bindNeeded)
+    // {
+    // bindTexture();
+    // }
+    // return glId;
+    // }
 
-    public boolean hasImage()
-    {
+    public boolean hasImage() {
         return image != null;
     }
 
-    public BufferedImage getImage()
-    {
+    public BufferedImage getImage() {
         return image;
     }
 
-    public boolean isDefunct()
-    {
+    public boolean isDefunct() {
         return this.glTextureId == -1 && image == null && buffer == null;
     }
 
@@ -274,23 +250,17 @@ public class TextureImpl extends AbstractTexture
      * Must be called with GL Context on current thread.
      */
     @Override
-    public int getGlTextureId()
-    {
-        if (bindNeeded)
-        {
+    public int getGlTextureId() {
+        if (bindNeeded) {
             bindTexture();
         }
         return super.getGlTextureId();
     }
 
-    public int getGlTextureId(boolean forceBind)
-    {
-        if (forceBind || glTextureId == -1)
-        {
+    public int getGlTextureId(boolean forceBind) {
+        if (forceBind || glTextureId == -1) {
             return getGlTextureId();
-        }
-        else
-        {
+        } else {
             return glTextureId;
         }
     }
@@ -298,8 +268,7 @@ public class TextureImpl extends AbstractTexture
     /**
      * Does not delete GLID - use with caution
      */
-    public void clear()
-    {
+    public void clear() {
         bufferLock.lock();
         this.buffer = null;
         bufferLock.unlock();
@@ -313,42 +282,35 @@ public class TextureImpl extends AbstractTexture
     /**
      * Must be called on same thread as OpenGL Context
      */
-    public void queueForDeletion()
-    {
+    public void queueForDeletion() {
         ExpireTextureTask.queue(this);
     }
 
-    public long getLastImageUpdate()
-    {
+    public long getLastImageUpdate() {
         return lastImageUpdate;
     }
 
-    public long getLastBound()
-    {
+    public long getLastBound() {
         return lastBound;
     }
 
     @Override
-    public void loadTexture(IResourceManager par1ResourceManager)
-    {
-    }
+    public void loadTexture(IResourceManager par1ResourceManager) {}
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return Objects.toStringHelper(this)
-                .add("glid", glTextureId)
-                .add("description", description)
-                .add("lastImageUpdate", lastImageUpdate)
-                .add("lastBound", lastBound)
-                .toString();
+            .add("glid", glTextureId)
+            .add("description", description)
+            .add("lastImageUpdate", lastImageUpdate)
+            .add("lastBound", lastBound)
+            .toString();
     }
 
-    public void finalize()
-    {
-        if (isBound())
-        {
-            Journeymap.getLogger().warn("TextureImpl disposed without deleting texture glID: {}", this);
+    public void finalize() {
+        if (isBound()) {
+            Journeymap.getLogger()
+                .warn("TextureImpl disposed without deleting texture glID: {}", this);
             ExpireTextureTask.queue(this.glTextureId);
         }
     }
@@ -356,36 +318,30 @@ public class TextureImpl extends AbstractTexture
     /**
      * width of this icon in pixels
      */
-    public int getWidth()
-    {
+    public int getWidth() {
         return width;
     }
 
-    public void setWidth(int width)
-    {
+    public void setWidth(int width) {
         this.width = width;
     }
 
     /**
      * height of this icon in pixels
      */
-    public int getHeight()
-    {
+    public int getHeight() {
         return height;
     }
 
-    public void setHeight(int height)
-    {
+    public void setHeight(int height) {
         this.height = height;
     }
 
-    public float getAlpha()
-    {
+    public float getAlpha() {
         return alpha;
     }
 
-    public void setAlpha(float alpha)
-    {
+    public void setAlpha(float alpha) {
         this.alpha = alpha;
     }
 }

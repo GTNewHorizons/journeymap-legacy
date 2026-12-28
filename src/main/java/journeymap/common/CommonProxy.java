@@ -1,29 +1,30 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.common;
 
 // 1.7
 
+import java.util.Map;
+
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.relauncher.Side;
-import net.minecraft.entity.player.EntityPlayerMP;
-
-import java.util.Map;
 
 // 1.8
-//import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-//import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
-//import net.minecraftforge.fml.relauncher.Side;
+// import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+// import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
+// import net.minecraftforge.fml.relauncher.Side;
 
 /**
  * Proxy to provide a common interface for initializing client-side or server-side.
  */
-public interface CommonProxy
-{
+public interface CommonProxy {
+
     /**
      * Initialize the side.
      *

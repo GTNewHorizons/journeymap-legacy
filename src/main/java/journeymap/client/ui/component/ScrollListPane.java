@@ -1,25 +1,26 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.component;
-
-import journeymap.client.ui.option.SlotMetadata;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiSlot;
-import net.minecraft.client.renderer.Tessellator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiSlot;
+import net.minecraft.client.renderer.Tessellator;
+
+import journeymap.client.ui.option.SlotMetadata;
+
 /**
  * Adapted from GuiListExtended
  */
-public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
-{
+public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot {
+
     final JmUI parent;
     public SlotMetadata lastTooltipMetadata;
     public String[] lastTooltip;
@@ -34,15 +35,13 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     int listWidth;
     boolean alignTop;
 
-    public ScrollListPane(JmUI parent, Minecraft mc, int width, int height, int top, int bottom, int slotHeight)
-    {
+    public ScrollListPane(JmUI parent, Minecraft mc, int width, int height, int top, int bottom, int slotHeight) {
         super(mc, width, height, top, bottom, slotHeight);
         this.parent = parent;
         setDimensions(width, height, top, bottom);
     }
 
-    public void setDimensions(int width, int height, int top, int bottom)
-    {
+    public void setDimensions(int width, int height, int top, int bottom) {
         // super.setDimensions(width, height, top, bottom);
         super.func_148122_a(width, height, top, bottom);
         scrollbarX = this.width - (hpad);
@@ -50,53 +49,44 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     }
 
     @Override
-    protected int getSize()
-    {
+    protected int getSize() {
         return this.currentSlots == null ? 0 : currentSlots.size();
     }
 
-    public void setSlots(List<T> slots)
-    {
+    public void setSlots(List<T> slots) {
         this.rootSlots = slots;
         updateSlots();
     }
 
-    public List<T> getRootSlots()
-    {
+    public List<T> getRootSlots() {
         return rootSlots;
     }
 
-    public void updateSlots()
-    {
+    public void updateSlots() {
         int sizeBefore = currentSlots.size();
         this.currentSlots.clear();
 
         int columnWidth = 0;
-        for (ISlot slot : rootSlots)
-        {
+        for (ISlot slot : rootSlots) {
             columnWidth = Math.max(columnWidth, slot.getColumnWidth());
         }
 
-        for (ISlot slot : rootSlots)
-        {
+        for (ISlot slot : rootSlots) {
             currentSlots.add(slot);
             List<? extends ISlot> children = slot.getChildSlots(listWidth, columnWidth);
-            if (children != null && !children.isEmpty())
-            {
+            if (children != null && !children.isEmpty()) {
                 currentSlots.addAll(children);
             }
         }
         int sizeAfter = currentSlots.size();
 
-        if (sizeBefore < sizeAfter)
-        {
+        if (sizeBefore < sizeAfter) {
             scrollBy(-(sizeAfter * slotHeight));
             scrollBy(lastClickedIndex * slotHeight);
         }
     }
 
-    public void scrollTo(ISlot slot)
-    {
+    public void scrollTo(ISlot slot) {
         scrollBy(-(currentSlots.size() * slotHeight));
         scrollBy(currentSlots.indexOf(slot) * slotHeight);
     }
@@ -104,8 +94,7 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     /**
      * Handles mouse input.
      */
-    public void handleMouseInput()
-    {
+    public void handleMouseInput() {
         // TODO ?
         // super.handleMouseInput();
     }
@@ -113,29 +102,26 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     /**
      * The element in the slot that was clicked, boolean for whether it was double clicked or not
      */
-    protected void elementClicked(int index, boolean doubleClick, int mouseX, int mouseY)
-    {
+    protected void elementClicked(int index, boolean doubleClick, int mouseX, int mouseY) {
 
     }
 
     @Override
-    public boolean isSelected(int p_148131_1_)
-    {
+    public boolean isSelected(int p_148131_1_) {
         return false;
     }
 
-    protected void drawBackground()
-    {
+    protected void drawBackground() {
 
     }
 
-    protected void drawSlot(int slotIndex, int x, int y, int slotHeight, Tessellator tessellator, int mouseX, int mouseY)
-    {
-        //boolean selected = this.getSlotIndexFromScreenCoords(mouseX, mouseY) == slotIndex;
+    protected void drawSlot(int slotIndex, int x, int y, int slotHeight, Tessellator tessellator, int mouseX,
+        int mouseY) {
+        // boolean selected = this.getSlotIndexFromScreenCoords(mouseX, mouseY) == slotIndex;
         boolean selected = this.func_148124_c(mouseX, mouseY) == slotIndex;
-        SlotMetadata tooltipMetadata = this.getSlot(slotIndex).drawSlot(slotIndex, x, y, this.getListWidth(), slotHeight, mouseX, mouseY, selected);
-        if (tooltipMetadata != null && !Arrays.equals(tooltipMetadata.getTooltip(), lastTooltip))
-        {
+        SlotMetadata tooltipMetadata = this.getSlot(slotIndex)
+            .drawSlot(slotIndex, x, y, this.getListWidth(), slotHeight, mouseX, mouseY, selected);
+        if (tooltipMetadata != null && !Arrays.equals(tooltipMetadata.getTooltip(), lastTooltip)) {
             lastTooltipMetadata = tooltipMetadata;
             lastTooltip = tooltipMetadata.getTooltip();
             lastTooltipTime = System.currentTimeMillis();
@@ -145,34 +131,31 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     /**
      * Gets the width of the list
      */
-    public int getListWidth()
-    {
+    public int getListWidth() {
         return listWidth;
     }
 
-    public boolean mousePressed(int mouseX, int mouseY, int mouseEvent)
-    {
+    public boolean mousePressed(int mouseX, int mouseY, int mouseEvent) {
         // boolean overSlot = this.isMouseYWithinSlotBounds(mouseY);
         boolean overSlot = this.func_148141_e(mouseY);
 
-        if (overSlot)
-        {
+        if (overSlot) {
             // int slotIndex = this.getSlotIndexFromScreenCoords(mouseX, mouseY);
             int slotIndex = this.func_148124_c(mouseX, mouseY);
 
-            if (slotIndex >= 0)
-            {
+            if (slotIndex >= 0) {
                 int i1 = this.left + hpad + this.width / 2 - this.getListWidth() / 2 + 2;
                 int j1 = this.top + 4 - this.getAmountScrolled() + slotIndex * this.slotHeight + this.headerPadding;
                 int relativeX = mouseX - i1;
                 int relativeY = mouseY - j1;
                 lastClickedIndex = -1;
-                if (this.getSlot(slotIndex).mousePressed(slotIndex, mouseX, mouseY, mouseEvent, relativeX, relativeY))
-                {
-                    //this.setEnabled(false);
+                if (this.getSlot(slotIndex)
+                    .mousePressed(slotIndex, mouseX, mouseY, mouseEvent, relativeX, relativeY)) {
+                    // this.setEnabled(false);
                     this.func_148143_b(false);
                     lastClickedIndex = slotIndex;
-                    lastPressed = this.getSlot(slotIndex).getLastPressed();
+                    lastPressed = this.getSlot(slotIndex)
+                        .getLastPressed();
                     updateSlots();
                     return true;
                 }
@@ -182,16 +165,14 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
         return false;
     }
 
-
-    public boolean mouseMovedOrUp(int x, int y, int mouseEvent)
-    {
-        for (int slotIndex = 0; slotIndex < this.getSize(); ++slotIndex)
-        {
+    public boolean mouseMovedOrUp(int x, int y, int mouseEvent) {
+        for (int slotIndex = 0; slotIndex < this.getSize(); ++slotIndex) {
             int i1 = this.left + hpad + this.width / 2 - this.getListWidth() / 2 + 2;
             int j1 = this.top + 4 - this.getAmountScrolled() + slotIndex * this.slotHeight + this.headerPadding;
             int relativeX = x - i1;
             int relativeY = y - j1;
-            this.getSlot(slotIndex).mouseReleased(slotIndex, x, y, mouseEvent, relativeX, relativeY);
+            this.getSlot(slotIndex)
+                .mouseReleased(slotIndex, x, y, mouseEvent, relativeX, relativeY);
         }
 
         // this.setEnabled(true);
@@ -204,29 +185,22 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     /**
      * Gets the ISlot object for the given index
      */
-    public ISlot getSlot(int index)
-    {
+    public ISlot getSlot(int index) {
         return currentSlots.get(index);
     }
 
-    public SlotMetadata getLastPressed()
-    {
+    public SlotMetadata getLastPressed() {
         return lastPressed;
     }
 
-    public void resetLastPressed()
-    {
+    public void resetLastPressed() {
         lastPressed = null;
     }
 
-    public ISlot getLastPressedParentSlot()
-    {
-        if (lastPressed != null)
-        {
-            for (ISlot slot : rootSlots)
-            {
-                if (slot.contains(lastPressed))
-                {
+    public ISlot getLastPressedParentSlot() {
+        if (lastPressed != null) {
+            for (ISlot slot : rootSlots) {
+                if (slot.contains(lastPressed)) {
                     return slot;
                 }
             }
@@ -234,14 +208,13 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
         return null;
     }
 
-    public boolean keyTyped(char c, int i)
-    {
-        for (int slotIndex = 0; slotIndex < this.getSize(); ++slotIndex)
-        {
-            if (this.getSlot(slotIndex).keyTyped(c, i))
-            {
+    public boolean keyTyped(char c, int i) {
+        for (int slotIndex = 0; slotIndex < this.getSize(); ++slotIndex) {
+            if (this.getSlot(slotIndex)
+                .keyTyped(c, i)) {
                 lastClickedIndex = slotIndex;
-                lastPressed = this.getSlot(slotIndex).getLastPressed();
+                lastPressed = this.getSlot(slotIndex)
+                    .getLastPressed();
                 updateSlots();
                 return true;
             }
@@ -250,43 +223,39 @@ public class ScrollListPane<T extends ScrollListPane.ISlot> extends GuiSlot
     }
 
     @Override
-    protected int getScrollBarX()
-    {
+    protected int getScrollBarX() {
         return scrollbarX;
     }
 
     @Override
-    protected void drawContainerBackground(Tessellator tessellator)
-    {
+    protected void drawContainerBackground(Tessellator tessellator) {
         parent.drawGradientRect(0, top, this.width, top + this.height, -1072689136, -804253680);
     }
 
     @Override
-    protected int getContentHeight()
-    {
+    protected int getContentHeight() {
         int contentHeight = super.getContentHeight();
-        if (alignTop)
-        {
+        if (alignTop) {
             contentHeight = Math.max((this.bottom - this.top) - 4, contentHeight);
         }
         return contentHeight;
     }
 
-    public void setAlignTop(boolean alignTop)
-    {
+    public void setAlignTop(boolean alignTop) {
         this.alignTop = alignTop;
     }
 
+    public interface ISlot {
 
-    public interface ISlot
-    {
         Collection<SlotMetadata> getMetadata();
 
         /**
          * Returns SlotMetadata of item hovered, if any.
          */
-        // 1.7 SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, Tessellator tessellator, int mouseX, int mouseY, boolean isSelected);
-        SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY, boolean isSelected);
+        // 1.7 SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, Tessellator
+        // tessellator, int mouseX, int mouseY, boolean isSelected);
+        SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY,
+            boolean isSelected);
 
         /**
          * Returns true if the mouse has been pressed on a control in this slot.

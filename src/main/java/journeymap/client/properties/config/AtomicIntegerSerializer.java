@@ -1,43 +1,46 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties.config;
-
-import com.google.gson.*;
 
 import java.lang.reflect.Type;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class AtomicIntegerSerializer implements JsonSerializer<AtomicInteger>, JsonDeserializer<AtomicInteger>
-{
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+
+public class AtomicIntegerSerializer implements JsonSerializer<AtomicInteger>, JsonDeserializer<AtomicInteger> {
 
     AtomicBoolean configFormatChanged;
 
-    public AtomicIntegerSerializer(AtomicBoolean configFormatChanged)
-    {
+    public AtomicIntegerSerializer(AtomicBoolean configFormatChanged) {
         this.configFormatChanged = configFormatChanged;
     }
 
     @Override
-    public JsonElement serialize(AtomicInteger arg0, Type arg1, JsonSerializationContext arg2)
-    {
+    public JsonElement serialize(AtomicInteger arg0, Type arg1, JsonSerializationContext arg2) {
         return new JsonPrimitive(arg0.get());
     }
 
     @Override
-    public AtomicInteger deserialize(JsonElement arg0, Type arg1, JsonDeserializationContext arg2) throws JsonParseException
-    {
-        if (arg0.isJsonPrimitive())
-        {
+    public AtomicInteger deserialize(JsonElement arg0, Type arg1, JsonDeserializationContext arg2)
+        throws JsonParseException {
+        if (arg0.isJsonPrimitive()) {
             return new AtomicInteger(arg0.getAsInt());
-        }
-        else
-        {
+        } else {
             configFormatChanged.set(true);
-            return new AtomicInteger(arg0.getAsJsonObject().get("value").getAsInt());
+            return new AtomicInteger(
+                arg0.getAsJsonObject()
+                    .get("value")
+                    .getAsInt());
         }
     }
 }

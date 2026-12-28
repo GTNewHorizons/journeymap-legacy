@@ -1,24 +1,25 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties;
 
-import com.google.common.base.Objects;
-import journeymap.client.properties.config.Config;
+import static journeymap.client.properties.config.Config.Category.Waypoint;
+import static journeymap.client.properties.config.Config.Category.WaypointBeacon;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static journeymap.client.properties.config.Config.Category.Waypoint;
-import static journeymap.client.properties.config.Config.Category.WaypointBeacon;
+import com.google.common.base.Objects;
+
+import journeymap.client.properties.config.Config;
 
 /**
  * Properties for in-game waypoint management and display.
  */
-public class WaypointProperties extends PropertiesBase implements Comparable<WaypointProperties>
-{
+public class WaypointProperties extends PropertiesBase implements Comparable<WaypointProperties> {
+
     @Config(category = Waypoint, master = true, key = "jm.waypoint.enable_manager")
     public final AtomicBoolean managerEnabled = new AtomicBoolean(true);
 
@@ -61,29 +62,35 @@ public class WaypointProperties extends PropertiesBase implements Comparable<Way
     @Config(category = Waypoint, key = "jm.waypoint.keep_only_latest_deathpoint")
     public final AtomicBoolean keepOnlyLatestDeathpoint = new AtomicBoolean(false);
 
-    @Config(category = WaypointBeacon, key = "jm.waypoint.beacon_fade_start", minValue = 0, maxValue = 500, defaultValue = 40)
+    @Config(
+        category = WaypointBeacon,
+        key = "jm.waypoint.beacon_fade_start",
+        minValue = 0,
+        maxValue = 500,
+        defaultValue = 40)
     public final AtomicInteger beaconFadeStart = new AtomicInteger(40);
 
-    @Config(category = WaypointBeacon, key = "jm.waypoint.beacon_fade_end", minValue = 0, maxValue = 500, defaultValue = 5)
+    @Config(
+        category = WaypointBeacon,
+        key = "jm.waypoint.beacon_fade_end",
+        minValue = 0,
+        maxValue = 500,
+        defaultValue = 5)
     public final AtomicInteger beaconFadeEnd = new AtomicInteger(5);
 
     protected transient final String name = "waypoint";
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
@@ -92,8 +99,7 @@ public class WaypointProperties extends PropertiesBase implements Comparable<Way
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = managerEnabled.hashCode();
         result = 31 * result + beaconEnabled.hashCode();
         result = 31 * result + showTexture.hashCode();
@@ -115,32 +121,31 @@ public class WaypointProperties extends PropertiesBase implements Comparable<Way
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return Objects.toStringHelper(this)
-                .add("autoHideLabel", autoHideLabel)
-                .add("beaconEnabled", beaconEnabled)
-                .add("boldLabel", boldLabel)
-                .add("createDeathpoints", createDeathpoints)
-                .add("fontScale", fontScale)
-                .add("keepOnlyLatestDeathpoint", keepOnlyLatestDeathpoint)
-                .add("managerEnabled", managerEnabled)
-                .add("maxDistance", maxDistance)
-                .add("name", name)
-                .add("showDistance", showDistance)
-                .add("showName", showName)
-                .add("showRotatingBeam", showRotatingBeam)
-                .add("showStaticBeam", showStaticBeam)
-                .add("showTexture", showTexture)
-                .add("textureSmall", textureSmall)
-                .add("beaconFadeStart", beaconFadeStart)
-                .add("beaconFadeEnd", beaconFadeEnd)
-                .toString();
+            .add("autoHideLabel", autoHideLabel)
+            .add("beaconEnabled", beaconEnabled)
+            .add("boldLabel", boldLabel)
+            .add("createDeathpoints", createDeathpoints)
+            .add("fontScale", fontScale)
+            .add("keepOnlyLatestDeathpoint", keepOnlyLatestDeathpoint)
+            .add("managerEnabled", managerEnabled)
+            .add("maxDistance", maxDistance)
+            .add("name", name)
+            .add("showDistance", showDistance)
+            .add("showName", showName)
+            .add("showRotatingBeam", showRotatingBeam)
+            .add("showStaticBeam", showStaticBeam)
+            .add("showTexture", showTexture)
+            .add("textureSmall", textureSmall)
+            .add("beaconFadeStart", beaconFadeStart)
+            .add("beaconFadeEnd", beaconFadeEnd)
+            .toString();
     }
 
     @Override
-    public int compareTo(WaypointProperties other)
-    {
-        return Integer.valueOf(this.hashCode()).compareTo(other.hashCode());
+    public int compareTo(WaypointProperties other) {
+        return Integer.valueOf(this.hashCode())
+            .compareTo(other.hashCode());
     }
 }

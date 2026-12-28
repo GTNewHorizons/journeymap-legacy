@@ -1,9 +1,18 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.option;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+
+import net.minecraft.client.Minecraft;
 
 import journeymap.client.Constants;
 import journeymap.client.cartography.RGB;
@@ -12,15 +21,12 @@ import journeymap.client.properties.config.Config;
 import journeymap.client.render.draw.DrawUtil;
 import journeymap.client.ui.component.Button;
 import journeymap.client.ui.component.ScrollListPane;
-import net.minecraft.client.Minecraft;
-
-import java.util.*;
 
 /**
  *
  */
-public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySlot>
-{
+public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySlot> {
+
     final String name;
     Minecraft mc = ForgeHelper.INSTANCE.getClient();
     SlotMetadata metadata;
@@ -37,79 +43,67 @@ public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySl
     String glyphOpen = "\u25BC";
     private boolean selected;
 
-    public CategorySlot(Config.Category category)
-    {
+    public CategorySlot(Config.Category category) {
         this.category = category;
         this.name = Constants.getString(category.key);
         String tooltip = Constants.getString(category.key + ".tooltip");
         boolean advanced = category == Config.Category.Advanced;
 
         button = new Button(name);
-//        button.setDefaultStyle(false);
-//        button.setDrawLabelShadow(false);
-//        button.setLabelColors(new Color(10, 10, 100), new Color(10, 10, 100), null);
-//
-//        Color smallBgColor = new Color(220, 220, 250);
-//        Color smallBgHoverColor = new Color(235, 235, 255);
-//        Color smallBgHoverColor2 = new Color(100, 100, 100);
-//
-//        button.setBackgroundColors(smallBgColor, smallBgHoverColor, smallBgHoverColor2);
+        // button.setDefaultStyle(false);
+        // button.setDrawLabelShadow(false);
+        // button.setLabelColors(new Color(10, 10, 100), new Color(10, 10, 100), null);
+        //
+        // Color smallBgColor = new Color(220, 220, 250);
+        // Color smallBgHoverColor = new Color(235, 235, 255);
+        // Color smallBgHoverColor2 = new Color(100, 100, 100);
+        //
+        // button.setBackgroundColors(smallBgColor, smallBgHoverColor, smallBgHoverColor2);
 
         metadata = new SlotMetadata(button, name, tooltip, advanced);
         updateButtonLabel();
     }
 
-    public CategorySlot add(ScrollListPane.ISlot slot)
-    {
+    public CategorySlot add(ScrollListPane.ISlot slot) {
         childSlots.add(slot);
         childMetadataList.addAll(slot.getMetadata());
-        for (SlotMetadata slotMetadata : slot.getMetadata())
-        {
-            if (slotMetadata.isMasterPropertyForCategory())
-            {
+        for (SlotMetadata slotMetadata : slot.getMetadata()) {
+            if (slotMetadata.isMasterPropertyForCategory()) {
                 masterSlot = slotMetadata;
             }
         }
         return this;
     }
 
-    public void clear()
-    {
+    public void clear() {
         childSlots.clear();
     }
 
-    public int size()
-    {
+    public int size() {
         return childSlots.size();
     }
 
-    public void sort()
-    {
+    public void sort() {
         Collections.sort(childMetadataList);
     }
 
     @Override
-    public int getColumnWidth()
-    {
+    public int getColumnWidth() {
         int columnWidth = 100;
-        for (ScrollListPane.ISlot slot : childSlots)
-        {
+        for (ScrollListPane.ISlot slot : childSlots) {
             columnWidth = Math.max(columnWidth, slot.getColumnWidth());
         }
         return columnWidth;
     }
 
     @Override
-    public List<ScrollListPane.ISlot> getChildSlots(int listWidth, int columnWidth)
-    {
-        if (!selected)
-        {
+    public List<ScrollListPane.ISlot> getChildSlots(int listWidth, int columnWidth) {
+        if (!selected) {
             return Collections.EMPTY_LIST;
         }
 
         int columns = listWidth / (columnWidth + ButtonListSlot.hgap);
-        if (columnWidth == currentColumnWidth && columns == currentColumns)
-        {
+        if (columnWidth == currentColumnWidth && columns == currentColumns) {
             return childSlots;
         }
 
@@ -122,32 +116,24 @@ public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySl
         sort();
 
         ArrayList<SlotMetadata> remaining = new ArrayList<SlotMetadata>(childMetadataList);
-        while (!remaining.isEmpty())
-        {
+        while (!remaining.isEmpty()) {
             ButtonListSlot row = new ButtonListSlot(this);
             SlotMetadata.ValueType lastType = null;
-            for (int i = 0; i < columns; i++)
-            {
-                if (!remaining.isEmpty())
-                {
+            for (int i = 0; i < columns; i++) {
+                if (!remaining.isEmpty()) {
                     SlotMetadata.ValueType thisType = remaining.get(0).valueType;
-                    if (lastType == null && thisType == SlotMetadata.ValueType.Toolbar)
-                    {
+                    if (lastType == null && thisType == SlotMetadata.ValueType.Toolbar) {
                         row.addAll(remaining);
                         remaining.clear();
                         break;
                     }
 
-                    if (lastType != null && lastType != thisType)
-                    {
-                        if (thisType == SlotMetadata.ValueType.Toolbar)
-                        {
+                    if (lastType != null && lastType != thisType) {
+                        if (thisType == SlotMetadata.ValueType.Toolbar) {
                             break;
                         }
-                        if (lastType == SlotMetadata.ValueType.Boolean)
-                        {
-                            if (remaining.size() > columns - i)
-                            {
+                        if (lastType == SlotMetadata.ValueType.Boolean) {
+                            if (remaining.size() > columns - i) {
                                 break;
                             }
                         }
@@ -155,9 +141,7 @@ public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySl
                     SlotMetadata column = remaining.remove(0);
                     lastType = column.valueType;
                     row.add(column);
-                }
-                else
-                {
+                } else {
                     break;
                 }
             }
@@ -169,32 +153,29 @@ public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySl
     }
 
     @Override
-    public Collection<SlotMetadata> getMetadata()
-    {
+    public Collection<SlotMetadata> getMetadata() {
         return Arrays.asList(metadata);
     }
 
-    public List<SlotMetadata> getAllChildMetadata()
-    {
+    public List<SlotMetadata> getAllChildMetadata() {
         return childMetadataList;
     }
 
-    public int getCurrentColumns()
-    {
+    public int getCurrentColumns() {
         return currentColumns;
     }
 
-    public int getCurrentColumnWidth()
-    {
+    public int getCurrentColumnWidth() {
         return currentColumnWidth;
     }
 
     @Override
     // 1.7
-    // public SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, Tessellator tessellator, int mouseX, int mouseY, boolean isSelected)
+    // public SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, Tessellator tessellator,
+    // int mouseX, int mouseY, boolean isSelected)
     // 1.8
-    public SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY, boolean isSelected)
-    {
+    public SlotMetadata drawSlot(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY,
+        boolean isSelected) {
         currentSlotIndex = slotIndex;
         button.setWidth(listWidth);
         button.setPosition(x, y);
@@ -202,45 +183,48 @@ public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySl
         button.drawButton(mc, mouseX, mouseY);
 
         DrawUtil.drawRectangle(button.getX() + 4, button.getMiddleY() - 5, 11, 10, RGB.BLACK_RGB, 50);
-        DrawUtil.drawLabel(selected ? glyphOpen : glyphClosed, button.getX() + 12, button.getMiddleY(), DrawUtil.HAlign.Left, DrawUtil.VAlign.Middle, RGB.BLACK_RGB, 0, button.getLabelColor(), 255, 1, true);
+        DrawUtil.drawLabel(
+            selected ? glyphOpen : glyphClosed,
+            button.getX() + 12,
+            button.getMiddleY(),
+            DrawUtil.HAlign.Left,
+            DrawUtil.VAlign.Middle,
+            RGB.BLACK_RGB,
+            0,
+            button.getLabelColor(),
+            255,
+            1,
+            true);
 
-        if (masterSlot != null && selected)
-        {
+        if (masterSlot != null && selected) {
             boolean enabled = masterSlot.button.isActive();
-            for (ScrollListPane.ISlot slot : childSlots)
-            {
+            for (ScrollListPane.ISlot slot : childSlots) {
                 slot.setEnabled(enabled);
             }
         }
 
-        if (button.mouseOver(mouseX, mouseY))
-        {
+        if (button.mouseOver(mouseX, mouseY)) {
             return metadata;
         }
         return null;
     }
 
-    private void updateButtonLabel()
-    {
+    private void updateButtonLabel() {
         this.button.displayString = name;
     }
 
-    public boolean isSelected()
-    {
+    public boolean isSelected() {
         return this.selected;
     }
 
-    public void setSelected(boolean selected)
-    {
+    public void setSelected(boolean selected) {
         this.selected = selected;
     }
 
     @Override
-    public boolean mousePressed(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY)
-    {
+    public boolean mousePressed(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY) {
         boolean pressed = button.mousePressed(mc, x, y);
-        if (pressed)
-        {
+        if (pressed) {
             selected = !selected;
             updateButtonLabel();
         }
@@ -248,51 +232,42 @@ public class CategorySlot implements ScrollListPane.ISlot, Comparable<CategorySl
     }
 
     @Override
-    public String[] mouseHover(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY)
-    {
-        if (button.mouseOver(x, y))
-        {
+    public String[] mouseHover(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY) {
+        if (button.mouseOver(x, y)) {
             return metadata.getTooltip();
         }
         return new String[0];
     }
 
     @Override
-    public void mouseReleased(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY)
-    {
+    public void mouseReleased(int slotIndex, int x, int y, int mouseEvent, int relativeX, int relativeY) {
         button.mouseReleased(x, y);
     }
 
     @Override
-    public boolean keyTyped(char c, int i)
-    {
+    public boolean keyTyped(char c, int i) {
         return false;
     }
 
     @Override
-    public int compareTo(CategorySlot other)
-    {
+    public int compareTo(CategorySlot other) {
         return category.compareTo(other.category);
     }
 
     @Override
-    public void setEnabled(boolean enabled)
-    {
+    public void setEnabled(boolean enabled) {
 
     }
 
-    public SlotMetadata getLastPressed()
-    {
+    public SlotMetadata getLastPressed() {
         return null;
     }
 
-    public boolean contains(SlotMetadata slotMetadata)
-    {
+    public boolean contains(SlotMetadata slotMetadata) {
         return childMetadataList.contains(slotMetadata);
     }
 
-    public Config.Category getCategory()
-    {
+    public Config.Category getCategory() {
         return category;
     }
 }

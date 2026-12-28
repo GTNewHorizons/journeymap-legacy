@@ -1,10 +1,11 @@
 package journeymap.api.minimap;
 
+import net.minecraft.client.gui.GuiScreen;
+
 import cpw.mods.fml.common.eventhandler.Cancelable;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.client.gui.GuiScreen;
 
 /**
  * Posted on the MinecraftForge event bus before the minimap draws on the HUD, not for the preview in JourneyMap's
@@ -12,8 +13,8 @@ import net.minecraft.client.gui.GuiScreen;
  */
 @SideOnly(Side.CLIENT)
 @Cancelable
-public class MiniMapRenderEvent extends Event
-{
+public class MiniMapRenderEvent extends Event {
+
     /**
      * The open screen, or null without one.
      */
@@ -37,13 +38,11 @@ public class MiniMapRenderEvent extends Event
     /**
      * For Forge's event bus, which creates one to register listeners.
      */
-    public MiniMapRenderEvent()
-    {
+    public MiniMapRenderEvent() {
         this(null);
     }
 
-    public MiniMapRenderEvent(GuiScreen screen)
-    {
+    public MiniMapRenderEvent(GuiScreen screen) {
         this.screen = screen;
     }
 }

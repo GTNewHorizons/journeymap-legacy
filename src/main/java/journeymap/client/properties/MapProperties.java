@@ -1,26 +1,27 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties;
 
-import com.google.common.base.Objects;
-import journeymap.client.io.IconSetFileHandler;
-import journeymap.client.model.MapType;
-import journeymap.client.properties.config.Config;
+import static journeymap.client.properties.config.Config.Category.Inherit;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static journeymap.client.properties.config.Config.Category.Inherit;
+import com.google.common.base.Objects;
+
+import journeymap.client.io.IconSetFileHandler;
+import journeymap.client.model.MapType;
+import journeymap.client.properties.config.Config;
 
 /**
  * Shared Properties for the various map types.
  */
-public abstract class MapProperties extends PropertiesBase implements Comparable<MapProperties>
-{
+public abstract class MapProperties extends PropertiesBase implements Comparable<MapProperties> {
+
     @Config(category = Inherit, key = "jm.common.show_mobs")
     public final AtomicBoolean showMobs = new AtomicBoolean(true);
 
@@ -45,7 +46,10 @@ public abstract class MapProperties extends PropertiesBase implements Comparable
     @Config(category = Inherit, key = "jm.common.show_grid")
     public final AtomicBoolean showGrid = new AtomicBoolean(true);
 
-    @Config(category = Inherit, key = "jm.common.mob_icon_set", stringListProvider = IconSetFileHandler.IconSetStringListProvider.class)
+    @Config(
+        category = Inherit,
+        key = "jm.common.mob_icon_set",
+        stringListProvider = IconSetFileHandler.IconSetStringListProvider.class)
     public final AtomicReference<String> entityIconSetName = new AtomicReference<String>("2D");
 
     @Config(category = Inherit, key = "jm.common.entity_scale", minValue = 50, maxValue = 400, defaultValue = 100)
@@ -56,23 +60,18 @@ public abstract class MapProperties extends PropertiesBase implements Comparable
 
     public final AtomicInteger zoomLevel = new AtomicInteger(0);
 
-    protected MapProperties()
-    {
-    }
+    protected MapProperties() {}
 
     public abstract AtomicReference<String> getEntityIconSetName();
 
     public abstract AtomicReference<MapType.Name> getPreferredMapType();
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
@@ -81,8 +80,7 @@ public abstract class MapProperties extends PropertiesBase implements Comparable
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = 31 * showMobs.hashCode();
         result = 31 * result + showAnimals.hashCode();
         result = 31 * result + showVillagers.hashCode();
@@ -97,26 +95,24 @@ public abstract class MapProperties extends PropertiesBase implements Comparable
     }
 
     @Override
-    public int compareTo(MapProperties other)
-    {
-        return Integer.valueOf(this.hashCode()).compareTo(other.hashCode());
+    public int compareTo(MapProperties other) {
+        return Integer.valueOf(this.hashCode())
+            .compareTo(other.hashCode());
     }
 
-    protected Objects.ToStringHelper toStringHelper(MapProperties me)
-    {
+    protected Objects.ToStringHelper toStringHelper(MapProperties me) {
         return Objects.toStringHelper(me)
-                .add("entityIconSetName", entityIconSetName)
-                .add("showAnimals", showAnimals)
-                .add("showMobs", showMobs)
-                .add("showPets", showPets)
-                .add("showPlayers", showPlayers)
-                .add("showSelf", showSelf)
-                .add("showVillagers", showVillagers)
-                .add("showWaypoints", showWaypoints)
-                .add("zoomLevel", zoomLevel)
-                .add("entityScale", entityScale)
-                .add("entityBlur", entityBlur);
+            .add("entityIconSetName", entityIconSetName)
+            .add("showAnimals", showAnimals)
+            .add("showMobs", showMobs)
+            .add("showPets", showPets)
+            .add("showPlayers", showPlayers)
+            .add("showSelf", showSelf)
+            .add("showVillagers", showVillagers)
+            .add("showWaypoints", showWaypoints)
+            .add("zoomLevel", zoomLevel)
+            .add("entityScale", entityScale)
+            .add("entityBlur", entityBlur);
     }
-
 
 }

@@ -11,55 +11,54 @@ import ar.com.hjg.pngj.PngjException;
  * only for palette images
  */
 public class PngChunkHIST extends PngChunkSingle {
-	public final static String ID = ChunkHelper.hIST;
 
-	private int[] hist = new int[0]; // should have same lenght as palette
+    public final static String ID = ChunkHelper.hIST;
 
-	public PngChunkHIST(ImageInfo info) {
-		super(ID, info);
-	}
+    private int[] hist = new int[0]; // should have same lenght as palette
 
-	@Override
-	public ChunkOrderingConstraint getOrderingConstraint() {
-		return ChunkOrderingConstraint.AFTER_PLTE_BEFORE_IDAT;
-	}
+    public PngChunkHIST(ImageInfo info) {
+        super(ID, info);
+    }
 
-	@Override
-	public void parseFromRaw(ChunkRaw c) {
-		if (!imgInfo.indexed)
-			throw new PngjException("only indexed images accept a HIST chunk");
-		int nentries = c.data.length / 2;
-		hist = new int[nentries];
-		for (int i = 0; i < hist.length; i++) {
-			hist[i] = PngHelperInternal.readInt2fromBytes(c.data, i * 2);
-		}
-	}
+    @Override
+    public ChunkOrderingConstraint getOrderingConstraint() {
+        return ChunkOrderingConstraint.AFTER_PLTE_BEFORE_IDAT;
+    }
 
-	@Override
-	public ChunkRaw createRawChunk() {
-		if (!imgInfo.indexed)
-			throw new PngjException("only indexed images accept a HIST chunk");
-		ChunkRaw c = null;
-		c = createEmptyChunk(hist.length * 2, true);
-		for (int i = 0; i < hist.length; i++) {
-			PngHelperInternal.writeInt2tobytes(hist[i], c.data, i * 2);
-		}
-		return c;
-	}
+    @Override
+    public void parseFromRaw(ChunkRaw c) {
+        if (!imgInfo.indexed) throw new PngjException("only indexed images accept a HIST chunk");
+        int nentries = c.data.length / 2;
+        hist = new int[nentries];
+        for (int i = 0; i < hist.length; i++) {
+            hist[i] = PngHelperInternal.readInt2fromBytes(c.data, i * 2);
+        }
+    }
 
-	@Override
-	public void cloneDataFromRead(PngChunk other) {
-		PngChunkHIST otherx = (PngChunkHIST) other;
-		hist = new int[otherx.hist.length];
-		System.arraycopy(otherx.hist, 0, hist, 0, otherx.hist.length);
-	}
+    @Override
+    public ChunkRaw createRawChunk() {
+        if (!imgInfo.indexed) throw new PngjException("only indexed images accept a HIST chunk");
+        ChunkRaw c = null;
+        c = createEmptyChunk(hist.length * 2, true);
+        for (int i = 0; i < hist.length; i++) {
+            PngHelperInternal.writeInt2tobytes(hist[i], c.data, i * 2);
+        }
+        return c;
+    }
 
-	public int[] getHist() {
-		return hist;
-	}
+    @Override
+    public void cloneDataFromRead(PngChunk other) {
+        PngChunkHIST otherx = (PngChunkHIST) other;
+        hist = new int[otherx.hist.length];
+        System.arraycopy(otherx.hist, 0, hist, 0, otherx.hist.length);
+    }
 
-	public void setHist(int[] hist) {
-		this.hist = hist;
-	}
+    public int[] getHist() {
+        return hist;
+    }
+
+    public void setHist(int[] hist) {
+        this.hist = hist;
+    }
 
 }

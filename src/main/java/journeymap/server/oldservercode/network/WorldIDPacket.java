@@ -1,6 +1,6 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.server.oldservercode.network;
@@ -16,62 +16,55 @@ import io.netty.buffer.ByteBuf;
 import journeymap.common.Journeymap;
 import journeymap.server.oldservercode.config.ConfigHandler;
 
-
 /**
  * Created by Mysticdrew on 10/8/2014.
  */
-public class WorldIDPacket implements IMessage
-{
+public class WorldIDPacket implements IMessage {
 
     private String worldID;
 
-    public WorldIDPacket()
-    {
-    }
+    public WorldIDPacket() {}
 
-    public WorldIDPacket(String worldID)
-    {
+    public WorldIDPacket(String worldID) {
         this.worldID = worldID;
     }
 
-    public String getWorldID()
-    {
+    public String getWorldID() {
         return worldID;
     }
 
     @Override
-    public void fromBytes(ByteBuf buf)
-    {
-    }
+    public void fromBytes(ByteBuf buf) {}
 
     @Override
-    public void toBytes(ByteBuf buf)
-    {
-        try
-        {
-            if (worldID != null)
-            {
+    public void toBytes(ByteBuf buf) {
+        try {
+            if (worldID != null) {
                 ByteBufUtils.writeUTF8String(buf, worldID);
             }
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error("[toBytes]Failed to read message: {}", String.valueOf(t));
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error("[toBytes]Failed to read message: {}", String.valueOf(t));
         }
     }
 
-    public static class WorldIdListener implements IMessageHandler<WorldIDPacket, IMessage>
-    {
+    public static class WorldIdListener implements IMessageHandler<WorldIDPacket, IMessage> {
+
         @Override
-        public IMessage onMessage(WorldIDPacket message, MessageContext ctx)
-        {
-            if (ctx.side == Side.SERVER)
-            {
-                if (ConfigHandler.getConfigByWorldName(ctx.getServerHandler().playerEntity.getEntityWorld().getWorldInfo().getWorldName()).isUsingWorldID())
-                {
-                    String worldName = ctx.getServerHandler().playerEntity.getEntityWorld().getWorldInfo().getWorldName();
-                    String worldID = ConfigHandler.getConfigByWorldName(worldName).getWorldID();
-                    PacketManager.instance.sendPlayerWorldID(worldID, ctx.getServerHandler().playerEntity.getCommandSenderName());
+        public IMessage onMessage(WorldIDPacket message, MessageContext ctx) {
+            if (ctx.side == Side.SERVER) {
+                if (ConfigHandler.getConfigByWorldName(
+                    ctx.getServerHandler().playerEntity.getEntityWorld()
+                        .getWorldInfo()
+                        .getWorldName())
+                    .isUsingWorldID()) {
+                    String worldName = ctx.getServerHandler().playerEntity.getEntityWorld()
+                        .getWorldInfo()
+                        .getWorldName();
+                    String worldID = ConfigHandler.getConfigByWorldName(worldName)
+                        .getWorldID();
+                    PacketManager.instance
+                        .sendPlayerWorldID(worldID, ctx.getServerHandler().playerEntity.getCommandSenderName());
                 }
             }
 

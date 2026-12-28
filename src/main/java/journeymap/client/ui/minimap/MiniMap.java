@@ -1,9 +1,23 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.minimap;
+
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.nio.FloatBuffer;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.biome.BiomeGenBase;
+
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
 
 import journeymap.client.JourneymapClient;
 import journeymap.client.feature.Feature;
@@ -25,26 +39,14 @@ import journeymap.client.render.map.GridRenderer;
 import journeymap.client.render.texture.TextureCache;
 import journeymap.client.render.texture.TextureImpl;
 import journeymap.common.Journeymap;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.biome.BiomeGenBase;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.util.MathHelper;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
-
-import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
-import java.nio.FloatBuffer;
 
 /**
  * Displays the map as a minimap overlay in-game.
  *
  * @author techbrew
  */
-public class MiniMap
-{
+public class MiniMap {
+
     private static final IRenderHelper renderHelper = ForgeHelper.INSTANCE.getRenderHelper();
     private static final MapState state = new MapState();
     private static final float lightmapS = (float) (15728880 % 65536) / 1f;
@@ -85,22 +87,18 @@ public class MiniMap
     /**
      * Default constructor
      */
-    public MiniMap(MiniMapProperties miniMapProperties)
-    {
+    public MiniMap(MiniMapProperties miniMapProperties) {
         initTime = System.currentTimeMillis();
         setMiniMapProperties(miniMapProperties);
     }
 
-    public static synchronized MapState state()
-    {
+    public static synchronized MapState state() {
         return state;
     }
 
-    private void initGridRenderer()
-    {
+    private void initGridRenderer() {
         state.requireRefresh();
-        if (mc.thePlayer == null || mc.thePlayer.isDead)
-        {
+        if (mc.thePlayer == null || mc.thePlayer.isDead) {
             return;
         }
 
@@ -113,22 +111,27 @@ public class MiniMap
         gridRenderer.center(mapType, mc.thePlayer.posX, mc.thePlayer.posZ, miniMapProperties.zoomLevel.get());
 
         boolean highQuality = JourneymapClient.getCoreProperties().tileHighDisplayQuality.get();
-        gridRenderer.updateTiles(state.getMapType(showCaves), state.getZoom(), highQuality, mc.displayWidth, mc.displayHeight, true, 0, 0);
+        gridRenderer.updateTiles(
+            state.getMapType(showCaves),
+            state.getZoom(),
+            highQuality,
+            mc.displayWidth,
+            mc.displayHeight,
+            true,
+            0,
+            0);
     }
 
-    public void resetInitTime()
-    {
+    public void resetInitTime() {
         initTime = System.currentTimeMillis();
     }
 
-    public void setMiniMapProperties(MiniMapProperties miniMapProperties)
-    {
+    public void setMiniMapProperties(MiniMapProperties miniMapProperties) {
         this.miniMapProperties = miniMapProperties;
         reset();
     }
 
-    public MiniMapProperties getCurrentMinimapProperties()
-    {
+    public MiniMapProperties getCurrentMinimapProperties() {
         return miniMapProperties;
     }
 
@@ -136,86 +139,73 @@ public class MiniMap
      * The minimap and its margins: left, top, right and bottom, in screen pixels. Only works out the layout, so it
      * neither needs a player nor reloads the map or saves its settings, which drawMap does.
      */
-    public int[] getBounds()
-    {
+    public int[] getBounds() {
         DisplayVars layout = getBoundsLayout();
-        return new int[]{getBoundsLeft(layout), getBoundsTop(layout),
-                layout.textureX + layout.minimapWidth + layout.marginX,
-                layout.textureY + layout.minimapHeight + layout.marginBottom};
+        return new int[] { getBoundsLeft(layout), getBoundsTop(layout),
+            layout.textureX + layout.minimapWidth + layout.marginX,
+            layout.textureY + layout.minimapHeight + layout.marginBottom };
     }
 
     /**
      * The layout drawMap uses, or a new one when the window or the settings that change the layout changed since.
      */
-    private DisplayVars getBoundsLayout()
-    {
-        if (isLayoutCurrent(dv))
-        {
+    private DisplayVars getBoundsLayout() {
+        if (isLayoutCurrent(dv)) {
             return dv;
         }
-        if (!isLayoutCurrent(boundsLayout))
-        {
+        if (!isLayoutCurrent(boundsLayout)) {
             boundsLayout = new DisplayVars(mc, miniMapProperties);
         }
         return boundsLayout;
     }
 
-    private boolean isLayoutCurrent(DisplayVars layout)
-    {
+    private boolean isLayoutCurrent(DisplayVars layout) {
         return isLayoutCurrent(layout, miniMapProperties.shape.get(), miniMapProperties.position.get());
     }
 
-    private boolean isLayoutCurrent(DisplayVars layout, Shape shape, Position position)
-    {
-        return layout != null
-                && mc.displayWidth == layout.displayWidth
-                && mc.displayHeight == layout.displayHeight
-                && layout.requestedShape == shape
-                && layout.position == position
-                && layout.fontScale == miniMapProperties.fontScale.get();
+    private boolean isLayoutCurrent(DisplayVars layout, Shape shape, Position position) {
+        return layout != null && mc.displayWidth == layout.displayWidth
+            && mc.displayHeight == layout.displayHeight
+            && layout.requestedShape == shape
+            && layout.position == position
+            && layout.fontScale == miniMapProperties.fontScale.get();
     }
 
     /**
      * The top left corner of {@link #getBounds()}, also where drawMap resizes around, so the two always match.
      */
-    private static int getBoundsLeft(DisplayVars layout)
-    {
+    private static int getBoundsLeft(DisplayVars layout) {
         return layout.textureX - layout.marginX;
     }
 
-    private static int getBoundsTop(DisplayVars layout)
-    {
+    private static int getBoundsTop(DisplayVars layout) {
         return layout.textureY - layout.marginTop;
     }
 
     /**
      * Called in the render loop.
      */
-    public void drawMap()
-    {
+    public void drawMap() {
         drawMap(false, 1f);
     }
 
-    public void drawMap(float partialTicks)
-    {
+    public void drawMap(float partialTicks) {
         drawMap(false, partialTicks);
     }
 
-    private boolean shouldShowCaves()
-    {
-        return FeatureManager.isAllowed(Feature.MapCaves) && (forgeHelper.hasNoSky(mc.thePlayer) || miniMapProperties.showCaves.get());
+    private boolean shouldShowCaves() {
+        return FeatureManager.isAllowed(Feature.MapCaves)
+            && (forgeHelper.hasNoSky(mc.thePlayer) || miniMapProperties.showCaves.get());
     }
 
     /**
      * Called in the render loop.
      */
-    public void drawMap(boolean preview)
-    {
+    public void drawMap(boolean preview) {
         drawMap(preview, 1f);
     }
 
-    public void drawMap(boolean preview, float partialTicks)
-    {
+    public void drawMap(boolean preview, float partialTicks) {
         drawMap(preview, partialTicks, 0, 0, 1);
     }
 
@@ -224,19 +214,16 @@ public class MiniMap
      * @param offsetY How far to move the minimap, in screen pixels.
      * @param scale   How much to resize the minimap, around the top left corner of {@link #getBounds()}.
      */
-    public void drawMap(boolean preview, float partialTicks, float offsetX, float offsetY, float scale)
-    {
+    public void drawMap(boolean preview, float partialTicks, float offsetX, float offsetY, float scale) {
         StatTimer timer = drawTimer;
         boolean displayResized = false;
         hudMoved = false;
 
         RenderHelper.disableStandardItemLighting();
 
-        try
-        {
+        try {
             // Check player status
-            if (mc.thePlayer == null || mc.thePlayer.isDead)
-            {
+            if (mc.thePlayer == null || mc.thePlayer.isDead) {
                 return;
             }
 
@@ -247,33 +234,46 @@ public class MiniMap
             final boolean doStateRefresh = gridRenderer.hasUnloadedTile() || state.shouldRefresh(mc, miniMapProperties);
 
             // Update the state first
-            if (doStateRefresh)
-            {
+            if (doStateRefresh) {
                 timer = refreshStateTimer.start();
                 gridRenderer.setContext(state.getWorldDir(), state.getCurrentMapType());
-                if (!preview)
-                {
+                if (!preview) {
                     state.refresh(mc, mc.thePlayer, miniMapProperties);
                 }
-            }
-            else
-            {
+            } else {
                 timer.start();
             }
 
             // Update the grid
-            boolean moved = gridRenderer.center(state.getCurrentMapType(), mc.thePlayer.posX, mc.thePlayer.posZ, miniMapProperties.zoomLevel.get());
-            if (moved || doStateRefresh)
-            {
+            boolean moved = gridRenderer.center(
+                state.getCurrentMapType(),
+                mc.thePlayer.posX,
+                mc.thePlayer.posZ,
+                miniMapProperties.zoomLevel.get());
+            if (moved || doStateRefresh) {
                 boolean showCaves = shouldShowCaves();
-                gridRenderer.updateTiles(state.getMapType(showCaves), state.getZoom(), state.isHighQuality(), mc.displayWidth, mc.displayHeight, doStateRefresh || preview, 0, 0);
+                gridRenderer.updateTiles(
+                    state.getMapType(showCaves),
+                    state.getZoom(),
+                    state.isHighQuality(),
+                    mc.displayWidth,
+                    mc.displayHeight,
+                    doStateRefresh || preview,
+                    0,
+                    0);
             }
 
             // Refresh state
-            if (doStateRefresh)
-            {
+            if (doStateRefresh) {
                 boolean checkWaypointDistance = JourneymapClient.getWaypointProperties().maxDistance.get() > 0;
-                state.generateDrawSteps(mc, gridRenderer, waypointRenderer, radarRenderer, miniMapProperties, dv.drawScale, checkWaypointDistance);
+                state.generateDrawSteps(
+                    mc,
+                    gridRenderer,
+                    waypointRenderer,
+                    radarRenderer,
+                    miniMapProperties,
+                    dv.drawScale,
+                    checkWaypointDistance);
                 state.updateLastRefresh();
             }
 
@@ -282,8 +282,7 @@ public class MiniMap
 
             // Update labels if needed
             long now = System.currentTimeMillis();
-            if (now - lastLabelRefresh > labelRefreshRate)
-            {
+            if (now - lastLabelRefresh > labelRefreshRate) {
                 updateLabels();
             }
 
@@ -292,26 +291,20 @@ public class MiniMap
             displayResized = true;
 
             // A broken value would leave the minimap missing or smeared every frame
-            if (!Float.isFinite(offsetX) || !Float.isFinite(offsetY) || !Float.isFinite(scale))
-            {
+            if (!Float.isFinite(offsetX) || !Float.isFinite(offsetY) || !Float.isFinite(scale)) {
                 JMLogger.logOnce("Ignoring a minimap offset or scale that is not a number", null);
                 offsetX = 0;
                 offsetY = 0;
                 scale = 1;
-            }
-            else if (scale < MIN_SCALE)
-            {
+            } else if (scale < MIN_SCALE) {
                 JMLogger.logOnce("Minimap scale is below " + MIN_SCALE + ", using " + MIN_SCALE, null);
                 scale = MIN_SCALE;
-            }
-            else if (scale > MAX_SCALE)
-            {
+            } else if (scale > MAX_SCALE) {
                 JMLogger.logOnce("Minimap scale is above " + MAX_SCALE + ", using " + MAX_SCALE, null);
                 scale = MAX_SCALE;
             }
 
-            if (offsetX != 0 || offsetY != 0 || scale != 1)
-            {
+            if (offsetX != 0 || offsetY != 0 || scale != 1) {
                 moveLeft = getBoundsLeft(dv);
                 moveTop = getBoundsTop(dv);
                 moveOffsetX = offsetX;
@@ -339,22 +332,17 @@ public class MiniMap
             // Rotatate around player heading
             double rotation = 0;
             float playerHeading = getPlayerHeadingForRender(partialTicks);
-            switch (dv.orientation)
-            {
-                case North:
-                {
+            switch (dv.orientation) {
+                case North: {
                     rotation = 0;
                     break;
                 }
-                case OldNorth:
-                {
+                case OldNorth: {
                     rotation = 90;
                     break;
                 }
-                case PlayerHeading:
-                {
-                    if (dv.shape == Shape.Circle)
-                    {
+                case PlayerHeading: {
+                    if (dv.shape == Shape.Circle) {
                         rotation = smoothRotation(180 - playerHeading);
                     }
                     break;
@@ -364,8 +352,7 @@ public class MiniMap
             /***** BEGIN MATRIX: ROTATION *****/
             startMapRotation(rotation);
 
-            try
-            {
+            try {
                 // Move origin to top-left corner
                 GL11.glTranslated(dv.translateX, dv.translateY, 0);
 
@@ -378,17 +365,26 @@ public class MiniMap
 
                 // Get center of minimap and rect of minimap
                 centerPoint = gridRenderer.getPixel(mc.thePlayer.posX, mc.thePlayer.posZ);
-                centerRect = new Rectangle2D.Double(centerPoint.x - dv.minimapWidth / 2, centerPoint.y - dv.minimapHeight / 2, dv.minimapWidth, dv.minimapHeight);
+                centerRect = new Rectangle2D.Double(
+                    centerPoint.x - dv.minimapWidth / 2,
+                    centerPoint.y - dv.minimapHeight / 2,
+                    dv.minimapWidth,
+                    dv.minimapHeight);
 
                 // Draw waypoints
                 drawOnMapWaypoints(rotation);
 
                 // Draw player
-                if (miniMapProperties.showSelf.get() && playerLocatorTex != null)
-                {
-                    if (centerPoint != null)
-                    {
-                        DrawUtil.drawEntity(centerPoint.getX(), centerPoint.getY(), playerHeading, false, playerLocatorTex, dv.drawScale, rotation);
+                if (miniMapProperties.showSelf.get() && playerLocatorTex != null) {
+                    if (centerPoint != null) {
+                        DrawUtil.drawEntity(
+                            centerPoint.getX(),
+                            centerPoint.getY(),
+                            playerHeading,
+                            false,
+                            playerLocatorTex,
+                            dv.drawScale,
+                            rotation);
                     }
                 }
 
@@ -397,23 +393,16 @@ public class MiniMap
 
                 // Draw Reticle
                 ReticleOrientation reticleOrientation = null;
-                if (dv.showReticle)
-                {
+                if (dv.showReticle) {
                     reticleOrientation = dv.minimapFrame.getReticleOrientation();
-                    if (reticleOrientation == ReticleOrientation.Compass)
-                    {
+                    if (reticleOrientation == ReticleOrientation.Compass) {
                         dv.minimapFrame.drawReticle();
-                    }
-                    else
-                    {
+                    } else {
                         /***** BEGIN MATRIX: ROTATION *****/
                         startMapRotation(playerHeading);
-                        try
-                        {
+                        try {
                             dv.minimapFrame.drawReticle();
-                        }
-                        finally
-                        {
+                        } finally {
                             /***** END MATRIX: ROTATION *****/
                             stopMapRotation(playerHeading);
                         }
@@ -422,51 +411,39 @@ public class MiniMap
 
                 // Draw Map Type icon
                 long lastMapChangeTime = state.getLastMapTypeChange();
-                if (now - lastMapChangeTime <= 1000)
-                {
+                if (now - lastMapChangeTime <= 1000) {
                     stopMapRotation(rotation);
-                    try
-                    {
+                    try {
                         GL11.glPushMatrix();
-                        try
-                        {
+                        try {
                             GL11.glTranslated(dv.translateX, dv.translateY, 0);
                             int alpha = (int) Math.min(255, Math.max(0, 1100 - (now - lastMapChangeTime)));
                             Point2D.Double windowCenter = gridRenderer.getWindowPosition(centerPoint);
-                            dv.getMapTypeStatus(state.getCurrentMapType()).draw(windowCenter, alpha, 0);
-                        }
-                        finally
-                        {
+                            dv.getMapTypeStatus(state.getCurrentMapType())
+                                .draw(windowCenter, alpha, 0);
+                        } finally {
                             GL11.glPopMatrix();
                         }
-                    }
-                    finally
-                    {
+                    } finally {
                         startMapRotation(rotation);
                     }
                 }
 
                 // Draw Minimap Preset Id
-                if (now - initTime <= 1000)
-                {
+                if (now - initTime <= 1000) {
                     stopMapRotation(rotation);
-                    try
-                    {
+                    try {
                         GL11.glPushMatrix();
-                        try
-                        {
+                        try {
                             GL11.glTranslated(dv.translateX, dv.translateY, 0);
                             int alpha = (int) Math.min(255, Math.max(0, 1100 - (now - initTime)));
                             Point2D.Double windowCenter = gridRenderer.getWindowPosition(centerPoint);
-                            dv.getMapPresetStatus(state.getCurrentMapType(), miniMapProperties.getId()).draw(windowCenter, alpha, 0);
-                        }
-                        finally
-                        {
+                            dv.getMapPresetStatus(state.getCurrentMapType(), miniMapProperties.getId())
+                                .draw(windowCenter, alpha, 0);
+                        } finally {
                             GL11.glPopMatrix();
                         }
-                    }
-                    finally
-                    {
+                    } finally {
                         startMapRotation(rotation);
                     }
                 }
@@ -475,29 +452,22 @@ public class MiniMap
                 endStencil();
 
                 // Draw Frame
-                if (dv.shape == Shape.Circle || rotation == 0)
-                {
+                if (dv.shape == Shape.Circle || rotation == 0) {
                     dv.minimapFrame.drawFrame();
-                }
-                else
-                {
+                } else {
                     /***** END MATRIX: ROTATION *****/
                     stopMapRotation(rotation);
-                    try
-                    {
+                    try {
                         // Draw Minimap Frame
                         dv.minimapFrame.drawFrame();
-                    }
-                    finally
-                    {
+                    } finally {
                         /***** BEGIN MATRIX: ROTATION *****/
                         startMapRotation(rotation);
                     }
                 }
 
                 // Draw cardinal compass points
-                if (dv.showCompass)
-                {
+                if (dv.showCompass) {
                     dv.minimapCompassPoints.drawPoints(rotation);
                 }
 
@@ -508,55 +478,44 @@ public class MiniMap
                 drawOffMapWaypoints(rotation);
 
                 // Draw cardinal compass point labels
-                if (dv.showCompass)
-                {
+                if (dv.showCompass) {
                     // Return centerPoint to mid-screen
                     GL11.glTranslated(-dv.translateX, -dv.translateY, 0);
                     dv.minimapCompassPoints.drawLabels(rotation);
                 }
 
-            }
-            finally
-            {
+            } finally {
                 /***** END MATRIX: ROTATION *****/
                 GL11.glPopMatrix();
             }
 
             // Draw minimap labels
-            if (dv.showFps)
-            {
+            if (dv.showFps) {
                 dv.labelFps.draw(fpsLabelText);
             }
-            if (dv.showLocation)
-            {
+            if (dv.showLocation) {
                 dv.labelLocation.draw(locationLabelText);
             }
-            if (dv.showBiome)
-            {
+            if (dv.showBiome) {
                 dv.labelBiome.draw(biomeLabelText);
             }
-            if (dv.showTime)
-            {
+            if (dv.showTime) {
                 dv.labelTime.draw(timeLabelText);
             }
 
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             JMLogger.logOnce("Error during MiniMap.drawMap(): " + t.getMessage(), t);
-        }
-        finally
-        {
-            if (hudMoved)
-            {
+        } finally {
+            if (hudMoved) {
                 GL11.glPopMatrix();
                 hudMoved = false;
             }
 
             // Return resolution to how it is normally scaled, even if drawing failed
-            if (displayResized)
-            {
-                DrawUtil.sizeDisplay(dv.scaledResolution.getScaledWidth_double(), dv.scaledResolution.getScaledHeight_double());
+            if (displayResized) {
+                DrawUtil.sizeDisplay(
+                    dv.scaledResolution.getScaledWidth_double(),
+                    dv.scaledResolution.getScaledHeight_double());
             }
             cleanup();
             timer.stop();
@@ -566,44 +525,36 @@ public class MiniMap
         }
     }
 
-    private void drawOnMapWaypoints(double rotation)
-    {
+    private void drawOnMapWaypoints(double rotation) {
         boolean showLabel = miniMapProperties.showWaypointLabels.get();
-        for (DrawWayPointStep drawWayPointStep : state.getDrawWaypointSteps())
-        {
+        for (DrawWayPointStep drawWayPointStep : state.getDrawWaypointSteps()) {
             Point2D.Double waypointPos = drawWayPointStep.getPosition(0, 0, gridRenderer, true);
             boolean onScreen = isOnScreen(waypointPos, centerPoint, centerRect);
             drawWayPointStep.setOnScreen(onScreen);
-            if (onScreen)
-            {
+            if (onScreen) {
                 drawWayPointStep.setShowLabel(showLabel);
                 drawWayPointStep.draw(0, 0, gridRenderer, dv.drawScale, dv.fontScale, rotation);
             }
         }
     }
 
-    private void drawOffMapWaypoints(double rotation)
-    {
-        for (DrawWayPointStep drawWayPointStep : state.getDrawWaypointSteps())
-        {
-            if (!drawWayPointStep.isOnScreen())
-            {
+    private void drawOffMapWaypoints(double rotation) {
+        for (DrawWayPointStep drawWayPointStep : state.getDrawWaypointSteps()) {
+            if (!drawWayPointStep.isOnScreen()) {
                 Point2D.Double point = getPointOnFrame(
-                        drawWayPointStep.getPosition(0, 0, gridRenderer, false),
-                        centerPoint,
-                        dv.minimapSpec.waypointOffset);
+                    drawWayPointStep.getPosition(0, 0, gridRenderer, false),
+                    centerPoint,
+                    dv.minimapSpec.waypointOffset);
 
-                //point = drawWayPointStep.getPosition(0, 0, gridRenderer, false);
+                // point = drawWayPointStep.getPosition(0, 0, gridRenderer, false);
                 drawWayPointStep.drawOffscreen(point, rotation);
             }
         }
     }
 
-    private void startMapRotation(double rotation)
-    {
+    private void startMapRotation(double rotation) {
         GL11.glPushMatrix();
-        if (rotation % 360 != 0)
-        {
+        if (rotation % 360 != 0) {
             double width = dv.displayWidth / 2 + (dv.translateX);
             double height = dv.displayHeight / 2 + (dv.translateY);
 
@@ -620,10 +571,8 @@ public class MiniMap
      * matrix without the offset and scale of drawMap, since what it returns is drawn with them, or they apply twice.
      * sizeDisplay leaves only a depth shift before them, so undoing them in front of the current matrix is exact.
      */
-    private void updateRotation(double rotation)
-    {
-        if (!hudMoved)
-        {
+    private void updateRotation(double rotation) {
+        if (!hudMoved) {
             gridRenderer.updateRotation(rotation);
             return;
         }
@@ -639,19 +588,16 @@ public class MiniMap
         GL11.glPopMatrix();
     }
 
-    private double smoothRotation(double targetRotation)
-    {
+    private double smoothRotation(double targetRotation) {
         int smoothingMs = Math.max(0, miniMapProperties.rotationSmoothing.get());
-        if (smoothingMs == 0)
-        {
+        if (smoothingMs == 0) {
             smoothedRotation = normalizeAngle(targetRotation);
             lastRotationTime = System.currentTimeMillis();
             return smoothedRotation;
         }
 
         long now = System.currentTimeMillis();
-        if (Double.isNaN(smoothedRotation) || lastRotationTime == 0)
-        {
+        if (Double.isNaN(smoothedRotation) || lastRotationTime == 0) {
             smoothedRotation = normalizeAngle(targetRotation);
             lastRotationTime = now;
             return smoothedRotation;
@@ -664,8 +610,7 @@ public class MiniMap
         return smoothedRotation;
     }
 
-    private float getInterpolatedPlayerYawHead(float partialTicks)
-    {
+    private float getInterpolatedPlayerYawHead(float partialTicks) {
         float clampedPartial = Math.max(0f, Math.min(1f, partialTicks));
         float prev = mc.thePlayer.prevRotationYawHead;
         float current = mc.thePlayer.rotationYawHead;
@@ -673,96 +618,73 @@ public class MiniMap
         return prev + delta * clampedPartial;
     }
 
-    private float getPlayerHeadingForRender(float partialTicks)
-    {
-        if (miniMapProperties.rotationSmoothing.get() <= 0)
-        {
+    private float getPlayerHeadingForRender(float partialTicks) {
+        if (miniMapProperties.rotationSmoothing.get() <= 0) {
             // Legacy behavior: use the raw, non-interpolated head yaw.
             return mc.thePlayer.rotationYawHead;
         }
         return getInterpolatedPlayerYawHead(partialTicks);
     }
 
-    private static double normalizeAngle(double angle)
-    {
+    private static double normalizeAngle(double angle) {
         angle = angle % 360.0;
-        if (angle > 180.0)
-        {
+        if (angle > 180.0) {
             angle -= 360.0;
-        }
-        else if (angle <= -180.0)
-        {
+        } else if (angle <= -180.0) {
             angle += 360.0;
         }
         return angle;
     }
 
-    private void stopMapRotation(double rotation)
-    {
+    private void stopMapRotation(double rotation) {
         GL11.glPopMatrix();
         updateRotation(rotation);
     }
 
-    private boolean isOnScreen(Point2D.Double objectPixel, Point2D centerPixel, Rectangle2D.Double centerRect)
-    {
-        if (dv.shape == Shape.Circle)
-        {
+    private boolean isOnScreen(Point2D.Double objectPixel, Point2D centerPixel, Rectangle2D.Double centerRect) {
+        if (dv.shape == Shape.Circle) {
             return centerPixel.distance(objectPixel) < dv.minimapWidth / 2;
-        }
-        else
-        {
+        } else {
             return centerRect.contains(gridRenderer.getWindowPosition(objectPixel));
         }
     }
 
-    private Point2D.Double getPointOnFrame(Point2D.Double objectPixel, Point2D centerPixel, double offset)
-    {
-        if (dv.shape == Shape.Circle)
-        {
+    private Point2D.Double getPointOnFrame(Point2D.Double objectPixel, Point2D centerPixel, double offset) {
+        if (dv.shape == Shape.Circle) {
 
             // Get the bearing from center to object
-            double bearing = Math.atan2(
-                    objectPixel.getY() - centerPixel.getY(),
-                    objectPixel.getX() - centerPixel.getX()
-            );
-
+            double bearing = Math
+                .atan2(objectPixel.getY() - centerPixel.getY(), objectPixel.getX() - centerPixel.getX());
 
             Point2D.Double framePos = new Point2D.Double(
-                    (dv.minimapWidth / 2 * Math.cos(bearing)) + centerPixel.getX(),
-                    (dv.minimapHeight / 2 * Math.sin(bearing)) + centerPixel.getY()
-            );
+                (dv.minimapWidth / 2 * Math.cos(bearing)) + centerPixel.getX(),
+                (dv.minimapHeight / 2 * Math.sin(bearing)) + centerPixel.getY());
 
             return framePos;
-        }
-        else
-        {
-            Rectangle2D.Double rect = new Rectangle2D.Double(dv.textureX - dv.translateX, dv.textureY - dv.translateY, dv.minimapWidth, dv.minimapHeight);
+        } else {
+            Rectangle2D.Double rect = new Rectangle2D.Double(
+                dv.textureX - dv.translateX,
+                dv.textureY - dv.translateY,
+                dv.minimapWidth,
+                dv.minimapHeight);
 
-            if (objectPixel.x > rect.getMaxX())
-            {
+            if (objectPixel.x > rect.getMaxX()) {
                 objectPixel.x = rect.getMaxX();
-            }
-            else if (objectPixel.x < rect.getMinX())
-            {
+            } else if (objectPixel.x < rect.getMinX()) {
                 objectPixel.x = rect.getMinX();
             }
 
-            if (objectPixel.y > rect.getMaxY())
-            {
+            if (objectPixel.y > rect.getMaxY()) {
                 objectPixel.y = rect.getMaxY();
-            }
-            else if (objectPixel.y < rect.getMinY())
-            {
+            } else if (objectPixel.y < rect.getMinY()) {
                 objectPixel.y = rect.getMinY();
             }
             return objectPixel;
         }
     }
 
-    private void beginStencil()
-    {
-        try
-        {
+    private void beginStencil() {
+        try {
             cleanup();
 
             DrawUtil.zLevel = 1000;
@@ -774,33 +696,25 @@ public class MiniMap
             DrawUtil.zLevel = 0;
             renderHelper.glDepthMask(false); // otherwise entities and reticle not shown
             renderHelper.glDepthFunc(GL11.GL_GREATER); // otherwise circle doesn't mask map tiles
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             JMLogger.logOnce("Error during MiniMap.beginStencil()", t);
         }
 
     }
 
-    private void endStencil()
-    {
-        try
-        {
-            //renderHelper.glDepthMask(false); // doesn't seem to matter
+    private void endStencil() {
+        try {
+            // renderHelper.glDepthMask(false); // doesn't seem to matter
             renderHelper.glDisableDepth(); // otherwise minimap frame not shown
-            //renderHelper.glDepthFunc(renderHelper.GL_LEQUAL);
-            //renderHelper.glColor4f(1, 1, 1, 1);
-        }
-        catch (Throwable t)
-        {
+            // renderHelper.glDepthFunc(renderHelper.GL_LEQUAL);
+            // renderHelper.glColor4f(1, 1, 1, 1);
+        } catch (Throwable t) {
             JMLogger.logOnce("Error during MiniMap.endStencil()", t);
         }
     }
 
-    private void cleanup()
-    {
-        try
-        {
+    private void cleanup() {
+        try {
             DrawUtil.zLevel = 0; // default
 
             renderHelper.glDepthMask(true); // default
@@ -811,15 +725,12 @@ public class MiniMap
             renderHelper.glColor4f(1, 1, 1, 1); // default
             renderHelper.glClearColor(1, 1, 1, 1f); // defensive against shaders
 
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             JMLogger.logOnce("Error during MiniMap.cleanup()", t);
         }
     }
 
-    public void reset()
-    {
+    public void reset() {
         initTime = System.currentTimeMillis();
         lastRotationTime = 0;
         smoothedRotation = Double.NaN;
@@ -827,29 +738,24 @@ public class MiniMap
         updateDisplayVars(miniMapProperties.shape.get(), miniMapProperties.position.get(), true);
         MiniMapOverlayHandler.checkEventConfig();
         GridRenderer.clearDebugMessages();
-        playerLocatorTex = TextureCache.instance().getPlayerLocatorSmall();
+        playerLocatorTex = TextureCache.instance()
+            .getPlayerLocatorSmall();
     }
 
-
-    public void updateDisplayVars(boolean force)
-    {
-        if (dv != null)
-        {
+    public void updateDisplayVars(boolean force) {
+        if (dv != null) {
             updateDisplayVars(dv.requestedShape, dv.position, force);
         }
     }
 
-    public void updateDisplayVars(Shape shape, Position position, boolean force)
-    {
-        if (!force && isLayoutCurrent(dv, shape, position))
-        {
+    public void updateDisplayVars(Shape shape, Position position, boolean force) {
+        if (!force && isLayoutCurrent(dv, shape, position)) {
             return;
         }
 
         initGridRenderer();
 
-        if (force)
-        {
+        if (force) {
             shape = miniMapProperties.shape.get();
             position = miniMapProperties.position.get();
         }
@@ -862,8 +768,7 @@ public class MiniMap
         this.dv = new DisplayVars(mc, miniMapProperties);
         boundsLayout = null;
 
-        if (oldDv == null || oldDv.shape != this.dv.shape)
-        {
+        if (oldDv == null || oldDv.shape != this.dv.shape) {
             String timerName = String.format("MiniMap%s.%s", miniMapProperties.getId(), shape.name());
             this.drawTimer = StatTimer.get(timerName, 100);
             this.drawTimer.reset();
@@ -877,43 +782,41 @@ public class MiniMap
         // Set viewport
         double xpad = 0;
         double ypad = 0;
-        Rectangle2D.Double viewPort = new Rectangle2D.Double(this.dv.textureX + xpad, this.dv.textureY + ypad, this.dv.minimapWidth - (2 * xpad), this.dv.minimapHeight - (2 * ypad));
+        Rectangle2D.Double viewPort = new Rectangle2D.Double(
+            this.dv.textureX + xpad,
+            this.dv.textureY + ypad,
+            this.dv.minimapWidth - (2 * xpad),
+            this.dv.minimapHeight - (2 * ypad));
         gridRenderer.setViewPort(viewPort);
     }
 
-    private void updateLabels()
-    {
+    private void updateLabels() {
         // FPS
-        if (dv.showFps)
-        {
+        if (dv.showFps) {
             fpsLabelText = forgeHelper.getFPS();
         }
 
         // Location key
-        if (dv.showLocation)
-        {
+        if (dv.showLocation) {
             final int playerX = MathHelper.floor_double(mc.thePlayer.posX);
             final int playerZ = MathHelper.floor_double(mc.thePlayer.posZ);
             final int playerY = MathHelper.floor_double(forgeHelper.getEntityBoundingBox(mc.thePlayer).minY);
-            locationLabelText = dv.locationFormatKeys.format(dv.locationFormatVerbose, playerX, playerZ, playerY, mc.thePlayer.chunkCoordY);
+            locationLabelText = dv.locationFormatKeys
+                .format(dv.locationFormatVerbose, playerX, playerZ, playerY, mc.thePlayer.chunkCoordY);
         }
 
         // Biome key
-        if (dv.showBiome)
-        {
-            if (mc.theWorld != null && mc.thePlayer != null)
-            {
+        if (dv.showBiome) {
+            if (mc.theWorld != null && mc.thePlayer != null) {
                 BiomeGenBase biome = mc.theWorld.getBiomeGenForCoords(
                     MathHelper.floor_double(mc.thePlayer.posX),
-                    MathHelper.floor_double(mc.thePlayer.posZ)
-                );
+                    MathHelper.floor_double(mc.thePlayer.posZ));
                 biomeLabelText = biome != null ? biome.biomeName : "?";
             }
         }
 
         // Time key
-        if (dv.showTime)
-        {
+        if (dv.showTime) {
             long worldTime = state.getWorldTime();
             long days = (worldTime / 24000L);
             long hours = (worldTime / 1000L + 6L) % 24L;
@@ -926,12 +829,8 @@ public class MiniMap
             } else if (hours == 12) {
                 am_pm = "PM";
             }
-            timeLabelText = dv.timeFormatKeys.format(
-                String.format("%d", days),
-                String.format("%02d", hours),
-                String.format("%02d", minutes),
-                am_pm
-            );
+            timeLabelText = dv.timeFormatKeys
+                .format(String.format("%d", days), String.format("%02d", hours), String.format("%02d", minutes), am_pm);
         }
 
         // Update timestamp

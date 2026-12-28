@@ -3,8 +3,7 @@ package ar.com.hjg.pngj.chunks;
 /**
  * Defines gral strategy about what to do with ancillary (non-critical) chunks when reading
  */
-public enum ChunkLoadBehaviour
-{
+public enum ChunkLoadBehaviour {
     /**
      * All non-critical chunks are skipped
      */

@@ -1,9 +1,32 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.render.map;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.MathHelper;
+
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.glu.GLU;
 
 import journeymap.client.JourneymapClient;
 import journeymap.client.cartography.RGB;
@@ -16,22 +39,6 @@ import journeymap.client.model.RegionImageCache;
 import journeymap.client.render.draw.DrawStep;
 import journeymap.client.render.draw.DrawUtil;
 import journeymap.common.Journeymap;
-import net.minecraft.client.Minecraft;
-import net.minecraft.util.MathHelper;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
-
-import java.awt.*;
-import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.util.*;
-import java.util.List;
 
 /**
  * Contains a set of 9 tiles organized along compass Point2D.Doubles.
@@ -39,8 +46,8 @@ import java.util.List;
  *
  * @author techbrew
  */
-public class GridRenderer
-{
+public class GridRenderer {
+
     private static boolean enabled = true;
     private static HashMap<String, String> messages = new HashMap<String, String>();
 
@@ -73,8 +80,7 @@ public class GridRenderer
     private FloatBuffer winPosBuf;
     private FloatBuffer objPosBuf;
 
-    public GridRenderer()
-    {
+    public GridRenderer() {
         viewportBuf = BufferUtils.createIntBuffer(16);
         modelMatrixBuf = BufferUtils.createFloatBuffer(16);
         projMatrixBuf = BufferUtils.createFloatBuffer(16);
@@ -82,18 +88,15 @@ public class GridRenderer
         objPosBuf = BufferUtils.createFloatBuffer(16);
     }
 
-    public static void addDebugMessage(String key, String message)
-    {
+    public static void addDebugMessage(String key, String message) {
         messages.put(key, message);
     }
 
-    public static void removeDebugMessage(String key, String message)
-    {
+    public static void removeDebugMessage(String key, String message) {
         messages.remove(key);
     }
 
-    public static void clearDebugMessages()
-    {
+    public static void clearDebugMessages() {
         messages.clear();
     }
 
@@ -102,59 +105,50 @@ public class GridRenderer
      *
      * @param enabled
      */
-    public static void setEnabled(boolean enabled)
-    {
+    public static void setEnabled(boolean enabled) {
         GridRenderer.enabled = enabled;
-        if (!enabled)
-        {
+        if (!enabled) {
             TileDrawStepCache.clear();
         }
     }
 
-    public void setViewPort(Rectangle2D.Double viewPort)
-    {
+    public void setViewPort(Rectangle2D.Double viewPort) {
         this.viewPort = viewPort;
         this.screenBounds = null;
         updateBounds(lastWidth, lastHeight);
     }
 
-    private void populateGrid(Tile centerTile)
-    {
+    private void populateGrid(Tile centerTile) {
         final int endRow = (gridSizeHeight - 1) / 2;
         final int endCol = (gridSizeWidth - 1) / 2;
         final int startRow = -endRow;
         final int startCol = -endCol;
 
-        for (int z = startRow; z <= endRow; z++)
-        {
-            for (int x = startCol; x <= endCol; x++)
-            {
+        for (int z = startRow; z <= endRow; z++) {
+            for (int x = startCol; x <= endCol; x++) {
                 TilePos pos = new TilePos(x, z);
                 Tile tile = findNeighbor(centerTile, pos);
                 grid.put(pos, tile);
             }
         }
 
-        //if(debug) logger.info("Grid cen done for cols " + startCol + " to " + endCol + " and rows " + startRow + " to " + endRow);
+        // if(debug) logger.info("Grid cen done for cols " + startCol + " to " + endCol + " and rows " + startRow + " to
+        // " + endRow);
     }
 
-    public void move(final int deltaBlockX, final int deltaBlockZ)
-    {
+    public void move(final int deltaBlockX, final int deltaBlockZ) {
         center(mapType, centerBlockX + deltaBlockX, centerBlockZ + deltaBlockZ, zoom);
     }
 
-    public boolean center()
-    {
+    public boolean center() {
         return center(mapType, centerBlockX, centerBlockZ, zoom);
     }
 
-    public boolean hasUnloadedTile()
-    {
+    public boolean hasUnloadedTile() {
         return hasUnloadedTile(false);
     }
 
-    private void setGridSizes(int gridSizeHeight, int gridSizeWidth)
-    {
+    private void setGridSizes(int gridSizeHeight, int gridSizeWidth) {
         if (this.gridSizeHeight == gridSizeHeight && this.gridSizeWidth == gridSizeWidth) return;
         if (gridSizeHeight % 2 == 0) gridSizeHeight++;
         if (gridSizeWidth % 2 == 0) gridSizeWidth++;
@@ -169,16 +163,12 @@ public class GridRenderer
         clear();
     }
 
-    public boolean hasUnloadedTile(boolean preview)
-    {
+    public boolean hasUnloadedTile(boolean preview) {
         Tile tile;
-        for (Map.Entry<TilePos, Tile> entry : grid.entrySet())
-        {
-            if (isOnScreen(entry.getKey()))
-            {
+        for (Map.Entry<TilePos, Tile> entry : grid.entrySet()) {
+            if (isOnScreen(entry.getKey())) {
                 tile = entry.getValue();
-                if (tile == null || !tile.hasTexture(this.mapType))
-                {
+                if (tile == null || !tile.hasTexture(this.mapType)) {
                     return true;
                 }
             }
@@ -186,12 +176,13 @@ public class GridRenderer
         return false;
     }
 
-    public boolean center(MapType mapType, final double blockX, final double blockZ, final int zoom)
-    {
+    public boolean center(MapType mapType, final double blockX, final double blockZ, final int zoom) {
         boolean mapTypeChanged = !Objects.equals(mapType, this.mapType);
 
-        if ((blockX == centerBlockX) && (blockZ == centerBlockZ) && (zoom == this.zoom) && !mapTypeChanged && !grid.isEmpty())
-        {
+        if ((blockX == centerBlockX) && (blockZ == centerBlockZ)
+            && (zoom == this.zoom)
+            && !mapTypeChanged
+            && !grid.isEmpty()) {
             // Nothing needs to change
             return false;
         }
@@ -209,15 +200,17 @@ public class GridRenderer
         final boolean centerTileChanged = !newCenterKey.equals(centerTileKey);
         centerTileKey = newCenterKey;
 
-        if (mapTypeChanged || centerTileChanged || grid.isEmpty())
-        {
+        if (mapTypeChanged || centerTileChanged || grid.isEmpty()) {
             // Center on tile
             Tile newCenterTile = findTile(tileX, tileZ, zoom);
             populateGrid(newCenterTile);
 
-            if (debug)
-            {
-                logger.debug("Centered on {} with pixel offsets of {},{}", newCenterTile, centerPixelOffset.x, centerPixelOffset.y);
+            if (debug) {
+                logger.debug(
+                    "Centered on {} with pixel offsets of {},{}",
+                    newCenterTile,
+                    centerPixelOffset.x,
+                    centerPixelOffset.y);
                 Minecraft mc = ForgeHelper.INSTANCE.getClient();
                 BufferedImage tmp = new BufferedImage(mc.displayWidth, mc.displayHeight, BufferedImage.TYPE_INT_ARGB);
                 Graphics2D g = tmp.createGraphics();
@@ -230,8 +223,8 @@ public class GridRenderer
         return true;
     }
 
-    public void updateTiles(MapType mapType, int zoom, boolean highQuality, int width, int height, boolean fullUpdate, double xOffset, double yOffset)
-    {
+    public void updateTiles(MapType mapType, int zoom, boolean highQuality, int width, int height, boolean fullUpdate,
+        double xOffset, double yOffset) {
         updateTilesTimer1.start();
         this.mapType = mapType;
         this.zoom = zoom;
@@ -242,8 +235,7 @@ public class GridRenderer
 
         // Get center tile, check if present and current
         Tile centerTile = grid.get(centerPos);
-        if (centerTile == null || centerTile.zoom != this.zoom)
-        {
+        if (centerTile == null || centerTile.zoom != this.zoom) {
             final int tileX = Tile.blockPosToTile((int) Math.floor(centerBlockX), this.zoom);
             final int tileZ = Tile.blockPosToTile((int) Math.floor(centerBlockZ), this.zoom);
             centerTile = findTile(tileX, tileZ, this.zoom);
@@ -256,31 +248,25 @@ public class GridRenderer
 
         int extraOffsetX = (gridSizeWidth / 2) * Tile.TILESIZE;
         double displayOffsetX = xOffset + extraOffsetX - ((srcSizeWidth - lastWidth) / 2);
-        if (centerBlockX < 0)
-        {
+        if (centerBlockX < 0) {
             displayOffsetX -= blockSizeOffset;
-        }
-        else
-        {
+        } else {
             displayOffsetX += blockSizeOffset;
         }
 
         int extraOffsetY = (gridSizeHeight / 2) * Tile.TILESIZE;
         double displayOffsetY = yOffset + extraOffsetY - ((srcSizeHeight - lastHeight) / 2);
-        if (centerBlockZ < 0)
-        {
+        if (centerBlockZ < 0) {
             displayOffsetY -= blockSizeOffset;
-        }
-        else
-        {
+        } else {
             displayOffsetY += blockSizeOffset;
         }
 
-        centerPixelOffset.setLocation(displayOffsetX + blockPixelOffset.getX(), displayOffsetY + blockPixelOffset.getY());
+        centerPixelOffset
+            .setLocation(displayOffsetX + blockPixelOffset.getX(), displayOffsetY + blockPixelOffset.getY());
 
         updateTilesTimer1.stop();
-        if (!fullUpdate)
-        {
+        if (!fullUpdate) {
             return;
         }
 
@@ -291,23 +277,20 @@ public class GridRenderer
         Integer hashCode;
 
         // Get tiles
-        for (Map.Entry<TilePos, Tile> entry : grid.entrySet())
-        {
+        for (Map.Entry<TilePos, Tile> entry : grid.entrySet()) {
             pos = entry.getKey();
             tile = entry.getValue();
 
             // Ensure grid populated
-            if (tile == null)
-            {
+            if (tile == null) {
                 tile = findNeighbor(centerTile, pos);
                 grid.put(pos, tile);
             }
 
             // Update texture only if on-screen
-            //if (isOnScreen(pos))
+            // if (isOnScreen(pos))
             {
-                if (!tile.hasTexture(this.mapType))
-                {
+                if (!tile.hasTexture(this.mapType)) {
                     tile.updateTexture(worldDir, this.mapType, highQuality);
                 }
             }
@@ -317,13 +300,11 @@ public class GridRenderer
         return;
     }
 
-    public Point2D.Double getCenterPixelOffset()
-    {
+    public Point2D.Double getCenterPixelOffset() {
         return centerPixelOffset;
     }
 
-    public BlockCoordIntPair getBlockUnderMouse(double mouseX, double mouseY, int screenWidth, int screenHeight)
-    {
+    public BlockCoordIntPair getBlockUnderMouse(double mouseX, double mouseY, int screenWidth, int screenHeight) {
         double centerPixelX = screenWidth / 2.0;
         double centerPixelZ = screenHeight / 2.0;
 
@@ -337,8 +318,7 @@ public class GridRenderer
         return new BlockCoordIntPair(x, z);
     }
 
-    public Point2D.Double getBlockPixelInGrid(double x, double z)
-    {
+    public Point2D.Double getBlockPixelInGrid(double x, double z) {
 
         double localBlockX = x - centerBlockX;
         double localBlockZ = z - centerBlockZ;
@@ -357,10 +337,9 @@ public class GridRenderer
      * @param xOffset
      * @param yOffset
      */
-    public void draw(final List<? extends DrawStep> drawStepList, double xOffset, double yOffset, float drawScale, double fontScale, double rotation)
-    {
-        if (!enabled || drawStepList == null || drawStepList.isEmpty())
-        {
+    public void draw(final List<? extends DrawStep> drawStepList, double xOffset, double yOffset, float drawScale,
+        double fontScale, double rotation) {
+        if (!enabled || drawStepList == null || drawStepList.isEmpty()) {
             return;
         }
         draw(xOffset, yOffset, drawScale, fontScale, rotation, drawStepList.toArray(new DrawStep[drawStepList.size()]));
@@ -369,59 +348,59 @@ public class GridRenderer
     /**
      * Draw an array of steps
      */
-    public void draw(double xOffset, double yOffset, float drawScale, double fontScale, double rotation, DrawStep... drawSteps)
-    {
-        if (enabled)
-        {
-            for (DrawStep drawStep : drawSteps)
-            {
+    public void draw(double xOffset, double yOffset, float drawScale, double fontScale, double rotation,
+        DrawStep... drawSteps) {
+        if (enabled) {
+            for (DrawStep drawStep : drawSteps) {
                 drawStep.draw(xOffset, yOffset, this, drawScale, fontScale, rotation);
             }
         }
     }
 
-    public void draw(final float alpha, final double offsetX, final double offsetZ, boolean showGrid)
-    {
-        if (enabled && !grid.isEmpty())
-        {
+    public void draw(final float alpha, final double offsetX, final double offsetZ, boolean showGrid) {
+        if (enabled && !grid.isEmpty()) {
             double centerX = offsetX + centerPixelOffset.x;
             double centerZ = offsetZ + centerPixelOffset.y;
             GridSpec gridSpec = showGrid ? JourneymapClient.getCoreProperties().gridSpecs.getSpec(mapType) : null;
 
             boolean somethingDrew = false;
-            for (Map.Entry<TilePos, Tile> entry : grid.entrySet())
-            {
+            for (Map.Entry<TilePos, Tile> entry : grid.entrySet()) {
                 TilePos pos = entry.getKey();
                 Tile tile = entry.getValue();
 
-                if (tile == null)
-                {
+                if (tile == null) {
                     continue;
-                }
-                else
-                {
-                    if (tile.draw(pos, centerX, centerZ, alpha, gridSpec))
-                    {
+                } else {
+                    if (tile.draw(pos, centerX, centerZ, alpha, gridSpec)) {
                         somethingDrew = true;
                     }
                 }
             }
 
-            if (!somethingDrew)
-            {
-                RegionImageCache.instance().clear();
+            if (!somethingDrew) {
+                RegionImageCache.instance()
+                    .clear();
             }
         }
 
         // Draw debug messages
-        if (!messages.isEmpty())
-        {
+        if (!messages.isEmpty()) {
             double centerX = offsetX + centerPixelOffset.x + (centerPos.endX - centerPos.startX) / 2;
             double centerZ = offsetZ + centerPixelOffset.y + ((centerPos.endZ - centerPos.startZ) / 2) - 60;
 
-            for (String message : messages.values())
-            {
-                DrawUtil.drawLabel(message, centerX, centerZ += 20, DrawUtil.HAlign.Center, DrawUtil.VAlign.Below, RGB.BLACK_RGB, 255, RGB.WHITE_RGB, 255, 1, true);
+            for (String message : messages.values()) {
+                DrawUtil.drawLabel(
+                    message,
+                    centerX,
+                    centerZ += 20,
+                    DrawUtil.HAlign.Center,
+                    DrawUtil.VAlign.Below,
+                    RGB.BLACK_RGB,
+                    255,
+                    RGB.WHITE_RGB,
+                    255,
+                    1,
+                    true);
             }
         }
 
@@ -430,21 +409,16 @@ public class GridRenderer
     /**
      * Clear GL error queue, optionally log them
      */
-    public void clearGlErrors(boolean report)
-    {
+    public void clearGlErrors(boolean report) {
         int err;
-        while ((err = GL11.glGetError()) != GL11.GL_NO_ERROR)
-        {
-            if (report && glErrors <= maxGlErrors)
-            {
+        while ((err = GL11.glGetError()) != GL11.GL_NO_ERROR) {
+            if (report && glErrors <= maxGlErrors) {
                 glErrors++;
-                if (glErrors < maxGlErrors)
-                {
+                if (glErrors < maxGlErrors) {
                     logger.warn("GL Error occurred during JourneyMap draw: {}", err);
-                }
-                else
-                {
-                    logger.warn("GL Error reporting during JourneyMap will be suppressed after max errors: " + maxGlErrors);
+                } else {
+                    logger.warn(
+                        "GL Error reporting during JourneyMap will be suppressed after max errors: " + maxGlErrors);
                 }
             }
         }
@@ -457,15 +431,11 @@ public class GridRenderer
      * @param blockZ pos z
      * @return pixel
      */
-    public Point2D.Double getPixel(double blockX, double blockZ)
-    {
+    public Point2D.Double getPixel(double blockX, double blockZ) {
         Point2D.Double pixel = getBlockPixelInGrid(blockX, blockZ);
-        if (isOnScreen(pixel))
-        {
+        if (isOnScreen(pixel)) {
             return pixel;
-        }
-        else
-        {
+        } else {
             return null;
         }
     }
@@ -473,30 +443,22 @@ public class GridRenderer
     /**
      * Adjusts a pixel to the nearest edge if it is not on screen.
      */
-    public void ensureOnScreen(Point2D pixel)
-    {
-        if (screenBounds == null)
-        {
+    public void ensureOnScreen(Point2D pixel) {
+        if (screenBounds == null) {
             return;
         }
 
         double x = pixel.getX();
-        if (x < screenBounds.x)
-        {
+        if (x < screenBounds.x) {
             x = screenBounds.x;
-        }
-        else if (x > screenBounds.getMaxX())
-        {
+        } else if (x > screenBounds.getMaxX()) {
             x = screenBounds.getMaxX();
         }
 
         double y = pixel.getY();
-        if (y < screenBounds.y)
-        {
+        if (y < screenBounds.y) {
             y = screenBounds.y;
-        }
-        else if (y > screenBounds.getMaxY())
-        {
+        } else if (y > screenBounds.getMaxY()) {
             y = screenBounds.getMaxY();
         }
 
@@ -509,10 +471,10 @@ public class GridRenderer
      * @param pos tile setDimensions in grid
      * @return true if on screen
      */
-    private boolean isOnScreen(TilePos pos)
-    {
+    private boolean isOnScreen(TilePos pos) {
         return true;
-        //return isOnScreen(pos.startX + centerPixelOffset.x, pos.startZ + centerPixelOffset.y, Tile.LOAD_RADIUS, Tile.LOAD_RADIUS);
+        // return isOnScreen(pos.startX + centerPixelOffset.x, pos.startZ + centerPixelOffset.y, Tile.LOAD_RADIUS,
+        // Tile.LOAD_RADIUS);
     }
 
     /**
@@ -521,8 +483,7 @@ public class GridRenderer
      * @param pixel checked
      * @return true if on screen
      */
-    public boolean isOnScreen(Point2D.Double pixel)
-    {
+    public boolean isOnScreen(Point2D.Double pixel) {
         return screenBounds.contains(pixel);
     }
 
@@ -533,8 +494,7 @@ public class GridRenderer
      * @param y screen y
      * @return true if on screen
      */
-    public boolean isOnScreen(double x, double y)
-    {
+    public boolean isOnScreen(double x, double y) {
         return screenBounds.contains(x, y);
     }
 
@@ -547,20 +507,15 @@ public class GridRenderer
      * @param height of area
      * @return true if on screen
      */
-    public boolean isOnScreen(double startX, double startY, int width, int height)
-    {
+    public boolean isOnScreen(double startX, double startY, int width, int height) {
 
-        if (screenBounds == null)
-        {
+        if (screenBounds == null) {
             return false;
         }
 
-        if (screenBounds.intersects(startX, startY, width, height))
-        {
+        if (screenBounds.intersects(startX, startY, width, height)) {
             return true;
-        }
-        else
-        {
+        } else {
             return false;
         }
     }
@@ -571,20 +526,19 @@ public class GridRenderer
      * @param width
      * @param height
      */
-    private void updateBounds(int width, int height)
-    {
-        if (screenBounds == null || lastWidth != width || lastHeight != height)
-        {
+    private void updateBounds(int width, int height) {
+        if (screenBounds == null || lastWidth != width || lastHeight != height) {
             lastWidth = width;
             lastHeight = height;
 
-            if (viewPort == null)
-            {
+            if (viewPort == null) {
                 screenBounds = new Rectangle2D.Double(0, 0, width, height);
-            }
-            else
-            {
-                screenBounds = new Rectangle2D.Double((width - viewPort.width) / 2, (height - viewPort.height) / 2, viewPort.width, viewPort.height);
+            } else {
+                screenBounds = new Rectangle2D.Double(
+                    (width - viewPort.width) / 2,
+                    (height - viewPort.height) / 2,
+                    viewPort.width,
+                    viewPort.height);
             }
         }
     }
@@ -596,110 +550,114 @@ public class GridRenderer
         setGridSizes(newGridSizeHeight, newGridSizeWidth);
     }
 
-    private Tile findNeighbor(Tile tile, TilePos pos)
-    {
-        if (pos.deltaX == 0 && pos.deltaZ == 0)
-        {
+    private Tile findNeighbor(Tile tile, TilePos pos) {
+        if (pos.deltaX == 0 && pos.deltaZ == 0) {
             return tile;
         }
         return findTile(tile.tileX + pos.deltaX, tile.tileZ + pos.deltaZ, tile.zoom);
     }
 
-    private Tile findTile(final int tileX, final int tileZ, final int zoom)
-    {
-        return Tile.create(tileX, tileZ, zoom, worldDir, mapType, JourneymapClient.getCoreProperties().tileHighDisplayQuality.get());
+    private Tile findTile(final int tileX, final int tileZ, final int zoom) {
+        return Tile.create(
+            tileX,
+            tileZ,
+            zoom,
+            worldDir,
+            mapType,
+            JourneymapClient.getCoreProperties().tileHighDisplayQuality.get());
     }
 
-    public void setContext(File worldDir, MapType mapType)
-    {
+    public void setContext(File worldDir, MapType mapType) {
         this.worldDir = worldDir;
         this.mapType = mapType;
     }
 
-    public void updateRotation(double rotation)
-    {
+    public void updateRotation(double rotation) {
         currentRotation = rotation;
         GL11.glGetInteger(GL11.GL_VIEWPORT, viewportBuf);
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, modelMatrixBuf);
         GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX, projMatrixBuf);
     }
 
-    public Point2D shiftWindowPosition(double x, double y, int shiftX, int shiftY)
-    {
-        if (currentRotation % 360 == 0)
-        {
+    public Point2D shiftWindowPosition(double x, double y, int shiftX, int shiftY) {
+        if (currentRotation % 360 == 0) {
             return new Point2D.Double(x + shiftX, y + shiftY);
-        }
-        else
-        {
+        } else {
             GLU.gluProject((float) x, (float) y, 0f, modelMatrixBuf, projMatrixBuf, viewportBuf, winPosBuf);
-            GLU.gluUnProject(winPosBuf.get(0) + shiftX, winPosBuf.get(1) + shiftY, 0, modelMatrixBuf, projMatrixBuf, viewportBuf, objPosBuf);
+            GLU.gluUnProject(
+                winPosBuf.get(0) + shiftX,
+                winPosBuf.get(1) + shiftY,
+                0,
+                modelMatrixBuf,
+                projMatrixBuf,
+                viewportBuf,
+                objPosBuf);
             return new Point2D.Float(objPosBuf.get(0), objPosBuf.get(1));
         }
     }
 
-    public Point2D.Double getWindowPosition(Point2D.Double matrixPixel)
-    {
-        if (currentRotation % 360 == 0)
-        {
+    public Point2D.Double getWindowPosition(Point2D.Double matrixPixel) {
+        if (currentRotation % 360 == 0) {
             return matrixPixel;
-        }
-        else
-        {
-            GLU.gluProject((float) matrixPixel.getX(), (float) matrixPixel.getY(), 0f, modelMatrixBuf, projMatrixBuf, viewportBuf, winPosBuf);
+        } else {
+            GLU.gluProject(
+                (float) matrixPixel.getX(),
+                (float) matrixPixel.getY(),
+                0f,
+                modelMatrixBuf,
+                projMatrixBuf,
+                viewportBuf,
+                winPosBuf);
             return new Point2D.Double(winPosBuf.get(0), winPosBuf.get(1));
         }
     }
 
-    public Point2D.Double getMatrixPosition(Point2D.Double windowPixel)
-    {
-        GLU.gluUnProject((float) windowPixel.x, (float) windowPixel.y, 0, modelMatrixBuf, projMatrixBuf, viewportBuf, objPosBuf);
+    public Point2D.Double getMatrixPosition(Point2D.Double windowPixel) {
+        GLU.gluUnProject(
+            (float) windowPixel.x,
+            (float) windowPixel.y,
+            0,
+            modelMatrixBuf,
+            projMatrixBuf,
+            viewportBuf,
+            objPosBuf);
         return new Point2D.Double(objPosBuf.get(0), objPosBuf.get(1));
     }
 
-    public double getCenterBlockX()
-    {
+    public double getCenterBlockX() {
         return centerBlockX;
     }
 
-    public double getCenterBlockZ()
-    {
+    public double getCenterBlockZ() {
         return centerBlockZ;
     }
 
-    public File getWorldDir()
-    {
+    public File getWorldDir() {
         return worldDir;
     }
 
-    public MapType getMapType()
-    {
+    public MapType getMapType() {
         return mapType;
     }
 
-    public int getZoom()
-    {
+    public int getZoom() {
         return zoom;
     }
 
-    public boolean setZoom(int zoom)
-    {
+    public boolean setZoom(int zoom) {
         return center(mapType, centerBlockX, centerBlockZ, zoom);
     }
 
-    public void clear()
-    {
+    public void clear() {
         grid.clear();
         messages.clear();
     }
 
-    public int getWidth()
-    {
+    public int getWidth() {
         return lastWidth;
     }
 
-    public int getHeight()
-    {
+    public int getHeight() {
         return lastHeight;
     }
 }

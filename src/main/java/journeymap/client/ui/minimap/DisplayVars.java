@@ -1,9 +1,15 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.minimap;
+
+import java.awt.geom.Point2D;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.ScaledResolution;
 
 import journeymap.client.cartography.RGB;
 import journeymap.client.forge.helper.ForgeHelper;
@@ -18,22 +24,17 @@ import journeymap.client.ui.option.TimeFormat;
 import journeymap.client.ui.theme.Theme;
 import journeymap.client.ui.theme.ThemeCompassPoints;
 import journeymap.client.ui.theme.ThemeMinimapFrame;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.ScaledResolution;
-
-import java.awt.geom.Point2D;
 
 /**
  * Display variables for the Minimap.
  * <p/>
  * Encapsulates all the layout and display specifics for rendering the Minimap
- * given a Shape, Position, screen size, and user preferences.  All of the values
+ * given a Shape, Position, screen size, and user preferences. All of the values
  * only need to be calculated once after a change of shape/position/screen size,
  * so it's done here rather than during the minimap renderloop.
  */
-public class DisplayVars
-{
+public class DisplayVars {
+
     final Position position;
     final Shape shape;
     /** The shape in the settings, which differs from shape when the theme has no spec for it. */
@@ -79,8 +80,7 @@ public class DisplayVars
      * @param mc                Minecraft
      * @param miniMapProperties
      */
-    DisplayVars(Minecraft mc, final MiniMapProperties miniMapProperties)
-    {
+    DisplayVars(Minecraft mc, final MiniMapProperties miniMapProperties) {
         // Immutable member and local vars
         this.scaledResolution = ForgeHelper.INSTANCE.getScaledResolution();
         this.showTime = miniMapProperties.showTime.get();
@@ -101,12 +101,9 @@ public class DisplayVars
         this.theme = ThemeFileHandler.getCurrentTheme();
 
         // Assign shape
-        switch (miniMapProperties.shape.get())
-        {
-            case Rectangle:
-            {
-                if (theme.minimap.square != null)
-                {
+        switch (miniMapProperties.shape.get()) {
+            case Rectangle: {
+                if (theme.minimap.square != null) {
                     this.shape = Shape.Rectangle;
                     minimapSpec = theme.minimap.square;
                     double ratio = mc.displayWidth * 1D / mc.displayHeight;
@@ -116,10 +113,8 @@ public class DisplayVars
                     break;
                 }
             }
-            case Circle:
-            {
-                if (theme.minimap.circle != null)
-                {
+            case Circle: {
+                if (theme.minimap.circle != null) {
                     this.shape = Shape.Circle;
                     minimapSpec = theme.minimap.circle;
                     minimapWidth = miniMapProperties.getSize();
@@ -129,8 +124,7 @@ public class DisplayVars
                 }
             }
             case Square:
-            default:
-            {
+            default: {
                 this.shape = Shape.Square;
                 minimapSpec = theme.minimap.square;
                 minimapWidth = miniMapProperties.getSize();
@@ -144,14 +138,15 @@ public class DisplayVars
 
         FontRenderer fontRenderer = ForgeHelper.INSTANCE.getFontRenderer();
         fpsLabelHeight = (int) (DrawUtil.getLabelHeight(fontRenderer, minimapSpec.fpsLabel.shadow) * this.fontScale);
-        locationLabelHeight = (int) (DrawUtil.getLabelHeight(fontRenderer, minimapSpec.locationLabel.shadow) * this.fontScale);
+        locationLabelHeight = (int) (DrawUtil.getLabelHeight(fontRenderer, minimapSpec.locationLabel.shadow)
+            * this.fontScale);
         timeLabelHeight = (int) (DrawUtil.getLabelHeight(fontRenderer, minimapSpec.timeLabel.shadow) * this.fontScale);
 
         int compassFontScale = miniMapProperties.compassFontScale.get();
         int compassLabelHeight = 0;
-        if (showCompass)
-        {
-            compassLabelHeight = (int) (DrawUtil.getLabelHeight(fontRenderer, minimapSpec.compassLabel.shadow) * compassFontScale);
+        if (showCompass) {
+            compassLabelHeight = (int) (DrawUtil.getLabelHeight(fontRenderer, minimapSpec.compassLabel.shadow)
+                * compassFontScale);
         }
 
         drawScale = (miniMapProperties.textureSmall.get() ? .75f : 1f);
@@ -163,18 +158,15 @@ public class DisplayVars
         int halfWidth = minimapWidth / 2;
         int halfHeight = minimapHeight / 2;
 
-        if (showCompass)
-        {
+        if (showCompass) {
             double compassPointMargin;
             boolean compassExists = minimapSpec.compassPoint != null && minimapSpec.compassPoint.width > 0;
-            if (compassExists)
-            {
+            if (compassExists) {
                 TextureImpl compassPointTex = this.minimapFrame.getCompassPoint();
-                float compassPointScale = ThemeCompassPoints.getCompassPointScale(compassLabelHeight, minimapSpec, compassPointTex);
+                float compassPointScale = ThemeCompassPoints
+                    .getCompassPointScale(compassLabelHeight, minimapSpec, compassPointTex);
                 compassPointMargin = compassPointTex.getWidth() / 2 * compassPointScale;
-            }
-            else
-            {
+            } else {
                 compassPointMargin = compassLabelHeight;
             }
             marginX = (int) Math.max(marginX, Math.ceil(compassPointMargin));
@@ -183,19 +175,20 @@ public class DisplayVars
 
         // Labels only sit on one side of the map, so the space above and below it differs
         int spaceAbove = marginY;
-        if (!minimapSpec.labelTopInside && showFps)
-        {
-            spaceAbove = Math.max(spaceAbove, Math.max(compassLabelHeight / 2, minimapSpec.labelTopMargin) + fpsLabelHeight);
+        if (!minimapSpec.labelTopInside && showFps) {
+            spaceAbove = Math
+                .max(spaceAbove, Math.max(compassLabelHeight / 2, minimapSpec.labelTopMargin) + fpsLabelHeight);
         }
         marginTop = spaceAbove;
 
         int spaceBelow = marginY;
-        if (!minimapSpec.labelBottomInside && (showLocation || showBiome || showTime))
-        {
+        if (!minimapSpec.labelBottomInside && (showLocation || showBiome || showTime)) {
             int labels = showLocation ? 1 : 0;
             labels += showBiome ? 1 : 0;
             labels += showTime ? 1 : 0;
-            spaceBelow = Math.max(spaceBelow, minimapSpec.labelBottomMargin + (labels * locationLabelHeight) + compassLabelHeight / 2);
+            spaceBelow = Math.max(
+                spaceBelow,
+                minimapSpec.labelBottomMargin + (labels * locationLabelHeight) + compassLabelHeight / 2);
         }
         marginBottom = spaceBelow;
 
@@ -203,10 +196,8 @@ public class DisplayVars
         int debugLabelX;
 
         // Assign position
-        switch (position)
-        {
-            case BottomRight:
-            {
+        switch (position) {
+            case BottomRight: {
                 textureX = mc.displayWidth - minimapWidth - marginX;
                 textureY = mc.displayHeight - (minimapHeight) - marginBottom;
                 translateX = (mc.displayWidth / 2) - halfWidth - marginX;
@@ -215,8 +206,7 @@ public class DisplayVars
                 debugLabelX = mc.displayWidth - marginX - 20;
                 break;
             }
-            case TopLeft:
-            {
+            case TopLeft: {
                 textureX = marginX;
                 textureY = marginTop;
                 translateX = -(mc.displayWidth / 2) + halfWidth + marginX;
@@ -225,8 +215,7 @@ public class DisplayVars
                 debugLabelX = marginX;
                 break;
             }
-            case BottomLeft:
-            {
+            case BottomLeft: {
                 textureX = marginX;
                 textureY = mc.displayHeight - (minimapHeight) - marginBottom;
                 translateX = -(mc.displayWidth / 2) + halfWidth + marginX;
@@ -235,8 +224,7 @@ public class DisplayVars
                 debugLabelX = marginX;
                 break;
             }
-            case TopCenter:
-            {
+            case TopCenter: {
                 textureX = (mc.displayWidth - minimapWidth) / 2;
                 textureY = marginTop;
                 translateX = 0;
@@ -245,8 +233,7 @@ public class DisplayVars
                 debugLabelX = (int) Math.floor(textureX + (minimapWidth / 2));
                 break;
             }
-            case Center:
-            {
+            case Center: {
                 textureX = (mc.displayWidth - minimapWidth) / 2;
                 textureY = (mc.displayHeight - minimapHeight) / 2;
                 translateX = 0;
@@ -256,8 +243,7 @@ public class DisplayVars
                 break;
             }
             case TopRight:
-            default:
-            {
+            default: {
                 textureX = mc.displayWidth - minimapWidth - marginX;
                 textureY = marginTop;
                 translateX = (mc.displayWidth / 2) - halfWidth - marginX;
@@ -275,72 +261,107 @@ public class DisplayVars
         this.centerPoint = new Point2D.Double(textureX + halfWidth, textureY + halfHeight);
 
         // Set up compass poionts
-        this.minimapCompassPoints = new ThemeCompassPoints(textureX, textureY, halfWidth, halfHeight, minimapSpec,
-                miniMapProperties, this.minimapFrame.getCompassPoint(), compassLabelHeight);
+        this.minimapCompassPoints = new ThemeCompassPoints(
+            textureX,
+            textureY,
+            halfWidth,
+            halfHeight,
+            minimapSpec,
+            miniMapProperties,
+            this.minimapFrame.getCompassPoint(),
+            compassLabelHeight);
 
         // Set up key positions
         double centerX = Math.floor(textureX + (minimapWidth / 2));
         double topY = textureY;
         double bottomY = textureY + minimapHeight;
 
-        if (showFps)
-        {
+        if (showFps) {
             int topMargin = Math.max(compassLabelHeight / 2, minimapSpec.labelTopMargin);
             int yOffsetFps = minimapSpec.labelTopInside ? minimapSpec.labelTopMargin : -topMargin;
             DrawUtil.VAlign valignFps = minimapSpec.labelTopInside ? DrawUtil.VAlign.Below : DrawUtil.VAlign.Above;
-            labelFps = new LabelVars(this, centerX, topY + yOffsetFps, DrawUtil.HAlign.Center, valignFps, fontScale, minimapSpec.fpsLabel);
-        }
-        else
-        {
+            labelFps = new LabelVars(
+                this,
+                centerX,
+                topY + yOffsetFps,
+                DrawUtil.HAlign.Center,
+                valignFps,
+                fontScale,
+                minimapSpec.fpsLabel);
+        } else {
             labelFps = null;
         }
 
         int labelMargin = minimapSpec.labelBottomMargin;
         int yOffset = minimapSpec.labelBottomInside ? -labelMargin : labelMargin;
 
-        if (showTime)
-        {
+        if (showTime) {
             DrawUtil.VAlign vAlign = (minimapSpec.labelBottomInside) ? DrawUtil.VAlign.Above : DrawUtil.VAlign.Below;
-            labelTime = new LabelVars(this, centerX, bottomY + yOffset, DrawUtil.HAlign.Center, vAlign, fontScale, minimapSpec.timeLabel);
-            if (showLocation)
-            {
+            labelTime = new LabelVars(
+                this,
+                centerX,
+                bottomY + yOffset,
+                DrawUtil.HAlign.Center,
+                vAlign,
+                fontScale,
+                minimapSpec.timeLabel);
+            if (showLocation) {
                 yOffset += timeLabelHeight;
             }
-        }
-        else
-        {
+        } else {
             labelTime = null;
         }
 
-        if (showLocation)
-        {
+        if (showLocation) {
             DrawUtil.VAlign vAlign = minimapSpec.labelBottomInside ? DrawUtil.VAlign.Above : DrawUtil.VAlign.Below;
-            labelLocation = new LabelVars(this, centerX, bottomY + yOffset, DrawUtil.HAlign.Center, vAlign, fontScale, minimapSpec.locationLabel);
-            if (showBiome)
-            {
+            labelLocation = new LabelVars(
+                this,
+                centerX,
+                bottomY + yOffset,
+                DrawUtil.HAlign.Center,
+                vAlign,
+                fontScale,
+                minimapSpec.locationLabel);
+            if (showBiome) {
                 yOffset += locationLabelHeight;
             }
-        }
-        else
-        {
+        } else {
             labelLocation = null;
         }
 
-        if (showBiome)
-        {
+        if (showBiome) {
             DrawUtil.VAlign vAlign = (minimapSpec.labelBottomInside) ? DrawUtil.VAlign.Above : DrawUtil.VAlign.Below;
-            labelBiome = new LabelVars(this, centerX, bottomY + yOffset, DrawUtil.HAlign.Center, vAlign, fontScale, minimapSpec.biomeLabel);
-        }
-        else
-        {
+            labelBiome = new LabelVars(
+                this,
+                centerX,
+                bottomY + yOffset,
+                DrawUtil.HAlign.Center,
+                vAlign,
+                fontScale,
+                minimapSpec.biomeLabel);
+        } else {
             labelBiome = null;
         }
 
         DrawUtil.VAlign vAlign = (minimapSpec.labelBottomInside) ? DrawUtil.VAlign.Above : DrawUtil.VAlign.Below;
         yOffset += locationLabelHeight;
-        labelDebug1 = new LabelVars(this, debugLabelX, bottomY + yOffset, debugLabelAlign, vAlign, fontScale, new Theme.LabelSpec());
+        labelDebug1 = new LabelVars(
+            this,
+            debugLabelX,
+            bottomY + yOffset,
+            debugLabelAlign,
+            vAlign,
+            fontScale,
+            new Theme.LabelSpec());
         yOffset += locationLabelHeight;
-        labelDebug2 = new LabelVars(this, debugLabelX, bottomY + yOffset, debugLabelAlign, vAlign, fontScale, new Theme.LabelSpec());
+        labelDebug2 = new LabelVars(
+            this,
+            debugLabelX,
+            bottomY + yOffset,
+            debugLabelAlign,
+            vAlign,
+            fontScale,
+            new Theme.LabelSpec());
     }
 
     /**
@@ -350,19 +371,16 @@ public class DisplayVars
      * @param miniMapId
      * @return
      */
-    MapPresetStatus getMapPresetStatus(MapType mapType, int miniMapId)
-    {
-        if (this.mapPresetStatus == null || !mapType.equals(this.mapPresetStatus.mapType) || miniMapId != this.mapPresetStatus.miniMapId)
-        {
+    MapPresetStatus getMapPresetStatus(MapType mapType, int miniMapId) {
+        if (this.mapPresetStatus == null || !mapType.equals(this.mapPresetStatus.mapType)
+            || miniMapId != this.mapPresetStatus.miniMapId) {
             this.mapPresetStatus = new MapPresetStatus(mapType, miniMapId);
         }
         return mapPresetStatus;
     }
 
-    MapTypeStatus getMapTypeStatus(MapType mapType)
-    {
-        if (this.mapTypeStatus == null || !mapType.equals(this.mapTypeStatus.mapType))
-        {
+    MapTypeStatus getMapTypeStatus(MapType mapType) {
+        if (this.mapTypeStatus == null || !mapType.equals(this.mapTypeStatus.mapType)) {
             this.mapTypeStatus = new MapTypeStatus(mapType);
         }
         return mapTypeStatus;
@@ -371,25 +389,35 @@ public class DisplayVars
     /**
      * Provides a one-time calculation of vars needed to show the MapPreset ID on the minimap
      */
-    static class MapPresetStatus
-    {
+    static class MapPresetStatus {
+
         private int miniMapId;
         private int scale = 4;
         private MapType mapType;
         private String name;
         private Integer color;
 
-        MapPresetStatus(MapType mapType, int miniMapId)
-        {
+        MapPresetStatus(MapType mapType, int miniMapId) {
             this.miniMapId = miniMapId;
             this.mapType = mapType;
             this.color = RGB.WHITE_RGB;
             this.name = Integer.toString(miniMapId);
         }
 
-        void draw(Point2D.Double mapCenter, int alpha, double rotation)
-        {
-            DrawUtil.drawLabel(name, mapCenter.getX(), mapCenter.getY() + 8, DrawUtil.HAlign.Center, DrawUtil.VAlign.Below, RGB.BLACK_RGB, 0, color, alpha, scale, true, rotation);
+        void draw(Point2D.Double mapCenter, int alpha, double rotation) {
+            DrawUtil.drawLabel(
+                name,
+                mapCenter.getX(),
+                mapCenter.getY() + 8,
+                DrawUtil.HAlign.Center,
+                DrawUtil.VAlign.Below,
+                RGB.BLACK_RGB,
+                0,
+                color,
+                alpha,
+                scale,
+                true,
+                rotation);
         }
 
     }
@@ -397,8 +425,8 @@ public class DisplayVars
     /**
      * Provides a one-time calculation of vars needed to show the Map Type on the minimap
      */
-    class MapTypeStatus
-    {
+    class MapTypeStatus {
+
         private MapType mapType;
         private String name;
         private TextureImpl tex;
@@ -409,22 +437,28 @@ public class DisplayVars
         private float bgScale;
         private float scaleHeightOffset;
 
-        MapTypeStatus(MapType mapType)
-        {
+        MapTypeStatus(MapType mapType) {
             this.mapType = mapType;
             name = mapType.isUnderground() ? "caves" : mapType.name();
-            tex = TextureCache.instance().getThemeTexture(theme, String.format("icon/%s.png", name));
+            tex = TextureCache.instance()
+                .getThemeTexture(theme, String.format("icon/%s.png", name));
             color = RGB.WHITE_RGB;
             opposite = RGB.DARK_GRAY_RGB;
             bgScale = 1.15f;
             scaleHeightOffset = ((tex.getHeight() * bgScale) - tex.getHeight()) / 2;
         }
 
-        void draw(Point2D.Double mapCenter, int alpha, double rotation)
-        {
+        void draw(Point2D.Double mapCenter, int alpha, double rotation) {
             x = mapCenter.getX() - (tex.getWidth() / 2);
             y = mapCenter.getY() - tex.getHeight() - 8;
-            DrawUtil.drawColoredImage(tex, alpha, opposite, mapCenter.getX() - ((tex.getWidth() * bgScale) / 2), mapCenter.getY() - (tex.getHeight() * bgScale) + scaleHeightOffset - 8, bgScale, rotation);
+            DrawUtil.drawColoredImage(
+                tex,
+                alpha,
+                opposite,
+                mapCenter.getX() - ((tex.getWidth() * bgScale) / 2),
+                mapCenter.getY() - (tex.getHeight() * bgScale) + scaleHeightOffset - 8,
+                bgScale,
+                rotation);
             DrawUtil.drawColoredImage(tex, alpha, color, x, y, 1, 0);
         }
     }

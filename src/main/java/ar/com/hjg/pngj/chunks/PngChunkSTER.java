@@ -9,52 +9,52 @@ import ar.com.hjg.pngj.PngjException;
  * see http://www.libpng.org/pub/png/spec/register/pngext-1.3.0-pdg.html#C.sTER
  */
 public class PngChunkSTER extends PngChunkSingle {
-	public final static String ID = "sTER";
 
-	// http://www.libpng.org/pub/png/spec/register/pngext-1.3.0-pdg.html#C.sTER
-	private byte mode; // 0: cross-fuse layout 1: diverging-fuse layout
+    public final static String ID = "sTER";
 
-	public PngChunkSTER(ImageInfo info) {
-		super(ID, info);
-	}
+    // http://www.libpng.org/pub/png/spec/register/pngext-1.3.0-pdg.html#C.sTER
+    private byte mode; // 0: cross-fuse layout 1: diverging-fuse layout
 
-	@Override
-	public ChunkOrderingConstraint getOrderingConstraint() {
-		return ChunkOrderingConstraint.BEFORE_IDAT;
-	}
+    public PngChunkSTER(ImageInfo info) {
+        super(ID, info);
+    }
 
-	@Override
-	public ChunkRaw createRawChunk() {
-		ChunkRaw c = createEmptyChunk(1, true);
-		c.data[0] = (byte) mode;
-		return c;
-	}
+    @Override
+    public ChunkOrderingConstraint getOrderingConstraint() {
+        return ChunkOrderingConstraint.BEFORE_IDAT;
+    }
 
-	@Override
-	public void parseFromRaw(ChunkRaw chunk) {
-		if (chunk.len != 1)
-			throw new PngjException("bad chunk length " + chunk);
-		mode = chunk.data[0];
-	}
+    @Override
+    public ChunkRaw createRawChunk() {
+        ChunkRaw c = createEmptyChunk(1, true);
+        c.data[0] = (byte) mode;
+        return c;
+    }
 
-	@Override
-	public void cloneDataFromRead(PngChunk other) {
-		PngChunkSTER otherx = (PngChunkSTER) other;
-		this.mode = otherx.mode;
-	}
+    @Override
+    public void parseFromRaw(ChunkRaw chunk) {
+        if (chunk.len != 1) throw new PngjException("bad chunk length " + chunk);
+        mode = chunk.data[0];
+    }
 
-	/**
-	 * 0: cross-fuse layout 1: diverging-fuse layout
-	 */
-	public byte getMode() {
-		return mode;
-	}
+    @Override
+    public void cloneDataFromRead(PngChunk other) {
+        PngChunkSTER otherx = (PngChunkSTER) other;
+        this.mode = otherx.mode;
+    }
 
-	/**
-	 * 0: cross-fuse layout 1: diverging-fuse layout
-	 */
-	public void setMode(byte mode) {
-		this.mode = mode;
-	}
+    /**
+     * 0: cross-fuse layout 1: diverging-fuse layout
+     */
+    public byte getMode() {
+        return mode;
+    }
+
+    /**
+     * 0: cross-fuse layout 1: diverging-fuse layout
+     */
+    public void setMode(byte mode) {
+        this.mode = mode;
+    }
 
 }

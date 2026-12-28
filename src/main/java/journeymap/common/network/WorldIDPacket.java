@@ -1,10 +1,11 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.common.network;
 
+import net.minecraft.entity.player.EntityPlayerMP;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
@@ -14,74 +15,63 @@ import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import journeymap.common.Journeymap;
 import journeymap.server.oldservercode.config.ConfigHandler;
-import net.minecraft.entity.player.EntityPlayerMP;
 // 1.8
 
 /**
  * Created by Mysticdrew on 10/8/2014.
  */
-public class WorldIDPacket implements IMessage
-{
+public class WorldIDPacket implements IMessage {
+
     // Channel name
     public static final String CHANNEL_NAME = "world_info";
 
     private String worldID;
 
-    public WorldIDPacket()
-    {
-    }
+    public WorldIDPacket() {}
 
-    public WorldIDPacket(String worldID)
-    {
+    public WorldIDPacket(String worldID) {
         this.worldID = worldID;
     }
 
-    public String getWorldID()
-    {
+    public String getWorldID() {
         return worldID;
     }
 
     @Override
-    public void fromBytes(ByteBuf buf)
-    {
-        try
-        {
+    public void fromBytes(ByteBuf buf) {
+        try {
             worldID = ByteBufUtils.readUTF8String(buf);
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error("Failed to read message: {}", t);
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error("Failed to read message: {}", t);
         }
     }
 
     @Override
-    public void toBytes(ByteBuf buf)
-    {
-        try
-        {
-            if (worldID != null)
-            {
+    public void toBytes(ByteBuf buf) {
+        try {
+            if (worldID != null) {
                 ByteBufUtils.writeUTF8String(buf, worldID);
             }
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error("[toBytes]Failed to read message: {}", String.valueOf(t));
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error("[toBytes]Failed to read message: {}", String.valueOf(t));
         }
     }
 
-    public static class WorldIdListener implements IMessageHandler<WorldIDPacket, IMessage>
-    {
+    public static class WorldIdListener implements IMessageHandler<WorldIDPacket, IMessage> {
+
         @Override
-        public IMessage onMessage(WorldIDPacket message, MessageContext ctx)
-        {
+        public IMessage onMessage(WorldIDPacket message, MessageContext ctx) {
 
             EntityPlayerMP player = null;
-            if (ctx.side == Side.SERVER)
-            {
+            if (ctx.side == Side.SERVER) {
                 player = ctx.getServerHandler().playerEntity;
-                if (ConfigHandler.getConfigByWorldName(player.getEntityWorld().getWorldInfo().getWorldName()).isUsingWorldID())
-                {
+                if (ConfigHandler.getConfigByWorldName(
+                    player.getEntityWorld()
+                        .getWorldInfo()
+                        .getWorldName())
+                    .isUsingWorldID()) {
                     Journeymap.proxy.handleWorldIdMessage(message.getWorldID(), player);
                 }
             }

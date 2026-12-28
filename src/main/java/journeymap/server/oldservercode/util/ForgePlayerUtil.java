@@ -1,22 +1,22 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.server.oldservercode.util;
 
-import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.UserListOps;
 
-import java.util.UUID;
+import com.mojang.authlib.GameProfile;
 
 /**
  * Created by Mysticdrew on 10/8/2014.
  */
-public class ForgePlayerUtil implements IPlayerUtil
-{
+public class ForgePlayerUtil implements IPlayerUtil {
 
     public static ForgePlayerUtil instance = new ForgePlayerUtil();
 
@@ -26,11 +26,11 @@ public class ForgePlayerUtil implements IPlayerUtil
      * @param uuid {@Link UUID}
      * @return {@link com.mojang.authlib.GameProfile}
      */
-    public GameProfile getPlayerInfoById(UUID uuid)
-    {
+    public GameProfile getPlayerInfoById(UUID uuid) {
         MinecraftServer server = MinecraftServer.getServer();
         // GameProfile gameProfile = server.getPlayerProfileCache().getProfileByUUID(uuid);
-        GameProfile gameProfile = server.func_152358_ax().func_152652_a(uuid);
+        GameProfile gameProfile = server.func_152358_ax()
+            .func_152652_a(uuid);
         return gameProfile;
     }
 
@@ -40,11 +40,11 @@ public class ForgePlayerUtil implements IPlayerUtil
      * @param playerName
      * @return {@link com.mojang.authlib.GameProfile}
      */
-    public GameProfile getPlayerProfileByName(String playerName)
-    {
+    public GameProfile getPlayerProfileByName(String playerName) {
         MinecraftServer server = MinecraftServer.getServer();
         // server.getPlayerProfileCache().getGameProfileForUsername(playerName);
-        GameProfile gameProfile = server.func_152358_ax().func_152655_a(playerName);
+        GameProfile gameProfile = server.func_152358_ax()
+            .func_152655_a(playerName);
         return gameProfile;
     }
 
@@ -54,18 +54,16 @@ public class ForgePlayerUtil implements IPlayerUtil
      * @param playerName
      * @return boolean if the user is an op or not
      */
-    public boolean isOp(String playerName)
-    {
+    public boolean isOp(String playerName) {
         EntityPlayerMP player = getPlayerEntityByName(playerName);
-        if (player instanceof EntityPlayerMP)
-        {
+        if (player instanceof EntityPlayerMP) {
             // MinecraftServer.getServer().getConfigurationManager().getOppedPlayers();
-            UserListOps ops = MinecraftServer.getServer().getConfigurationManager().func_152603_m();
+            UserListOps ops = MinecraftServer.getServer()
+                .getConfigurationManager()
+                .func_152603_m();
             // for (String name : ops.getKeys())
-            for (String name : ops.func_152685_a())
-            {
-                if (playerName.equals(name))
-                {
+            for (String name : ops.func_152685_a()) {
+                if (playerName.equals(name)) {
                     return true;
                 }
             }
@@ -79,11 +77,11 @@ public class ForgePlayerUtil implements IPlayerUtil
      * @param name
      * @return {@link net.minecraft.entity.player.EntityPlayerMP}
      */
-    public EntityPlayerMP getPlayerEntityByName(String name)
-    {
+    public EntityPlayerMP getPlayerEntityByName(String name) {
         MinecraftServer server = MinecraftServer.getServer();
         // return server.getConfigurationManager().getPlayerByUsername(name);
-        return server.getConfigurationManager().func_152612_a(name);
+        return server.getConfigurationManager()
+            .func_152612_a(name);
     }
 
     /**
@@ -92,9 +90,9 @@ public class ForgePlayerUtil implements IPlayerUtil
      * @param uuid
      * @return {@link net.minecraft.entity.player.EntityPlayerMP}
      */
-    public EntityPlayerMP getPlayerEntityByUUID(UUID uuid)
-    {
+    public EntityPlayerMP getPlayerEntityByUUID(UUID uuid) {
         MinecraftServer server = MinecraftServer.getServer();
-        return server.getConfigurationManager().createPlayerForUser(getPlayerInfoById(uuid));
+        return server.getConfigurationManager()
+            .createPlayerForUser(getPlayerInfoById(uuid));
     }
 }

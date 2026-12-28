@@ -1,11 +1,20 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.cartography.render;
 
+import java.awt.Color;
+import java.util.ArrayList;
+
+import net.minecraft.world.ChunkCoordIntPair;
+import net.minecraft.world.World;
+
+import org.apache.logging.log4j.Level;
+
 import com.google.common.cache.RemovalNotification;
+
 import journeymap.client.cartography.ChunkPainter;
 import journeymap.client.cartography.IChunkRenderer;
 import journeymap.client.cartography.RGB;
@@ -18,15 +27,9 @@ import journeymap.client.model.BlockCoordIntPair;
 import journeymap.client.model.BlockMD;
 import journeymap.client.model.ChunkMD;
 import journeymap.common.Journeymap;
-import net.minecraft.world.ChunkCoordIntPair;
-import net.minecraft.world.World;
-import org.apache.logging.log4j.Level;
 
-import java.awt.*;
-import java.util.ArrayList;
+public class TopoRenderer extends BaseRenderer implements IChunkRenderer {
 
-public class TopoRenderer extends BaseRenderer implements IChunkRenderer
-{
     protected final Object chunkLock = new Object();
     final Integer[] waterPalette;
     final Integer[] landPalette;
@@ -40,8 +43,7 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
     private int orthoRange;
     private int orthoStep;
 
-    public TopoRenderer()
-    {
+    public TopoRenderer() {
         ArrayList<Integer> water = new ArrayList<Integer>(32);
         water.add(new Color(31, 40, 79).getRGB());
         water.add(new Color(31, 40, 79).getRGB());
@@ -99,11 +101,11 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
         columnPropertiesCache = new BlockColumnPropertiesCache(cachePrefix + "ColumnProps");
         chunkSurfaceHeights = new HeightsCache(cachePrefix + "Heights");
         chunkSurfaceSlopes = new SlopesCache(cachePrefix + "Slopes");
-        DataCache.instance().addChunkMDListener(this);
+        DataCache.instance()
+            .addChunkMDListener(this);
     }
 
-    protected void updateOptions()
-    {
+    protected void updateOptions() {
         World world = ForgeHelper.INSTANCE.getClient().theWorld;
         int seaLevel = world.getActualHeight() / 2;
         orthoStep = 3;
@@ -114,33 +116,26 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
      * Render blocks in the chunk for the standard world.
      */
     @Override
-    public boolean render(final ChunkPainter painter, final ChunkMD chunkMd, final Integer vSlice)
-    {
+    public boolean render(final ChunkPainter painter, final ChunkMD chunkMd, final Integer vSlice) {
         StatTimer timer = renderTopoTimer;
 
-        try
-        {
+        try {
             timer.start();
 
             updateOptions();
 
             // Initialize ChunkSub slopes if needed
-            if (chunkSurfaceSlopes.getIfPresent(chunkMd.getCoord()) == null)
-            {
+            if (chunkSurfaceSlopes.getIfPresent(chunkMd.getCoord()) == null) {
                 populateSlopes(chunkMd, null, chunkSurfaceHeights, chunkSurfaceSlopes);
             }
 
             // Render the chunk image
             return renderSurface(painter, chunkMd, vSlice, false);
-        }
-        catch (Throwable e)
-        {
+        } catch (Throwable e) {
             e.printStackTrace();
             return false;
-        }
-        finally
-        {
-            //strata.reset();
+        } finally {
+            // strata.reset();
             timer.stop();
         }
     }
@@ -148,19 +143,15 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
     /**
      * Render blocks in the chunk for the surface.
      */
-    protected boolean renderSurface(final ChunkPainter painter, final ChunkMD chunkMd, final Integer vSlice, final boolean cavePrePass)
-    {
+    protected boolean renderSurface(final ChunkPainter painter, final ChunkMD chunkMd, final Integer vSlice,
+        final boolean cavePrePass) {
         boolean chunkOk = false;
 
-        try
-        {
+        try {
             int sliceMaxY = 0;
 
-            for (int x = 0; x < 16; x++)
-            {
-                blockLoop:
-                for (int z = 0; z < 16; z++)
-                {
+            for (int x = 0; x < 16; x++) {
+                blockLoop: for (int z = 0; z < 16; z++) {
                     BlockMD topBlockMd = null;
 
                     int standardY = Math.max(0, getSurfaceBlockHeight(chunkMd, x, z, chunkSurfaceHeights));
@@ -169,66 +160,54 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
                     int y = standardY;
 
                     roofY = Math.max(0, chunkMd.getPrecipitationHeight(x, z));
-                    if (standardY < roofY)
-                    {
+                    if (standardY < roofY) {
                         // Is transparent roof above standard height?
                         int checkY = roofY;
-                        while (checkY > standardY)
-                        {
+                        while (checkY > standardY) {
                             topBlockMd = BlockMD.getBlockMD(chunkMd, x, checkY, z);
-                            if (topBlockMd.isTransparentRoof())
-                            {
+                            if (topBlockMd.isTransparentRoof()) {
                                 y = Math.max(standardY, checkY);
                                 break;
-                            }
-                            else
-                            {
+                            } else {
                                 checkY--;
                             }
                         }
                     }
 
-                    if (roofY == 0 || standardY == 0)
-                    {
+                    if (roofY == 0 || standardY == 0) {
                         painter.paintVoidBlock(x, z);
                         chunkOk = true;
                         continue blockLoop;
                     }
 
                     // Bathymetry - need to use water height instead of standardY, so we get the color blend
-                    if (mapBathymetry)
-                    {
+                    if (mapBathymetry) {
                         standardY = getColumnProperty(PROP_WATER_HEIGHT, standardY, chunkMd, x, z);
                     }
 
                     topBlockMd = chunkMd.getTopBlockMD(x, standardY, z);
 
-                    if (topBlockMd == null)
-                    {
+                    if (topBlockMd == null) {
                         painter.paintBadBlock(x, standardY, z);
                         continue blockLoop;
                     }
 
-                    chunkOk = paintStrata(null, painter, chunkMd, topBlockMd, vSlice, x, standardY, z, cavePrePass) || chunkOk;
+                    chunkOk = paintStrata(null, painter, chunkMd, topBlockMd, vSlice, x, standardY, z, cavePrePass)
+                        || chunkOk;
                 }
             }
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().log(Level.WARN, LogFormatter.toString(t));
-        }
-        finally
-        {
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .log(Level.WARN, LogFormatter.toString(t));
+        } finally {
 
         }
-        return true;  // todo: return chunkok
+        return true; // todo: return chunkok
     }
 
-    public Integer getSurfaceBlockHeight(final ChunkMD chunkMd, int x, int z, final HeightsCache chunkHeights)
-    {
+    public Integer getSurfaceBlockHeight(final ChunkMD chunkMd, int x, int z, final HeightsCache chunkHeights) {
         Integer[][] heights = chunkHeights.getUnchecked(chunkMd.getCoord());
-        if (heights == null)
-        {
+        if (heights == null) {
             // Not in cache anymore
             return null;
         }
@@ -236,8 +215,7 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
 
         y = heights[x][z];
 
-        if (y != null)
-        {
+        if (y != null) {
             // Already set
             return y;
         }
@@ -245,39 +223,30 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
         // Find the height.
         y = Math.max(0, chunkMd.getPrecipitationHeight(x, z));
 
-        try
-        {
+        try {
             BlockMD blockMD = BlockMD.getBlockMD(chunkMd, x, y, z);
             boolean propUnsetWaterHeight = true;
 
-            while (y > 0)
-            {
-                if (blockMD.isWater())
-                {
-                    if (!mapBathymetry)
-                    {
+            while (y > 0) {
+                if (blockMD.isWater()) {
+                    if (!mapBathymetry) {
                         break;
-                    }
-                    else if (propUnsetWaterHeight)
-                    {
+                    } else if (propUnsetWaterHeight) {
                         setColumnProperty(PROP_WATER_HEIGHT, y, chunkMd, x, z);
                         propUnsetWaterHeight = false;
                     }
-                }
-                else if (!blockMD.isAir() && !blockMD.hasFlag(BlockMD.Flag.NoTopo))
-                {
+                } else if (!blockMD.isAir() && !blockMD.hasFlag(BlockMD.Flag.NoTopo)) {
                     break;
                 }
                 y--;
                 blockMD = BlockMD.getBlockMD(chunkMd, x, y, z);
             }
-        }
-        catch (Exception e)
-        {
-            Journeymap.getLogger().warn("Couldn't get safe surface block height at {},{}: {}", x, z, e);
+        } catch (Exception e) {
+            Journeymap.getLogger()
+                .warn("Couldn't get safe surface block height at {},{}: {}", x, z, e);
         }
 
-        //why is height 4 set on a chunk to the left?
+        // why is height 4 set on a chunk to the left?
         y = Math.max(0, y);
 
         heights[x][z] = y;
@@ -288,10 +257,8 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
     /**
      * Initialize surface slopes in chunk if needed.
      */
-    protected Float[][] populateSlopes(final ChunkMD chunkMd, Integer vSlice,
-                                       final HeightsCache chunkHeights,
-                                       final SlopesCache chunkSlopes)
-    {
+    protected Float[][] populateSlopes(final ChunkMD chunkMd, Integer vSlice, final HeightsCache chunkHeights,
+        final SlopesCache chunkSlopes) {
         BlockCoordIntPair offsetN = new BlockCoordIntPair(0, -1);
         BlockCoordIntPair offsetW = new BlockCoordIntPair(-1, 0);
         BlockCoordIntPair offsetS = new BlockCoordIntPair(0, 1);
@@ -302,10 +269,8 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
         Float slope;
         float hN, hW, hE, hS;
         float nearZero = 0.0001f;
-        for (int z = 0; z < 16; z++)
-        {
-            for (int x = 0; x < 16; x++)
-            {
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
                 h = getSurfaceBlockHeight(chunkMd, x, z, chunkHeights);
                 hN = getSurfaceBlockHeight(chunkMd, x, z, offsetN, (int) h, chunkHeights);
                 hW = getSurfaceBlockHeight(chunkMd, x, z, offsetW, (int) h, chunkHeights);
@@ -318,18 +283,15 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
                 hE = Math.max(nearZero, (int) hE >> 3);
                 hS = Math.max(nearZero, (int) hS >> 3);
 
-                if (h != hN && (hN == hW && hN == hE && hN == hS))
-                {
+                if (h != hN && (hN == hW && hN == hE && hN == hS)) {
                     slope = 1f; // lets ignore one-block elevation changes
-                }
-                else
-                {
+                } else {
                     slope = ((h / hN) + (h / hW) + (h / hE) + (h / hS)) / 4f;
                 }
 
-                if (slope == null || slope.isNaN() || slope.isInfinite())
-                {
-                    Journeymap.getLogger().warn("Bad topo slope for {} at {},{}: {}", chunkMd, x, z, slope);
+                if (slope == null || slope.isNaN() || slope.isInfinite()) {
+                    Journeymap.getLogger()
+                        .warn("Bad topo slope for {} at {},{}: {}", chunkMd, x, z, slope);
                     slope = 1f;
                 }
 
@@ -339,23 +301,19 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
         return slopes;
     }
 
-    protected boolean paintStrata(final Strata strata, final ChunkPainter painter, final ChunkMD chunkMd, final BlockMD topBlockMd, final Integer vSlice, final int x, final int y, final int z, final boolean cavePrePass)
-    {
+    protected boolean paintStrata(final Strata strata, final ChunkPainter painter, final ChunkMD chunkMd,
+        final BlockMD topBlockMd, final Integer vSlice, final int x, final int y, final int z,
+        final boolean cavePrePass) {
 
         int color = 0;
         float slope = getSlope(chunkMd, topBlockMd, x, null, z, chunkSurfaceHeights, chunkSurfaceSlopes);
 
-        if (slope < 1)
-        {
+        if (slope < 1) {
             color = getBaseBlockColor(topBlockMd, x, y, z);
             color = RGB.adjustBrightness(color, slope);
-        }
-        else if (slope > 1)
-        {
+        } else if (slope > 1) {
             color = darkGray;
-        }
-        else
-        {
+        } else {
             color = getBaseBlockColor(topBlockMd, x, y, z);
         }
 
@@ -367,17 +325,13 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
     /**
      * Get the color for a block based on topological height
      */
-    protected int getBaseBlockColor(final BlockMD blockMD, int x, int y, int z)
-    {
+    protected int getBaseBlockColor(final BlockMD blockMD, int x, int y, int z) {
         float orthoY = y >> orthoStep;
-        if (blockMD.isWater())
-        {
+        if (blockMD.isWater()) {
             int index = (int) Math.floor(orthoY / (orthoRange * 1f / waterPaletteRange));
 
             return waterPalette[index];
-        }
-        else
-        {
+        } else {
             int index = (int) Math.floor(orthoY / (orthoRange * 1f / landPaletteRange));
 
             return landPalette[index];
@@ -385,10 +339,8 @@ public class TopoRenderer extends BaseRenderer implements IChunkRenderer
     }
 
     @Override
-    public void onRemoval(RemovalNotification<ChunkCoordIntPair, ChunkMD> notification)
-    {
-        synchronized (chunkLock)
-        {
+    public void onRemoval(RemovalNotification<ChunkCoordIntPair, ChunkMD> notification) {
+        synchronized (chunkLock) {
             ChunkCoordIntPair coord = notification.getKey();
             chunkSurfaceHeights.invalidate(coord);
             chunkSurfaceSlopes.invalidate(coord);

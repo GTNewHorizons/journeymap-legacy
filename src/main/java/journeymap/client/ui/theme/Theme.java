@@ -1,26 +1,27 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.ui.theme;
 
+import java.awt.Color;
+
 import com.google.common.base.Strings;
 import com.google.gson.annotations.Since;
+
 import cpw.mods.fml.common.FMLLog;
 import journeymap.client.cartography.RGB;
 
-import java.awt.*;
-
 // 1.7.10
 // 1.8
-//import net.minecraftforge.fml.common.FMLLog;
+// import net.minecraftforge.fml.common.FMLLog;
 
 /**
  * Theme specification for JourneyMap 5.0
  */
-public class Theme implements Comparable<Theme>
-{
+public class Theme implements Comparable<Theme> {
+
     /**
      * Current version of this specification
      */
@@ -79,25 +80,19 @@ public class Theme implements Comparable<Theme>
     /**
      * Color to hex string.
      */
-    public static String toHexColor(Color color)
-    {
+    public static String toHexColor(Color color) {
         return String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
     }
 
     /**
      * Hex string to Color int.
      */
-    public static Integer getColor(String hexColor)
-    {
-        if (!Strings.isNullOrEmpty(hexColor))
-        {
-            try
-            {
+    public static Integer getColor(String hexColor) {
+        if (!Strings.isNullOrEmpty(hexColor)) {
+            try {
                 int color = Integer.parseInt(hexColor.replaceFirst("#", ""), 16);
                 return color;
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 FMLLog.warning("Journeymap theme has an invalid color string: " + hexColor);
 
             }
@@ -106,48 +101,37 @@ public class Theme implements Comparable<Theme>
     }
 
     @Override
-    public String toString()
-    {
-        if (Strings.isNullOrEmpty(name))
-        {
+    public String toString() {
+        if (Strings.isNullOrEmpty(name)) {
             return "???";
-        }
-        else
-        {
+        } else {
             return name;
         }
     }
 
     @Override
-    public int compareTo(Theme other)
-    {
-        if (Strings.isNullOrEmpty(name))
-        {
+    public int compareTo(Theme other) {
+        if (Strings.isNullOrEmpty(name)) {
             return Strings.isNullOrEmpty(other.name) ? 0 : 1;
         }
         return name.compareTo(other.name);
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
 
         Theme theme = (Theme) o;
 
-        if (directory != null ? !directory.equals(theme.directory) : theme.directory != null)
-        {
+        if (directory != null ? !directory.equals(theme.directory) : theme.directory != null) {
             return false;
         }
-        if (name != null ? !name.equals(theme.name) : theme.name != null)
-        {
+        if (name != null ? !name.equals(theme.name) : theme.name != null) {
             return false;
         }
 
@@ -155,8 +139,7 @@ public class Theme implements Comparable<Theme>
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = name != null ? name.hashCode() : 0;
         result = 31 * result + (directory != null ? directory.hashCode() : 0);
         return result;
@@ -165,8 +148,8 @@ public class Theme implements Comparable<Theme>
     /**
      * Container class for images in /container.
      */
-    public static class Container
-    {
+    public static class Container {
+
         /**
          * Specs for toolbar images in /container.
          */
@@ -176,8 +159,8 @@ public class Theme implements Comparable<Theme>
         /**
          * Toolbar class for toolbar images in /container.
          */
-        public static class Toolbar
-        {
+        public static class Toolbar {
+
             /**
              * Specs for horizontal toolbar images.
              */
@@ -197,8 +180,8 @@ public class Theme implements Comparable<Theme>
              * Filenames expected by the Theme loader are:
              * toolbar_begin.png, toolbar_inner.png, toolbar_end.png
              */
-            public static class ToolbarSpec
-            {
+            public static class ToolbarSpec {
+
                 /**
                  * True to use theme images, false for invisible.
                  */
@@ -247,8 +230,8 @@ public class Theme implements Comparable<Theme>
     /**
      * Control class for images in /control
      */
-    public static class Control
-    {
+    public static class Control {
+
         /**
          * Specs for a normal button.
          */
@@ -266,10 +249,10 @@ public class Theme implements Comparable<Theme>
          * Filenames expected by the Theme loader are:
          * on.png, off.png, hover.png, disabled.png
          */
-        public static class ButtonSpec
-        {
+        public static class ButtonSpec {
+
             /**
-             * True to use theme images.  False to use current resource pack's button texture.
+             * True to use theme images. False to use current resource pack's button texture.
              */
             @Since(1)
             public boolean useThemeImages;
@@ -339,8 +322,8 @@ public class Theme implements Comparable<Theme>
     /**
      * FullMap class for images in /fullscreen.
      */
-    public static class Fullscreen
-    {
+    public static class Fullscreen {
+
         /**
          * Hex color for map background (behind tiles).
          */
@@ -357,8 +340,8 @@ public class Theme implements Comparable<Theme>
     /**
      * Image dimensions.
      */
-    public static class ImageSpec
-    {
+    public static class ImageSpec {
+
         /**
          * Image width.
          */
@@ -371,12 +354,9 @@ public class Theme implements Comparable<Theme>
         @Since(1)
         public int height;
 
-        public ImageSpec()
-        {
-        }
+        public ImageSpec() {}
 
-        public ImageSpec(int width, int height)
-        {
+        public ImageSpec(int width, int height) {
             this.width = width;
             this.height = height;
         }
@@ -385,8 +365,8 @@ public class Theme implements Comparable<Theme>
     /**
      * Class for images in /minimap
      */
-    public static class Minimap
-    {
+    public static class Minimap {
+
         /**
          * Circular minimap specifications, corresponds to /minimap/circle
          */
@@ -402,8 +382,8 @@ public class Theme implements Comparable<Theme>
         /**
          * Shared minimap spec
          */
-        public static abstract class MinimapSpec
-        {
+        public static abstract class MinimapSpec {
+
             /**
              * Minimum margin outside of minimap frame.
              */
@@ -575,7 +555,6 @@ public class Theme implements Comparable<Theme>
             @Since(1)
             public String frameColor = "";
 
-
             /**
              * Image prefix (optional) for images in /minimap/square
              */
@@ -595,8 +574,8 @@ public class Theme implements Comparable<Theme>
          * Minimap sizes <=256 will use mask_256 and rim_256. Anything
          * larger will use mask_512 and rim_512.
          */
-        public static class MinimapCircle extends MinimapSpec
-        {
+        public static class MinimapCircle extends MinimapSpec {
+
             /**
              * Size of rim_256.png (Ideally 256x256px)
              */
@@ -631,8 +610,8 @@ public class Theme implements Comparable<Theme>
          * <p/>
          * Images are centered along the edges of the minimap area.
          */
-        public static class MinimapSquare extends MinimapSpec
-        {
+        public static class MinimapSquare extends MinimapSpec {
+
             /**
              * Dimensions of topleft.png
              */
@@ -650,7 +629,6 @@ public class Theme implements Comparable<Theme>
              */
             @Since(1)
             public ImageSpec topRight = new ImageSpec();
-
 
             /**
              * Dimensions of right.png. It will be stretched to fit minimap size.
@@ -687,8 +665,8 @@ public class Theme implements Comparable<Theme>
     /**
      * Class for defining key characteristics.
      */
-    public static class LabelSpec
-    {
+    public static class LabelSpec {
+
         /**
          * Hex color for key background.
          * Default is black.
@@ -729,8 +707,8 @@ public class Theme implements Comparable<Theme>
      * The basis of default.theme.json, which
      * is used to init a specific theme as the default.
      */
-    public static class DefaultPointer
-    {
+    public static class DefaultPointer {
+
         /**
          * Parent directory name of theme files.
          */
@@ -749,12 +727,9 @@ public class Theme implements Comparable<Theme>
         @Since(1)
         public String name;
 
-        protected DefaultPointer()
-        {
-        }
+        protected DefaultPointer() {}
 
-        public DefaultPointer(Theme theme)
-        {
+        public DefaultPointer(Theme theme) {
             this.name = theme.name;
             this.filename = theme.name;
             this.directory = theme.directory;

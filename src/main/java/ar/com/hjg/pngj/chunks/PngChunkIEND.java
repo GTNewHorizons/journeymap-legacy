@@ -8,31 +8,31 @@ import ar.com.hjg.pngj.ImageInfo;
  * see http://www.w3.org/TR/PNG/#11IEND
  */
 public class PngChunkIEND extends PngChunkSingle {
-	public final static String ID = ChunkHelper.IEND;
 
-	// http://www.w3.org/TR/PNG/#11IEND
-	// this is a dummy placeholder
-	public PngChunkIEND(ImageInfo info) {
-		super(ID, info);
-	}
+    public final static String ID = ChunkHelper.IEND;
 
-	@Override
-	public ChunkOrderingConstraint getOrderingConstraint() {
-		return ChunkOrderingConstraint.NA;
-	}
+    // http://www.w3.org/TR/PNG/#11IEND
+    // this is a dummy placeholder
+    public PngChunkIEND(ImageInfo info) {
+        super(ID, info);
+    }
 
-	@Override
-	public ChunkRaw createRawChunk() {
-		ChunkRaw c = new ChunkRaw(0, ChunkHelper.b_IEND, false);
-		return c;
-	}
+    @Override
+    public ChunkOrderingConstraint getOrderingConstraint() {
+        return ChunkOrderingConstraint.NA;
+    }
 
-	@Override
-	public void parseFromRaw(ChunkRaw c) {
-		// this is not used
-	}
+    @Override
+    public ChunkRaw createRawChunk() {
+        ChunkRaw c = new ChunkRaw(0, ChunkHelper.b_IEND, false);
+        return c;
+    }
 
-	@Override
-	public void cloneDataFromRead(PngChunk other) {
-	}
+    @Override
+    public void parseFromRaw(ChunkRaw c) {
+        // this is not used
+    }
+
+    @Override
+    public void cloneDataFromRead(PngChunk other) {}
 }

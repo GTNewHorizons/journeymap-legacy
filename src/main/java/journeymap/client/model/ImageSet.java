@@ -1,12 +1,9 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.model;
-
-import com.google.common.base.Objects;
-import journeymap.common.Journeymap;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -14,17 +11,20 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.google.common.base.Objects;
+
+import journeymap.common.Journeymap;
+
 /**
  * An ImageSet contains one or more ImageHolders
  *
  * @author techbrew
  */
-public abstract class ImageSet
-{
+public abstract class ImageSet {
+
     protected final Map<MapType, ImageHolder> imageHolders;
 
-    public ImageSet()
-    {
+    public ImageSet() {
         imageHolders = Collections.synchronizedMap(new HashMap<MapType, ImageHolder>(8));
     }
 
@@ -36,62 +36,47 @@ public abstract class ImageSet
     @Override
     public abstract boolean equals(Object obj);
 
-
-    public BufferedImage getImage(MapType mapType)
-    {
+    public BufferedImage getImage(MapType mapType) {
         return getHolder(mapType).getImage();
     }
 
     /**
      * Returns the number of imageHolders actually written to disk.
+     * 
      * @param force write even if image isn't flagged as dirty
      * @return number of images that should be updated if async=true, or
      *         number of images actually updated if async=false
      */
-    public int writeToDisk(boolean force, boolean async)
-    {
+    public int writeToDisk(boolean force, boolean async) {
         int count = 0;
-        try
-        {
-            synchronized (imageHolders)
-            {
-                for (ImageHolder imageHolder : imageHolders.values())
-                {
-                    if (force || imageHolder.isDirty())
-                    {
+        try {
+            synchronized (imageHolders) {
+                for (ImageHolder imageHolder : imageHolders.values()) {
+                    if (force || imageHolder.isDirty()) {
                         imageHolder.writeToDisk(async);
                         count++;
                     }
                 }
             }
 
-        }
-        catch (Throwable t)
-        {
-            Journeymap.getLogger().error("Error writing ImageSet to disk: {}", String.valueOf(t));
+        } catch (Throwable t) {
+            Journeymap.getLogger()
+                .error("Error writing ImageSet to disk: {}", String.valueOf(t));
         }
         return count;
     }
 
-    public boolean updatedSince(MapType mapType, long time)
-    {
-        synchronized (imageHolders)
-        {
-            if (mapType == null)
-            {
-                for (ImageHolder holder : imageHolders.values())
-                {
-                    if (holder != null && holder.getImageTimestamp() >= time)
-                    {
+    public boolean updatedSince(MapType mapType, long time) {
+        synchronized (imageHolders) {
+            if (mapType == null) {
+                for (ImageHolder holder : imageHolders.values()) {
+                    if (holder != null && holder.getImageTimestamp() >= time) {
                         return true;
                     }
                 }
-            }
-            else
-            {
+            } else {
                 ImageHolder imageHolder = imageHolders.get(mapType);
-                if (imageHolder != null && imageHolder.getImageTimestamp() >= time)
-                {
+                if (imageHolder != null && imageHolder.getImageTimestamp() >= time) {
                     return true;
                 }
             }
@@ -99,12 +84,9 @@ public abstract class ImageSet
         return false;
     }
 
-    public void clear()
-    {
-        synchronized (imageHolders)
-        {
-            for (ImageHolder imageHolder : imageHolders.values())
-            {
+    public void clear() {
+        synchronized (imageHolders) {
+            for (ImageHolder imageHolder : imageHolders.values()) {
                 imageHolder.clear();
             }
             imageHolders.clear();
@@ -112,11 +94,10 @@ public abstract class ImageSet
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return Objects.toStringHelper(this)
-                .add("imageHolders", imageHolders.entrySet())
-                .toString();
+            .add("imageHolders", imageHolders.entrySet())
+            .toString();
     }
 
     /**
@@ -125,13 +106,11 @@ public abstract class ImageSet
 
     protected abstract int getImageSize();
 
-    protected ImageHolder addHolder(MapType mapType, File imageFile)
-    {
+    protected ImageHolder addHolder(MapType mapType, File imageFile) {
         return addHolder(new ImageHolder(mapType, imageFile, getImageSize()));
     }
 
-    protected ImageHolder addHolder(ImageHolder imageHolder)
-    {
+    protected ImageHolder addHolder(ImageHolder imageHolder) {
         imageHolders.put(imageHolder.mapType, imageHolder);
         return imageHolder;
     }

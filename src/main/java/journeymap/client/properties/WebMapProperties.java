@@ -1,24 +1,24 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.properties;
 
-import journeymap.client.model.MapType;
-import journeymap.client.properties.config.Config;
+import static journeymap.client.properties.config.Config.Category.WebMap;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static journeymap.client.properties.config.Config.Category.WebMap;
+import journeymap.client.model.MapType;
+import journeymap.client.properties.config.Config;
 
 /**
  * Properties for the web map in browser.
  */
-public class WebMapProperties extends MapProperties
-{
+public class WebMapProperties extends MapProperties {
+
     @Config(category = WebMap, master = true, key = "jm.webmap.enable", defaultBoolean = false)
     public final AtomicBoolean enabled = new AtomicBoolean(false);
 
@@ -28,41 +28,32 @@ public class WebMapProperties extends MapProperties
     public final AtomicReference<MapType.Name> preferredMapType = new AtomicReference<MapType.Name>(MapType.Name.day);
     protected transient final String name = "webmap";
 
-    public WebMapProperties()
-    {
-    }
+    public WebMapProperties() {}
 
     @Override
-    public AtomicReference<String> getEntityIconSetName()
-    {
+    public AtomicReference<String> getEntityIconSetName() {
         return entityIconSetName;
     }
 
     @Override
-    public AtomicReference<MapType.Name> getPreferredMapType()
-    {
+    public AtomicReference<MapType.Name> getPreferredMapType() {
         return preferredMapType;
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        if (!super.equals(o))
-        {
+        if (!super.equals(o)) {
             return false;
         }
 
@@ -71,8 +62,7 @@ public class WebMapProperties extends MapProperties
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = super.hashCode();
         result = 31 * result + name.hashCode();
         result = 31 * result + port.hashCode();
@@ -81,21 +71,29 @@ public class WebMapProperties extends MapProperties
     }
 
     @Override
-    public String toString()
-    {
-        return "WebMapProperties: " +
-                ", enabled=" + enabled +
-                ", port=" + port +
-                ", showMobs=" + showMobs +
-                ", showAnimals=" + showAnimals +
-                ", showVillagers=" + showVillagers +
-                ", showPets=" + showPets +
-                ", showPlayers=" + showPlayers +
-                ", showWaypoints=" + showWaypoints +
-                ", entityIconSetName=" + getEntityIconSetName() +
-                ", entityScale=" + entityScale +
-                ", entityBlur=" + entityBlur;
+    public String toString() {
+        return "WebMapProperties: " + ", enabled="
+            + enabled
+            + ", port="
+            + port
+            + ", showMobs="
+            + showMobs
+            + ", showAnimals="
+            + showAnimals
+            + ", showVillagers="
+            + showVillagers
+            + ", showPets="
+            + showPets
+            + ", showPlayers="
+            + showPlayers
+            + ", showWaypoints="
+            + showWaypoints
+            + ", entityIconSetName="
+            + getEntityIconSetName()
+            + ", entityScale="
+            + entityScale
+            + ", entityBlur="
+            + entityBlur;
     }
-
 
 }

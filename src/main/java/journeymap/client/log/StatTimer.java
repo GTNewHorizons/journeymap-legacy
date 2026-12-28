@@ -1,25 +1,33 @@
 /*
  * JourneyMap Mod <journeymap.info> for Minecraft
- * Copyright (c) 2011-2017  Techbrew Interactive, LLC <techbrew.net>.  All Rights Reserved.
+ * Copyright (c) 2011-2017 Techbrew Interactive, LLC <techbrew.net>. All Rights Reserved.
  */
 
 package journeymap.client.log;
 
-import com.google.common.util.concurrent.AtomicDouble;
-import journeymap.common.Journeymap;
-import net.minecraft.util.EnumChatFormatting;
-import org.apache.logging.log4j.Logger;
-
 import java.text.DecimalFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+
+import net.minecraft.util.EnumChatFormatting;
+
+import org.apache.logging.log4j.Logger;
+
+import com.google.common.util.concurrent.AtomicDouble;
+
+import journeymap.common.Journeymap;
 
 /**
  * Utility class for timing whatever needs to be timed.
  */
-public class StatTimer
-{
+public class StatTimer {
+
     public static final double NS = 1000000D;
     private static final int WARMUP_COUNT_DEFAULT = 10;
     private static final int MAX_COUNT = 1000000;
@@ -50,8 +58,7 @@ public class StatTimer
      * @param name
      * @param warmupCount
      */
-    private StatTimer(String name, int warmupCount, int elapsedLimit, boolean disposable)
-    {
+    private StatTimer(String name, int warmupCount, int elapsedLimit, boolean disposable) {
         this.name = name;
         this.warmupCount = warmupCount;
         this.elapsedLimit = elapsedLimit;
@@ -61,32 +68,28 @@ public class StatTimer
     }
 
     /**
-     * Get a timer by name.  If it hasn't been created, it will have WARMUP_COUNT_DEFAULT.
+     * Get a timer by name. If it hasn't been created, it will have WARMUP_COUNT_DEFAULT.
      *
      * @param name
      * @return
      */
-    public synchronized static StatTimer get(String name)
-    {
+    public synchronized static StatTimer get(String name) {
         return get(name, WARMUP_COUNT_DEFAULT);
     }
 
     /**
-     * Get a timer by name.  If it hasn't been created, it will have the warmupCount value provided.
+     * Get a timer by name. If it hasn't been created, it will have the warmupCount value provided.
      *
      * @param name
      * @param warmupCount
      * @return
      */
-    public synchronized static StatTimer get(String name, int warmupCount)
-    {
-        if (name == null)
-        {
+    public synchronized static StatTimer get(String name, int warmupCount) {
+        if (name == null) {
             throw new IllegalArgumentException("StatTimer name required");
         }
         StatTimer timer = timers.get(name);
-        if (timer == null)
-        {
+        if (timer == null) {
             timer = new StatTimer(name, warmupCount, ELAPSED_LIMIT_DEFAULT, false);
             timers.put(name, timer);
         }
@@ -94,22 +97,19 @@ public class StatTimer
     }
 
     /**
-     * Get a timer by name.  If it hasn't been created, it will have the warmupCount and elapsedLimit value provided.
+     * Get a timer by name. If it hasn't been created, it will have the warmupCount and elapsedLimit value provided.
      *
      * @param name
      * @param warmupCount
      * @param warmupCount
      * @return
      */
-    public synchronized static StatTimer get(String name, int warmupCount, int elapsedLimit)
-    {
-        if (name == null)
-        {
+    public synchronized static StatTimer get(String name, int warmupCount, int elapsedLimit) {
+        if (name == null) {
             throw new IllegalArgumentException("StatTimer name required");
         }
         StatTimer timer = timers.get(name);
-        if (timer == null)
-        {
+        if (timer == null) {
             timer = new StatTimer(name, warmupCount, elapsedLimit, false);
             timers.put(name, timer);
         }
@@ -122,8 +122,7 @@ public class StatTimer
      * @param name
      * @return
      */
-    public static StatTimer getDisposable(String name)
-    {
+    public static StatTimer getDisposable(String name) {
         return new StatTimer(name, 0, ELAPSED_LIMIT_DEFAULT, true);
     }
 
@@ -133,18 +132,15 @@ public class StatTimer
      * @param name
      * @return
      */
-    public static StatTimer getDisposable(String name, int elapsedLimit)
-    {
+    public static StatTimer getDisposable(String name, int elapsedLimit) {
         return new StatTimer(name, 0, elapsedLimit, true);
     }
 
     /**
      * Reset all timers.
      */
-    public synchronized static void resetAll()
-    {
-        for (StatTimer timer : timers.values())
-        {
+    public synchronized static void resetAll() {
+        for (StatTimer timer : timers.values()) {
             timer.reset();
         }
     }
@@ -152,23 +148,20 @@ public class StatTimer
     /**
      * Report all timers via log file.
      */
-    public synchronized static String getReport()
-    {
+    public synchronized static String getReport() {
         List<StatTimer> list = new ArrayList<StatTimer>(timers.values());
-        Collections.sort(list, new Comparator<StatTimer>()
-        {
+        Collections.sort(list, new Comparator<StatTimer>() {
+
             @Override
-            public int compare(StatTimer o1, StatTimer o2)
-            {
+            public int compare(StatTimer o1, StatTimer o2) {
                 return o1.name.compareTo(o2.name);
             }
         });
         StringBuffer sb = new StringBuffer();
-        for (StatTimer timer : list)
-        {
-            if (timer.counter.get() > 0)
-            {
-                sb.append(LogFormatter.LINEBREAK).append(timer.getReportString());
+        for (StatTimer timer : list) {
+            if (timer.counter.get() > 0) {
+                sb.append(LogFormatter.LINEBREAK)
+                    .append(timer.getReportString());
             }
         }
         return sb.toString();
@@ -177,27 +170,22 @@ public class StatTimer
     /**
      * Report all timers sorted by most time consumed
      */
-    public synchronized static List<String> getReportByTotalTime(String prefix, String suffix)
-    {
+    public synchronized static List<String> getReportByTotalTime(String prefix, String suffix) {
         List<StatTimer> list = new ArrayList<StatTimer>(timers.values());
-        Collections.sort(list, new Comparator<StatTimer>()
-        {
+        Collections.sort(list, new Comparator<StatTimer>() {
+
             @Override
-            public int compare(StatTimer o1, StatTimer o2)
-            {
+            public int compare(StatTimer o1, StatTimer o2) {
                 return Double.compare(o2.totalTime.get(), o1.totalTime.get());
             }
         });
         ArrayList<String> strings = new ArrayList<String>();
-        for (StatTimer timer : list)
-        {
-            if (timer.counter.get() > 0)
-            {
+        for (StatTimer timer : list) {
+            if (timer.counter.get() > 0) {
                 strings.add(prefix + timer.getSimpleReportString() + suffix);
             }
 
-            if (strings.size() >= 30)
-            {
+            if (strings.size() >= 30) {
                 break;
             }
         }
@@ -211,8 +199,7 @@ public class StatTimer
      * @param n
      * @return
      */
-    private static String pad(Object s, int n)
-    {
+    private static String pad(Object s, int n) {
         return String.format("%1$-" + n + "s", s);
     }
 
@@ -221,40 +208,33 @@ public class StatTimer
      *
      * @return
      */
-    public StatTimer start()
-    {
-        synchronized (counter)
-        {
-            if (maxed)
-            {
+    public StatTimer start() {
+        synchronized (counter) {
+            if (maxed) {
                 return this;
             }
 
-            if (started != null)
-            {
+            if (started != null) {
                 logger.warn("{} is already running, cancelling first", name);
                 this.cancel();
             }
 
             ranTooLong = false;
 
-            if (counter.get() == MAX_COUNT)
-            {
+            if (counter.get() == MAX_COUNT) {
                 maxed = true;
                 logger.info("{} hit max count, " + MAX_COUNT, name);
                 return this;
             }
 
-            if (warmup && counter.get() > warmupCount)
-            {
+            if (warmup && counter.get() > warmupCount) {
                 warmup = false;
                 max = 0;
                 min = Double.MAX_VALUE;
                 counter.set(0);
                 cancelCounter.set(0);
                 totalTime.set(0);
-                if (logger.isTraceEnabled())
-                {
+                if (logger.isTraceEnabled()) {
                     logger.debug("{} warmup done, {}", name, warmupCount);
                 }
             }
@@ -267,65 +247,53 @@ public class StatTimer
     /**
      * Stop the timer, returns elapsed time in milliseconds.
      */
-    public double stop()
-    {
-        synchronized (counter)
-        {
-            if (maxed)
-            {
+    public double stop() {
+        synchronized (counter) {
+            if (maxed) {
                 return 0;
             }
 
-            if (started == null)
-            {
+            if (started == null) {
                 // If counter == 0, timer was reset while running.
                 // Otherwise it's being used improperly.
-                if (counter.get() > 0)
-                {
+                if (counter.get() > 0) {
                     logger.warn("{} is not running.", name);
                 }
                 return 0;
             }
 
-            try
-            {
+            try {
                 final double elapsedMs = (System.nanoTime() - started) / NS;
                 totalTime.getAndAdd(elapsedMs);
                 counter.getAndIncrement();
-                if (elapsedMs < min)
-                {
+                if (elapsedMs < min) {
                     min = elapsedMs;
                 }
-                if (elapsedMs > max)
-                {
+                if (elapsedMs > max) {
                     max = elapsedMs;
                 }
                 started = null;
 
-                if (!warmup && elapsedMs >= elapsedLimit)
-                {
+                if (!warmup && elapsedMs >= elapsedLimit) {
                     ranTooLong = true;
                     ranTooLongCount++;
-                    if (elapsedLimitWarnings > 0)
-                    {
+                    if (elapsedLimitWarnings > 0) {
                         String msg = this.getName() + " was slow: " + elapsedMs;
-                        if (--elapsedLimitWarnings == 0)
-                        {
+                        if (--elapsedLimitWarnings == 0) {
                             msg += " (Warning limit reached)";
                             logger.warn(msg);
                             // TODO: when report strings fixed to be JSON, this mess won't be needed
-                            logger.warn(getReportString().replaceAll("<b>", "").replaceAll("</b>", "").trim());
-                        }
-                        else
-                        {
+                            logger.warn(
+                                getReportString().replaceAll("<b>", "")
+                                    .replaceAll("</b>", "")
+                                    .trim());
+                        } else {
                             logger.debug(msg);
                         }
                     }
                 }
                 return elapsedMs;
-            }
-            catch (Throwable t)
-            {
+            } catch (Throwable t) {
                 logger.error("Timer error: {}", LogFormatter.toString(t));
                 reset();
                 return 0;
@@ -336,12 +304,9 @@ public class StatTimer
     /**
      * Returns elapsed time in milliseconds.
      */
-    public double elapsed()
-    {
-        synchronized (counter)
-        {
-            if (maxed || started == null)
-            {
+    public double elapsed() {
+        synchronized (counter) {
+            if (maxed || started == null) {
                 return 0;
             }
 
@@ -354,18 +319,15 @@ public class StatTimer
      *
      * @return
      */
-    public boolean hasReachedElapsedLimit()
-    {
+    public boolean hasReachedElapsedLimit() {
         return ranTooLong;
     }
 
-    public int getElapsedLimitReachedCount()
-    {
+    public int getElapsedLimitReachedCount() {
         return ranTooLongCount;
     }
 
-    public int getElapsedLimitWarningsRemaining()
-    {
+    public int getElapsedLimitWarningsRemaining() {
         return elapsedLimitWarnings;
     }
 
@@ -374,8 +336,7 @@ public class StatTimer
      *
      * @return
      */
-    public String stopAndReport()
-    {
+    public String stopAndReport() {
         stop();
         return getSimpleReportString();
     }
@@ -383,10 +344,8 @@ public class StatTimer
     /**
      * Cancel a started timer.
      */
-    public void cancel()
-    {
-        synchronized (counter)
-        {
+    public void cancel() {
+        synchronized (counter) {
             started = null;
             cancelCounter.incrementAndGet();
         }
@@ -395,10 +354,8 @@ public class StatTimer
     /**
      * Reset the timer.
      */
-    public void reset()
-    {
-        synchronized (counter)
-        {
+    public void reset() {
+        synchronized (counter) {
             warmup = doWarmup;
             maxed = false;
             started = null;
@@ -414,8 +371,7 @@ public class StatTimer
     /**
      * Log the timer's stats.
      */
-    public void report()
-    {
+    public void report() {
         logger.info(getReportString());
     }
 
@@ -425,25 +381,29 @@ public class StatTimer
      *
      * @return
      */
-    public String getReportString()
-    {
+    public String getReportString() {
         final DecimalFormat df = new DecimalFormat("###.##");
-        synchronized (counter)
-        {
+        synchronized (counter) {
             final long count = counter.get();
             final double total = totalTime.get();
             final double avg = total / count;
             final long cancels = cancelCounter.get();
 
-            String report = String.format("<b>%40s:</b> Avg: %8sms, Min: %8sms, Max: %10sms, Total: %10s sec, Count: %8s, Canceled: %8s, Slow: %8s",
-                    name, df.format(avg), df.format(min), df.format(max), TimeUnit.MILLISECONDS.toSeconds((long) total), count, cancels, ranTooLongCount);
+            String report = String.format(
+                "<b>%40s:</b> Avg: %8sms, Min: %8sms, Max: %10sms, Total: %10s sec, Count: %8s, Canceled: %8s, Slow: %8s",
+                name,
+                df.format(avg),
+                df.format(min),
+                df.format(max),
+                TimeUnit.MILLISECONDS.toSeconds((long) total),
+                count,
+                cancels,
+                ranTooLongCount);
 
-            if (warmup)
-            {
+            if (warmup) {
                 report += String.format("* Warmup of %s not met", warmupCount);
             }
-            if (maxed)
-            {
+            if (maxed) {
                 report += "(MAXED)";
             }
 
@@ -451,8 +411,7 @@ public class StatTimer
         }
     }
 
-    public String getLogReportString()
-    {
+    public String getLogReportString() {
         return EnumChatFormatting.getTextWithoutFormattingCodes(getSimpleReportString());
     }
 
@@ -461,46 +420,40 @@ public class StatTimer
      *
      * @return
      */
-    public String getSimpleReportString()
-    {
-        try
-        {
+    public String getSimpleReportString() {
+        try {
             final DecimalFormat df = new DecimalFormat("###.##");
-            synchronized (counter)
-            {
+            synchronized (counter) {
                 final long count = counter.get();
                 final double total = totalTime.get();
                 final double avg = total / count;
 
                 final StringBuilder sb = new StringBuilder(name);
                 sb.append(EnumChatFormatting.DARK_GRAY);
-                sb.append(" count ").append(EnumChatFormatting.RESET);
+                sb.append(" count ")
+                    .append(EnumChatFormatting.RESET);
                 sb.append(count);
                 sb.append(EnumChatFormatting.DARK_GRAY);
-                sb.append(" avg ").append(EnumChatFormatting.RESET);
-                if (ranTooLongCount > 0)
-                {
+                sb.append(" avg ")
+                    .append(EnumChatFormatting.RESET);
+                if (ranTooLongCount > 0) {
                     sb.append(EnumChatFormatting.RESET);
                 }
                 sb.append(df.format(avg));
                 sb.append(EnumChatFormatting.DARK_GRAY);
                 sb.append("ms");
                 sb.append(EnumChatFormatting.RESET);
-                if (maxed)
-                {
+                if (maxed) {
                     sb.append("(MAXED)");
                 }
                 return sb.toString();
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             return String.format("StatTimer '%s' encountered an error getting its simple report: %s", name, t);
         }
     }
 
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 }
