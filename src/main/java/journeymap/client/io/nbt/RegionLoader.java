@@ -30,7 +30,8 @@ import journeymap.common.Journeymap;
 
 public class RegionLoader {
 
-    private static final Pattern anvilPattern = Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.mca");
+    // Palettized saves chunks in .palettized files, which have the same 32x32 regions as .mca files
+    private static final Pattern regionPattern = Pattern.compile("r\\.([^\\.]+)\\.([^\\.]+)\\.(?:mca|palettized)");
 
     final Logger logger = Journeymap.getLogger();
 
@@ -52,7 +53,11 @@ public class RegionLoader {
 
     public static File getRegionFile(Minecraft minecraft, int chunkX, int chunkZ) {
         File regionDir = new File(FileHandler.getWorldSaveDir(minecraft), "region");
-        File regionFile = new File(regionDir, String.format("r.%s.%s.mca", (chunkX >> 5), (chunkZ >> 5)));
+        String regionName = String.format("r.%s.%s", (chunkX >> 5), (chunkZ >> 5));
+        File regionFile = new File(regionDir, regionName + ".palettized");
+        if (!regionFile.exists()) {
+            regionFile = new File(regionDir, regionName + ".mca");
+        }
         return regionFile;
     }
 
@@ -100,7 +105,7 @@ public class RegionLoader {
         int existingImageCount = 0;
         final File[] anvilFiles = regionDir.listFiles();
         for (File anvilFile : anvilFiles) {
-            Matcher matcher = anvilPattern.matcher(anvilFile.getName());
+            Matcher matcher = regionPattern.matcher(anvilFile.getName());
             if (!anvilFile.isDirectory() && matcher.matches()) {
                 validFileCount++;
                 String x = matcher.group(1);
