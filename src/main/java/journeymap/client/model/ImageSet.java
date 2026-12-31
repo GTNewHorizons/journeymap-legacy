@@ -52,8 +52,7 @@ public abstract class ImageSet {
         try {
             synchronized (imageHolders) {
                 for (ImageHolder imageHolder : imageHolders.values()) {
-                    if (force || imageHolder.isDirty()) {
-                        imageHolder.writeToDisk(async);
+                    if (imageHolder.writeToDisk(force, async)) {
                         count++;
                     }
                 }
@@ -85,11 +84,15 @@ public abstract class ImageSet {
     }
 
     public void clear() {
+        ImageHolder[] expired;
         synchronized (imageHolders) {
-            for (ImageHolder imageHolder : imageHolders.values()) {
-                imageHolder.clear();
-            }
+            expired = imageHolders.values()
+                .toArray(new ImageHolder[0]);
             imageHolders.clear();
+        }
+        // Release the image map lock before taking the client task queue lock to avoid deadlocks during a flush
+        for (ImageHolder imageHolder : expired) {
+            imageHolder.clear();
         }
     }
 

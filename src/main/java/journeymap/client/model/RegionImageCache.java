@@ -15,7 +15,6 @@ import java.util.concurrent.TimeUnit;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.storage.ThreadedFileIOBase;
 
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
@@ -161,20 +160,10 @@ public class RegionImageCache {
      * @param async Whether to do file writes asynchronously
      */
     public void flushToDisk(boolean async) {
-        int count = 0;
         for (RegionImageSet regionImageSet : getRegionImageSets()) {
-            // Don't force writes that aren't necessary
-            count += regionImageSet.writeToDisk(false, async);
+            regionImageSet.writeToDisk(false, async);
         }
         lastFlush = System.currentTimeMillis();
-
-        if (!async) {
-            try {
-                ThreadedFileIOBase.threadedIOInstance.waitForFinish();
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
     }
 
     /**

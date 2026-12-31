@@ -10,9 +10,10 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.concurrent.locks.ReentrantLock;
 
 import javax.imageio.ImageIO;
@@ -20,14 +21,12 @@ import javax.imageio.ImageIO;
 import net.minecraft.world.storage.IThreadedFileIO;
 import net.minecraft.world.storage.ThreadedFileIOBase;
 
-import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
 import com.google.common.base.Objects;
 
 import journeymap.client.cartography.ChunkPainter;
 import journeymap.client.io.RegionImageHandler;
-import journeymap.client.log.LogFormatter;
 import journeymap.client.log.StatTimer;
 import journeymap.client.render.texture.TextureImpl;
 import journeymap.client.task.main.ExpireTextureTask;
@@ -44,17 +43,15 @@ public class ImageHolder implements IThreadedFileIO {
     final Path imagePath;
     final int imageSize;
     boolean blank = true;
-    boolean dirty = true;
+    private boolean dirty;
     boolean partialUpdate;
     StatTimer writeToDiskTimer = StatTimer.get("ImageHolder.writeToDisk", 2, 1000);
     private volatile TextureImpl texture;
-    private boolean debug;
 
     ImageHolder(MapType mapType, File imageFile, int imageSize) {
         this.mapType = mapType;
         this.imagePath = imageFile.toPath();
         this.imageSize = imageSize;
-        this.debug = logger.isEnabled(Level.DEBUG);
         getTexture();
     }
 
@@ -78,8 +75,14 @@ public class ImageHolder implements IThreadedFileIO {
     }
 
     void setImage(BufferedImage image) {
-        texture.setImage(image, true);
-        setDirty();
+        writeLock.lock();
+        try {
+            texture.setImage(image, true);
+            blank = false;
+            dirty = true;
+        } finally {
+            writeLock.unlock();
+        }
     }
 
     void partialImageUpdate(BufferedImage imagePart, int x, int y) {
@@ -91,6 +94,7 @@ public class ImageHolder implements IThreadedFileIO {
                 g2D.setComposite(ChunkPainter.ALPHA_OPAQUE);
                 g2D.drawImage(imagePart, x, y, null);
                 g2D.dispose();
+                dirty = true;
                 partialUpdate = true;
                 blank = false;
             } else {
@@ -107,7 +111,6 @@ public class ImageHolder implements IThreadedFileIO {
             if (partialUpdate) {
                 BufferedImage textureImage = texture.getImage();
                 texture.setImage(textureImage, true);
-                setDirty();
                 partialUpdate = false;
                 // System.out.println("Finished image updates on " + this);
             }
@@ -126,7 +129,6 @@ public class ImageHolder implements IThreadedFileIO {
             if (image == null || image.getWidth() != imageSize || image.getHeight() != imageSize) {
                 image = new BufferedImage(imageSize, imageSize, BufferedImage.TYPE_INT_ARGB);
                 blank = true;
-                dirty = false;
             } else {
                 blank = false;
             }
@@ -136,99 +138,68 @@ public class ImageHolder implements IThreadedFileIO {
         return texture;
     }
 
-    private void setDirty() {
-        dirty = true;
-    }
-
-    boolean isDirty() {
-        return dirty;
-    }
-
     /**
-     * Update the image file on disk.
+     * A synchronous flush takes over queued work or waits for this image's writer to finish.
      *
-     * @param async Whether to queue the write with Minecraft's IO thread and immediately return
-     * @return true if the file was actually updated and async=false
+     * @return whether the image was written or queued
      */
-    protected boolean writeToDisk(boolean async) {
-        if (blank || texture == null || !texture.hasImage()) {
-            return false;
-        } else {
+    boolean writeToDisk(boolean force, boolean async) {
+        writeLock.lock();
+        try {
+            if ((!force && !dirty) || blank || texture == null || !texture.hasImage()) {
+                return false;
+            }
             if (async) {
-                // Experimental: Use Minecraft's IO manager thread
+                dirty = true;
                 ThreadedFileIOBase.threadedIOInstance.queueIO(this);
                 return true;
-            } else {
-                return !writeNextIO();
             }
+            return writeImageToFile();
+        } finally {
+            writeLock.unlock();
         }
     }
 
-    /**
-     * Update the image file on disk.
-     *
-     * Implements IThreaedFileIO, to be called by ThreadedFileIOBase.
-     *
-     * @return true if a retry is needed
-     */
+    @Override
     public boolean writeNextIO() {
-        if (texture == null || !texture.hasImage()) {
-            return false; // no retry
+        if (!writeLock.tryLock()) {
+            return true;
         }
-
-        if (writeLock.tryLock()) {
-            writeToDiskTimer.start();
-            File imageFile = imagePath.toFile();
-            try {
+        try {
+            // A synchronous flush may already have saved the queued image
+            if (dirty && texture != null && texture.hasImage()) {
                 writeImageToFile();
-            } catch (IOException e) {
-                if (imageFile.exists()) {
-                    try {
-                        logger.error(
-                            "IOException updating file, will delete and retry: {}: {}",
-                            this,
-                            LogFormatter.toPartialString(e));
-                        imageFile.delete();
-                        writeImageToFile();
-                    } catch (Throwable e2) {
-                        logger.error("Exception after delete/retry: {}: {}", this, LogFormatter.toPartialString(e));
-                    }
-                } else {
-                    logger.error("IOException creating file: {}: {}", this, LogFormatter.toPartialString(e));
-                }
-            } catch (Throwable e) {
-                logger.error("Exception writing to disk: {}: {}", this, LogFormatter.toPartialString(e));
-            } finally {
-                writeLock.unlock();
-                writeToDiskTimer.stop();
-                return false; // don't retry
             }
-        } else {
-            if (debug) {
-                logger.warn("Couldn't get write lock for file: {} for {}", writeLock, this);
-            }
-            return true; // do retry
+            return false;
+        } finally {
+            writeLock.unlock();
         }
     }
 
-    private void writeImageToFile() throws IOException {
-        BufferedImage image = texture.getImage();
-        if (image != null) {
-            File imageFile = imagePath.toFile();
-            if (!imageFile.exists()) {
-                imageFile.getParentFile()
-                    .mkdirs();
+    private boolean writeImageToFile() {
+        writeToDiskTimer.start();
+        try {
+            // Map exports can read this region while a later update is being encoded
+            Path directory = Files.createDirectories(imagePath.getParent());
+            Path temp = Files.createTempFile(directory, "region-", ".tmp");
+            try {
+                try (BufferedOutputStream out = new BufferedOutputStream(Files.newOutputStream(temp))) {
+                    if (!ImageIO.write(texture.getImage(), "PNG", out)) {
+                        throw new IOException("No PNG writer available");
+                    }
+                }
+                Files.move(temp, imagePath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                dirty = false;
+                return true;
+            } finally {
+                Files.deleteIfExists(temp);
             }
-
-            BufferedOutputStream imageOutputStream = new BufferedOutputStream(new FileOutputStream(imageFile));
-            ImageIO.write(image, "PNG", imageOutputStream);
-            imageOutputStream.close();
-
-            if (debug) {
-                logger.debug("Wrote to disk: {}", imageFile);
-            }
+        } catch (IOException | RuntimeException e) {
+            logger.error("Error writing region image {}", imagePath, e);
+            return false;
+        } finally {
+            writeToDiskTimer.stop();
         }
-        dirty = false;
     }
 
     @Override
@@ -242,10 +213,17 @@ public class ImageHolder implements IThreadedFileIO {
     }
 
     public void clear() {
+        TextureImpl expired;
         writeLock.lock();
-        ExpireTextureTask.queue(texture);
-        texture = null;
-        writeLock.unlock();
+        try {
+            expired = texture;
+            texture = null;
+            partialUpdate = false;
+            dirty = false;
+        } finally {
+            writeLock.unlock();
+        }
+        ExpireTextureTask.queue(expired);
     }
 
     public void finalize() {
