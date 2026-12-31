@@ -310,6 +310,11 @@ public class FileHandler {
             return;
         }
 
+        File legacyParent = legacyWorldDir.getParentFile();
+        if (legacyParent == null || !legacyParent.equals(worldDir.getParentFile())) {
+            return;
+        }
+
         boolean success = false;
         try {
             success = legacyWorldDir.renameTo(worldDir);
