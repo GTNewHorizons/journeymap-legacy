@@ -26,7 +26,6 @@ import net.minecraft.util.MathHelper;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
 
 // 1.8
 //import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -88,7 +87,6 @@ public class StateTickHandler implements EventHandlerManager.EventHandler
             {
                 mc.mcProfiler.startSection("mainTasks");
                 JourneymapClient.getInstance().performMainThreadTasks();
-                removeArrivedDeathpoints();
                 counter = 0;
                 mc.mcProfiler.endSection();
             }
@@ -157,64 +155,13 @@ public class StateTickHandler implements EventHandlerManager.EventHandler
 
     private void removePreviousDeathpoints(Waypoint latestDeathpoint)
     {
-        for (Waypoint waypoint : new ArrayList<Waypoint>(WaypointStore.instance().getAll()))
+        for (Waypoint waypoint : new ArrayList<>(WaypointStore.instance().getAll()))
         {
             if (waypoint.isDeathPoint() && !waypoint.getId().equals(latestDeathpoint.getId()))
             {
                 WaypointStore.instance().remove(waypoint);
             }
         }
-    }
-
-    private void removeArrivedDeathpoints()
-    {
-        EntityPlayer player = mc.thePlayer;
-        WaypointProperties properties = JourneymapClient.getWaypointProperties();
-        if (player == null || player.isDead || !properties.deleteDeathpointOnArrival.get())
-        {
-            return;
-        }
-
-        final int playerDim = ForgeHelper.INSTANCE.getPlayerDimension();
-        List<Waypoint> pendingRemovals = null;
-        for (Waypoint waypoint : WaypointStore.instance().getAll())
-        {
-            if (waypoint.isDeathPoint() && waypoint.getDimensions().contains(playerDim) && shouldRemoveOnArrival(waypoint, properties, player))
-            {
-                if (pendingRemovals == null)
-                {
-                    pendingRemovals = new ArrayList<Waypoint>();
-                }
-                pendingRemovals.add(waypoint);
-            }
-        }
-
-        if (pendingRemovals != null)
-        {
-            for (Waypoint waypoint : pendingRemovals)
-            {
-                WaypointStore.instance().remove(waypoint);
-            }
-        }
-    }
-
-    private boolean shouldRemoveOnArrival(Waypoint waypoint, WaypointProperties properties, EntityPlayer player)
-    {
-        // Negative Y is used for map-selected waypoints where the actual height is unknown.
-        if (waypoint.getY() < 0)
-        {
-            return false;
-        }
-        int horizontalRange = properties.arrivalHorizontalRange.get();
-        int verticalRange = properties.arrivalVerticalRange.get();
-        int playerX = MathHelper.floor_double(player.posX);
-        int playerY = MathHelper.floor_double(player.posY);
-        int playerZ = MathHelper.floor_double(player.posZ);
-        int dx = playerX - waypoint.getX();
-        int dz = playerZ - waypoint.getZ();
-        int dy = Math.abs(playerY - waypoint.getY());
-        int horizontalDistanceSquared = dx * dx + dz * dz;
-        return horizontalDistanceSquared <= horizontalRange * horizontalRange && dy <= verticalRange;
     }
 
     private void checkJava()
