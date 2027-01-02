@@ -22,8 +22,6 @@ public class ButtonSpacer extends Button {
         super(size, size, "");
     }
 
-    public void drawPartialScrollable(Minecraft minecraft, int x, int y, int width, int height) {}
-
     @Override
     public void drawButton(Minecraft minecraft, int mouseX, int mouseY) {}
 
